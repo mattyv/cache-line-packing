@@ -1,0 +1,561 @@
+000000000040a410 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)>:
+  40a410:	cmp    $0x2,%ecx
+  40a413:	push   %r15
+  40a415:	mov    %rdx,%rax
+  40a418:	push   %r14
+  40a41a:	push   %r13
+  40a41c:	push   %r12
+  40a41e:	push   %rbp
+  40a41f:	push   %rbx
+  40a420:	jbe    40a698 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x288>
+  40a426:	test   %r8b,%r8b
+  40a429:	je     40a698 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x288>
+  40a42f:	mov    %ecx,%ebx
+  40a431:	mov    %rdi,-0x20(%rsp)
+  40a436:	mov    $0x1,%r13d
+  40a43c:	xor    %r8d,%r8d
+  40a43f:	or     $0x8000,%bx
+  40a444:	mov    %rsi,-0x18(%rsp)
+  40a449:	mov    $0xffffffff,%ebp
+  40a44e:	mov    $0x2,%r12d
+  40a454:	mov    %bx,-0xa(%rsp)
+  40a459:	mov    $0x3,%r14d
+  40a45f:	mov    -0x18(%rsp),%rbx
+  40a464:	mov    %r8d,%edx
+  40a467:	mov    %r8d,%esi
+  40a46a:	shr    $0x2,%edx
+  40a46d:	shl    $0x5,%rsi
+  40a471:	add    %rbx,%rdx
+  40a474:	mov    -0x20(%rsp),%rbx
+  40a479:	vmovdqu (%rax,%rsi,1),%xmm0
+  40a47e:	lea    (%rax,%rsi,1),%rdi
+  40a482:	shl    $0x6,%rdx
+  40a486:	add    %rbx,%rdx
+  40a489:	vpextrq $0x1,%xmm0,%r11
+  40a48f:	vmovq  %xmm0,%rbx
+  40a494:	vmovdqu %xmm0,0x30(%rdx)
+  40a499:	mov    0x10(%rdi),%r9
+  40a49d:	cmp    %r9,%rbp
+  40a4a0:	jb     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a4a6:	mov    0x18(%rdi),%edi
+  40a4a9:	cmp    $0xffff,%edi
+  40a4af:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a4b5:	test   %r8d,%r8d
+  40a4b8:	movzwl 0x1c(%rax,%rsi,1),%esi
+  40a4bd:	je     40a670 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x260>
+  40a4c3:	cmp    %ecx,%r13d
+  40a4c6:	movl   $0x0,(%rdx)
+  40a4cc:	mov    %r9d,0x4(%rdx)
+  40a4d0:	mov    %di,0x8(%rdx)
+  40a4d4:	mov    %si,0xa(%rdx)
+  40a4d8:	jae    40a642 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x232>
+  40a4de:	mov    %r13d,%edi
+  40a4e1:	shl    $0x5,%rdi
+  40a4e5:	lea    (%rax,%rdi,1),%r9
+  40a4e9:	mov    (%r9),%rsi
+  40a4ec:	mov    0x8(%r9),%r10
+  40a4f0:	sub    %rbx,%rsi
+  40a4f3:	sub    %r11,%r10
+  40a4f6:	cmp    $0xffff,%rsi
+  40a4fd:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a503:	lea    0x8000(%r10),%r15
+  40a50a:	cmp    $0xffff,%r15
+  40a511:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a517:	mov    0x10(%r9),%r15
+  40a51b:	cmp    %r15,%rbp
+  40a51e:	jb     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a524:	mov    0x18(%r9),%r9d
+  40a528:	cmp    $0xffff,%r9d
+  40a52f:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a535:	movzwl 0x1c(%rax,%rdi,1),%edi
+  40a53a:	cmp    %ecx,%r12d
+  40a53d:	mov    %si,0xc(%rdx)
+  40a541:	mov    %r10w,0xe(%rdx)
+  40a546:	mov    %r15d,0x10(%rdx)
+  40a54a:	mov    %r9w,0x14(%rdx)
+  40a54f:	mov    %di,0x16(%rdx)
+  40a553:	jae    40a642 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x232>
+  40a559:	mov    %r12d,%edi
+  40a55c:	shl    $0x5,%rdi
+  40a560:	lea    (%rax,%rdi,1),%r10
+  40a564:	mov    (%r10),%rsi
+  40a567:	mov    0x8(%r10),%r9
+  40a56b:	sub    %rbx,%rsi
+  40a56e:	sub    %r11,%r9
+  40a571:	cmp    $0xffff,%rsi
+  40a578:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a57e:	lea    0x8000(%r9),%r15
+  40a585:	cmp    $0xffff,%r15
+  40a58c:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a592:	mov    0x10(%r10),%r15
+  40a596:	cmp    %r15,%rbp
+  40a599:	jb     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a59f:	mov    0x18(%r10),%r10d
+  40a5a3:	cmp    $0xffff,%r10d
+  40a5aa:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a5b0:	movzwl 0x1c(%rax,%rdi,1),%edi
+  40a5b5:	cmp    %ecx,%r14d
+  40a5b8:	mov    %si,0x18(%rdx)
+  40a5bc:	mov    %r9w,0x1a(%rdx)
+  40a5c1:	mov    %r15d,0x1c(%rdx)
+  40a5c5:	mov    %r10w,0x20(%rdx)
+  40a5ca:	mov    %di,0x22(%rdx)
+  40a5ce:	jae    40a642 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x232>
+  40a5d0:	mov    %r14d,%edi
+  40a5d3:	shl    $0x5,%rdi
+  40a5d7:	lea    (%rax,%rdi,1),%r9
+  40a5db:	mov    (%r9),%rsi
+  40a5de:	mov    0x8(%r9),%r10
+  40a5e2:	sub    %rbx,%rsi
+  40a5e5:	sub    %r11,%r10
+  40a5e8:	cmp    $0xffff,%rsi
+  40a5ef:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a5f5:	lea    0x8000(%r10),%r11
+  40a5fc:	cmp    $0xffff,%r11
+  40a603:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a609:	mov    0x10(%r9),%r11
+  40a60d:	cmp    %r11,%rbp
+  40a610:	jb     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a616:	mov    0x18(%r9),%r9d
+  40a61a:	cmp    $0xffff,%r9d
+  40a621:	ja     40a760 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x350>
+  40a627:	movzwl 0x1c(%rax,%rdi,1),%edi
+  40a62c:	mov    %si,0x24(%rdx)
+  40a630:	mov    %r10w,0x26(%rdx)
+  40a635:	mov    %r11d,0x28(%rdx)
+  40a639:	mov    %r9w,0x2c(%rdx)
+  40a63e:	mov    %di,0x2e(%rdx)
+  40a642:	add    $0x4,%r8d
+  40a646:	add    $0x4,%r14d
+  40a64a:	add    $0x4,%r12d
+  40a64e:	add    $0x4,%r13d
+  40a652:	cmp    %ecx,%r8d
+  40a655:	jb     40a45f <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x4f>
+  40a65b:	lea    0x3(%rcx),%eax
+  40a65e:	shr    $0x2,%eax
+  40a661:	jmp    40a74c <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x33c>
+  40a666:	cs nopw 0x0(%rax,%rax,1)
+  40a670:	movzwl -0xa(%rsp),%r15d
+  40a676:	movw   $0x0,0x2(%rdx)
+  40a67c:	mov    %r9d,0x4(%rdx)
+  40a680:	mov    %r15w,(%rdx)
+  40a684:	mov    %di,0x8(%rdx)
+  40a688:	mov    %si,0xa(%rdx)
+  40a68c:	jmp    40a4de <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0xce>
+  40a691:	nopl   0x0(%rax)
+  40a698:	test   %ecx,%ecx
+  40a69a:	je     40a747 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x337>
+  40a6a0:	mov    $0x1,%r10d
+  40a6a6:	xor    %r9d,%r9d
+  40a6a9:	xor    %r11d,%r11d
+  40a6ac:	nopl   0x0(%rax)
+  40a6b0:	mov    %r9d,%edx
+  40a6b3:	mov    %r9d,%r8d
+  40a6b6:	mov    %r11d,%r12d
+  40a6b9:	shr    $1,%edx
+  40a6bb:	add    %rsi,%rdx
+  40a6be:	shl    $0x6,%rdx
+  40a6c2:	add    %rdi,%rdx
+  40a6c5:	test   %r9d,%r9d
+  40a6c8:	cmove  %ecx,%r12d
+  40a6cc:	shl    $0x5,%r8
+  40a6d0:	cmp    %ecx,%r10d
+  40a6d3:	lea    (%rax,%r8,1),%rbx
+  40a6d7:	movzwl 0x1c(%rax,%r8,1),%r13d
+  40a6dd:	vmovdqu (%rax,%r8,1),%xmm0
+  40a6e3:	mov    0x18(%rbx),%ebp
+  40a6e6:	mov    0x10(%rbx),%r8
+  40a6ea:	mov    %r12w,(%rdx)
+  40a6ee:	mov    %r13w,0x2(%rdx)
+  40a6f3:	mov    %ebp,0x4(%rdx)
+  40a6f6:	mov    %r8,0x18(%rdx)
+  40a6fa:	vmovdqu %xmm0,0x8(%rdx)
+  40a6ff:	jae    40a736 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x326>
+  40a701:	mov    %r10d,%r8d
+  40a704:	shl    $0x5,%r8
+  40a708:	lea    (%rax,%r8,1),%rbx
+  40a70c:	movzwl 0x1c(%rax,%r8,1),%r12d
+  40a712:	vmovdqu (%rax,%r8,1),%xmm0
+  40a718:	mov    0x18(%rbx),%ebp
+  40a71b:	mov    0x10(%rbx),%r8
+  40a71f:	movw   $0x0,0x20(%rdx)
+  40a725:	mov    %r12w,0x22(%rdx)
+  40a72a:	mov    %ebp,0x24(%rdx)
+  40a72d:	mov    %r8,0x38(%rdx)
+  40a731:	vmovdqu %xmm0,0x28(%rdx)
+  40a736:	add    $0x2,%r9d
+  40a73a:	add    $0x2,%r10d
+  40a73e:	cmp    %ecx,%r9d
+  40a741:	jb     40a6b0 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x2a0>
+  40a747:	lea    0x1(%rcx),%eax
+  40a74a:	shr    $1,%eax
+  40a74c:	pop    %rbx
+  40a74d:	pop    %rbp
+  40a74e:	pop    %r12
+  40a750:	pop    %r13
+  40a752:	pop    %r14
+  40a754:	pop    %r15
+  40a756:	ret
+  40a757:	nopw   0x0(%rax,%rax,1)
+  40a760:	mov    -0x20(%rsp),%rdi
+  40a765:	mov    -0x18(%rsp),%rsi
+  40a76a:	jmp    40a6a0 <unsigned int construct<false, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x290>
+  40a76f:	nop
+
+000000000040ad10 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)>:
+  40ad10:	cmp    $0x2,%ecx
+  40ad13:	push   %r14
+  40ad15:	mov    %rsi,%r9
+  40ad18:	mov    %ecx,%r10d
+  40ad1b:	push   %r13
+  40ad1d:	mov    %rdx,%rsi
+  40ad20:	push   %r12
+  40ad22:	push   %rbp
+  40ad23:	push   %rbx
+  40ad24:	jbe    40ae10 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x100>
+  40ad2a:	test   %r8b,%r8b
+  40ad2d:	je     40ae10 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x100>
+  40ad33:	xor    %r12d,%r12d
+  40ad36:	mov    $0xffffffff,%r13d
+  40ad3c:	mov    %r12d,%r11d
+  40ad3f:	mov    %r12d,%ebx
+  40ad42:	mov    %r10d,%ebp
+  40ad45:	mov    $0x4,%eax
+  40ad4a:	shr    $0x2,%r11d
+  40ad4e:	shl    $0x5,%rbx
+  40ad52:	sub    %r12d,%ebp
+  40ad55:	add    %r9,%r11
+  40ad58:	add    %rsi,%rbx
+  40ad5b:	shl    $0x6,%r11
+  40ad5f:	add    %rdi,%r11
+  40ad62:	cmp    %eax,%ebp
+  40ad64:	cmova  %rax,%rbp
+  40ad68:	lea    0x2(%r11),%rdx
+  40ad6c:	mov    %rbx,%rax
+  40ad6f:	xor    %r8d,%r8d
+  40ad72:	mov    (%rbx),%r14
+  40ad75:	mov    (%rax),%rcx
+  40ad78:	sub    %r14,%rcx
+  40ad7b:	test   %r8,%r8
+  40ad7e:	jne    40aed8 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x1c8>
+  40ad84:	cmp    $0xffff,%rcx
+  40ad8b:	mov    %r14,0x30(%r11)
+  40ad8f:	ja     40ae20 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x110>
+  40ad95:	mov    %cx,-0x2(%rdx)
+  40ad99:	mov    0x8(%rbx),%r14
+  40ad9d:	mov    0x8(%rax),%rcx
+  40ada1:	mov    %r14,0x38(%r11)
+  40ada5:	sub    %r14,%rcx
+  40ada8:	movswq %cx,%r14
+  40adac:	cmp    %r14,%rcx
+  40adaf:	jne    40ae20 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x110>
+  40adb1:	mov    %cx,(%rdx)
+  40adb4:	mov    0x10(%rax),%rcx
+  40adb8:	cmp    %rcx,%r13
+  40adbb:	jb     40ae20 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x110>
+  40adbd:	mov    %ecx,0x2(%rdx)
+  40adc0:	mov    0x18(%rax),%ecx
+  40adc3:	cmp    $0xffff,%ecx
+  40adc9:	ja     40ae20 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x110>
+  40adcb:	mov    %cx,0x6(%rdx)
+  40adcf:	movzbl 0x1c(%rax),%ecx
+  40add3:	add    $0x1,%r8
+  40add7:	add    $0x20,%rax
+  40addb:	add    $0xc,%rdx
+  40addf:	mov    %cl,-0x4(%rdx)
+  40ade2:	movzbl -0x3(%rax),%ecx
+  40ade6:	mov    %cl,-0x3(%rdx)
+  40ade9:	cmp    %r8,%rbp
+  40adec:	jne    40ad72 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x62>
+  40adee:	test   %r12d,%r12d
+  40adf1:	je     40aef6 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x1e6>
+  40adf7:	add    $0x4,%r12d
+  40adfb:	cmp    %r10d,%r12d
+  40adfe:	jb     40ad3c <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x2c>
+  40ae04:	lea    0x3(%r10),%eax
+  40ae08:	shr    $0x2,%eax
+  40ae0b:	jmp    40aeca <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x1ba>
+  40ae10:	test   %r10d,%r10d
+  40ae13:	je     40aec4 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x1b4>
+  40ae19:	nopl   0x0(%rax)
+  40ae20:	mov    $0x1,%r8d
+  40ae26:	xor    %ecx,%ecx
+  40ae28:	xor    %r11d,%r11d
+  40ae2b:	nopl   0x0(%rax,%rax,1)
+  40ae30:	mov    %ecx,%eax
+  40ae32:	mov    %ecx,%edx
+  40ae34:	mov    %r11d,%r12d
+  40ae37:	shr    $1,%eax
+  40ae39:	add    %r9,%rax
+  40ae3c:	shl    $0x6,%rax
+  40ae40:	add    %rdi,%rax
+  40ae43:	test   %ecx,%ecx
+  40ae45:	cmove  %r10d,%r12d
+  40ae49:	shl    $0x5,%rdx
+  40ae4d:	cmp    %r10d,%r8d
+  40ae50:	lea    (%rsi,%rdx,1),%rbx
+  40ae54:	vmovdqu (%rsi,%rdx,1),%xmm0
+  40ae59:	vpinsrw $0x0,0x1c(%rsi,%rdx,1),%xmm1,%xmm1
+  40ae60:	mov    0x18(%rbx),%ebp
+  40ae63:	mov    0x10(%rbx),%rdx
+  40ae67:	mov    %r12w,(%rax)
+  40ae6b:	vpextrw $0x0,%xmm1,0x2(%rax)
+  40ae72:	vmovdqu %xmm0,0x8(%rax)
+  40ae77:	mov    %ebp,0x4(%rax)
+  40ae7a:	mov    %rdx,0x18(%rax)
+  40ae7e:	jae    40aeb4 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x1a4>
+  40ae80:	mov    %r8d,%edx
+  40ae83:	shl    $0x5,%rdx
+  40ae87:	lea    (%rsi,%rdx,1),%rbx
+  40ae8b:	movzwl 0x1c(%rsi,%rdx,1),%r12d
+  40ae91:	vmovdqu (%rsi,%rdx,1),%xmm0
+  40ae96:	mov    0x18(%rbx),%ebp
+  40ae99:	mov    0x10(%rbx),%rdx
+  40ae9d:	movw   $0x0,0x20(%rax)
+  40aea3:	mov    %r12w,0x22(%rax)
+  40aea8:	mov    %ebp,0x24(%rax)
+  40aeab:	mov    %rdx,0x38(%rax)
+  40aeaf:	vmovdqu %xmm0,0x28(%rax)
+  40aeb4:	add    $0x2,%ecx
+  40aeb7:	add    $0x2,%r8d
+  40aebb:	cmp    %r10d,%ecx
+  40aebe:	jb     40ae30 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x120>
+  40aec4:	lea    0x1(%r10),%eax
+  40aec8:	shr    $1,%eax
+  40aeca:	pop    %rbx
+  40aecb:	pop    %rbp
+  40aecc:	pop    %r12
+  40aece:	pop    %r13
+  40aed0:	pop    %r14
+  40aed2:	ret
+  40aed3:	nopl   0x0(%rax,%rax,1)
+  40aed8:	cmp    $0xffff,%rcx
+  40aedf:	ja     40ae20 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x110>
+  40aee5:	mov    %cx,-0x2(%rdx)
+  40aee9:	mov    0x8(%rbx),%r14
+  40aeed:	mov    0x8(%rax),%rcx
+  40aef1:	jmp    40ada5 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x95>
+  40aef6:	mov    %r10d,%eax
+  40aef9:	or     $0x8000,%ax
+  40aefd:	cmp    $0x4,%r10d
+  40af01:	mov    %ax,(%r11)
+  40af05:	jbe    40ae04 <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0xf4>
+  40af0b:	mov    $0x4,%r12d
+  40af11:	jmp    40ad3c <unsigned int construct<true, std::array<Line, 16ul> >(std::array<Line, 16ul>&, unsigned long, std::array<Fields, 32ul> const&, unsigned int, bool)+0x2c>
+  40af16:	cs nopw 0x0(%rax,%rax,1)
+
+000000000040b2d0 <unsigned int read_in_place<false, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)>:
+  40b2d0:	push   %r15
+  40b2d2:	mov    %rsi,%rax
+  40b2d5:	push   %r14
+  40b2d7:	shl    $0x6,%rax
+  40b2db:	push   %rbp
+  40b2dc:	push   %rbx
+  40b2dd:	sub    $0x8,%rsp
+  40b2e1:	movzwl (%rdi,%rax,1),%eax
+  40b2e5:	mov    %eax,%ecx
+  40b2e7:	and    $0x7fff,%ecx
+  40b2ed:	lea    -0x1(%rcx),%edx
+  40b2f0:	cmp    $0x1f,%edx
+  40b2f3:	ja     405a14 <unsigned int read_in_place<false, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long) [clone .cold]>
+  40b2f9:	xor    %edx,%edx
+  40b2fb:	test   %ax,%ax
+  40b2fe:	mov    %rsi,%r8
+  40b301:	jns    40b3e0 <unsigned int read_in_place<false, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0x110>
+  40b307:	nopw   0x0(%rax,%rax,1)
+  40b310:	mov    %edx,%eax
+  40b312:	shr    $0x2,%eax
+  40b315:	add    %r8,%rax
+  40b318:	shl    $0x6,%rax
+  40b31c:	add    %rdi,%rax
+  40b31f:	mov    0x38(%rax),%rsi
+  40b323:	movswq 0x2(%rax),%r10
+  40b328:	mov    0x30(%rax),%r9
+  40b32c:	mov    0x4(%rax),%r11d
+  40b330:	movzwl 0x8(%rax),%ebx
+  40b334:	movzbl 0xa(%rax),%ebp
+  40b338:	add    %rsi,%r10
+  40b33b:	movzbl 0xb(%rax),%r14d
+  40b340:	lea    0x1(%rdx),%r10d
+  40b344:	cmp    %ecx,%r10d
+  40b347:	jae    40b3be <unsigned int read_in_place<false, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0xee>
+  40b349:	movzwl 0xc(%rax),%r10d
+  40b34e:	movswq 0xe(%rax),%r11
+  40b353:	mov    0x10(%rax),%ebx
+  40b356:	movzwl 0x14(%rax),%ebp
+  40b35a:	movzbl 0x16(%rax),%r14d
+  40b35f:	movzbl 0x17(%rax),%r15d
+  40b364:	add    %r9,%r10
+  40b367:	add    %rsi,%r11
+  40b36a:	lea    0x2(%rdx),%r10d
+  40b36e:	cmp    %ecx,%r10d
+  40b371:	jae    40b3be <unsigned int read_in_place<false, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0xee>
+  40b373:	movzwl 0x18(%rax),%r10d
+  40b378:	movswq 0x1a(%rax),%r11
+  40b37d:	mov    0x1c(%rax),%ebx
+  40b380:	movzwl 0x20(%rax),%ebp
+  40b384:	movzbl 0x22(%rax),%r15d
+  40b389:	movzbl 0x23(%rax),%r14d
+  40b38e:	add    %r9,%r10
+  40b391:	add    %rsi,%r11
+  40b394:	lea    0x3(%rdx),%r10d
+  40b398:	cmp    %ecx,%r10d
+  40b39b:	jae    40b3be <unsigned int read_in_place<false, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0xee>
+  40b39d:	movzwl 0x24(%rax),%r10d
+  40b3a2:	movzwl 0x2c(%rax),%r11d
+  40b3a7:	movzbl 0x2e(%rax),%ebx
+  40b3ab:	add    %r10,%r9
+  40b3ae:	movswq 0x26(%rax),%r10
+  40b3b3:	add    %r10,%rsi
+  40b3b6:	mov    0x28(%rax),%r10d
+  40b3ba:	movzbl 0x2f(%rax),%eax
+  40b3be:	add    $0x4,%edx
+  40b3c1:	cmp    %ecx,%edx
+  40b3c3:	jb     40b310 <unsigned int read_in_place<false, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0x40>
+  40b3c9:	add    $0x8,%rsp
+  40b3cd:	lea    0x3(%rcx),%eax
+  40b3d0:	pop    %rbx
+  40b3d1:	shr    $0x2,%eax
+  40b3d4:	pop    %rbp
+  40b3d5:	pop    %r14
+  40b3d7:	pop    %r15
+  40b3d9:	ret
+  40b3da:	nopw   0x0(%rax,%rax,1)
+  40b3e0:	mov    %edx,%eax
+  40b3e2:	shr    $1,%eax
+  40b3e4:	add    %r8,%rax
+  40b3e7:	shl    $0x6,%rax
+  40b3eb:	add    %rdi,%rax
+  40b3ee:	mov    0x8(%rax),%rsi
+  40b3f2:	mov    0x10(%rax),%r9
+  40b3f6:	mov    0x18(%rax),%r10
+  40b3fa:	mov    0x4(%rax),%r11d
+  40b3fe:	movzbl 0x2(%rax),%ebx
+  40b402:	movzbl 0x3(%rax),%ebp
+  40b406:	lea    0x1(%rdx),%esi
+  40b409:	cmp    %ecx,%esi
+  40b40b:	jae    40b425 <unsigned int read_in_place<false, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0x155>
+  40b40d:	mov    0x28(%rax),%rsi
+  40b411:	mov    0x30(%rax),%r9
+  40b415:	mov    0x38(%rax),%r10
+  40b419:	mov    0x24(%rax),%r11d
+  40b41d:	movzbl 0x22(%rax),%ebx
+  40b421:	movzbl 0x23(%rax),%eax
+  40b425:	add    $0x2,%edx
+  40b428:	cmp    %ecx,%edx
+  40b42a:	jb     40b3e0 <unsigned int read_in_place<false, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0x110>
+  40b42c:	add    $0x8,%rsp
+  40b430:	lea    0x1(%rcx),%eax
+  40b433:	pop    %rbx
+  40b434:	shr    $1,%eax
+  40b436:	pop    %rbp
+  40b437:	pop    %r14
+  40b439:	pop    %r15
+  40b43b:	ret
+  40b43c:	nopl   0x0(%rax)
+
+000000000040be10 <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)>:
+  40be10:	mov    %rsi,%rax
+  40be13:	push   %r15
+  40be15:	shl    $0x6,%rax
+  40be19:	push   %r14
+  40be1b:	push   %r12
+  40be1d:	push   %rbp
+  40be1e:	push   %rbx
+  40be1f:	movzwl (%rdi,%rax,1),%eax
+  40be23:	mov    %eax,%ecx
+  40be25:	and    $0x7fff,%ecx
+  40be2b:	lea    -0x1(%rcx),%edx
+  40be2e:	cmp    $0x1f,%edx
+  40be31:	ja     405a19 <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long) [clone .cold]>
+  40be37:	xor    %edx,%edx
+  40be39:	test   %ax,%ax
+  40be3c:	jns    40beb0 <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0xa0>
+  40be3e:	mov    %edx,%eax
+  40be40:	mov    %ecx,%ebx
+  40be42:	shr    $0x2,%eax
+  40be45:	sub    %edx,%ebx
+  40be47:	add    %rsi,%rax
+  40be4a:	shl    $0x6,%rax
+  40be4e:	add    %rdi,%rax
+  40be51:	mov    0x30(%rax),%r11
+  40be55:	mov    0x38(%rax),%r10
+  40be59:	mov    0x4(%rax),%r8d
+  40be5d:	movzwl 0x8(%rax),%r9d
+  40be62:	movzbl 0xa(%rax),%ebp
+  40be66:	movzbl 0xb(%rax),%r12d
+  40be6b:	cmp    $0x1,%ebx
+  40be6e:	je     40be97 <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0x87>
+  40be70:	movzwl 0xc(%rax),%r8d
+  40be75:	movswq 0xe(%rax),%r9
+  40be7a:	mov    0x10(%rax),%ebp
+  40be7d:	movzwl 0x14(%rax),%r12d
+  40be82:	movzbl 0x16(%rax),%r14d
+  40be87:	movzbl 0x17(%rax),%r15d
+  40be8c:	add    %r11,%r8
+  40be8f:	add    %r10,%r9
+  40be92:	cmp    $0x2,%ebx
+  40be95:	ja     40bf0c <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0xfc>
+  40be97:	add    $0x4,%edx
+  40be9a:	cmp    %ecx,%edx
+  40be9c:	jb     40be3e <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0x2e>
+  40be9e:	lea    0x3(%rcx),%eax
+  40bea1:	pop    %rbx
+  40bea2:	pop    %rbp
+  40bea3:	shr    $0x2,%eax
+  40bea6:	pop    %r12
+  40bea8:	pop    %r14
+  40beaa:	pop    %r15
+  40beac:	ret
+  40bead:	nopl   (%rax)
+  40beb0:	mov    %edx,%eax
+  40beb2:	shr    $1,%eax
+  40beb4:	add    %rsi,%rax
+  40beb7:	shl    $0x6,%rax
+  40bebb:	add    %rdi,%rax
+  40bebe:	mov    0x8(%rax),%r8
+  40bec2:	mov    0x10(%rax),%r9
+  40bec6:	mov    0x18(%rax),%r10
+  40beca:	mov    0x4(%rax),%r11d
+  40bece:	movzbl 0x2(%rax),%ebx
+  40bed2:	movzbl 0x3(%rax),%ebp
+  40bed6:	lea    0x1(%rdx),%r8d
+  40beda:	cmp    %ecx,%r8d
+  40bedd:	jae    40bef7 <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0xe7>
+  40bedf:	mov    0x28(%rax),%r8
+  40bee3:	mov    0x30(%rax),%r9
+  40bee7:	mov    0x38(%rax),%r10
+  40beeb:	mov    0x24(%rax),%r11d
+  40beef:	movzbl 0x22(%rax),%ebx
+  40bef3:	movzbl 0x23(%rax),%eax
+  40bef7:	add    $0x2,%edx
+  40befa:	cmp    %ecx,%edx
+  40befc:	jb     40beb0 <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0xa0>
+  40befe:	lea    0x1(%rcx),%eax
+  40bf01:	pop    %rbx
+  40bf02:	pop    %rbp
+  40bf03:	shr    $1,%eax
+  40bf05:	pop    %r12
+  40bf07:	pop    %r14
+  40bf09:	pop    %r15
+  40bf0b:	ret
+  40bf0c:	movzwl 0x18(%rax),%r8d
+  40bf11:	movswq 0x1a(%rax),%r9
+  40bf16:	mov    0x1c(%rax),%ebp
+  40bf19:	movzwl 0x20(%rax),%r12d
+  40bf1e:	movzbl 0x22(%rax),%r14d
+  40bf23:	movzbl 0x23(%rax),%r15d
+  40bf28:	add    %r11,%r8
+  40bf2b:	add    %r10,%r9
+  40bf2e:	cmp    $0x3,%ebx
+  40bf31:	jbe    40be97 <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0x87>
+  40bf37:	movzwl 0x24(%rax),%r8d
+  40bf3c:	movswq 0x26(%rax),%r9
+  40bf41:	movzbl 0x2e(%rax),%ebx
+  40bf45:	add    %r11,%r8
+  40bf48:	add    %r10,%r9
+  40bf4b:	movzwl 0x2c(%rax),%r11d
+  40bf50:	mov    0x28(%rax),%r10d
+  40bf54:	movzbl 0x2f(%rax),%eax
+  40bf58:	jmp    40be97 <unsigned int read_in_place<true, std::array<Line, 16ul> >(std::array<Line, 16ul> const&, unsigned long)+0x87>
+  40bf5d:	nopl   (%rax)

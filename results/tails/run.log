@@ -1,0 +1,46 @@
+^@No managed session. Selected idle flags:
+Turbo (system-wide) enabled (profile requests enabled)
+CPU 4 C2_ACPI: enabled
+CPU 4 C3_ACPI: enabled
+nohz_full=4-6
+rcu_nocb_poll
+mitigations=off
+HugePages_Total:   16384
+HugePages_Free:    16384
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+44000
+4ff6e449acded458456719cd0cb12bf43c163024e7bde37a709c88e364fe81c8  /home/mvarendorff/benchmarks/tail-code.0HK4Swk1/build/multi_update
+pid=54131 huge stack setup and mlockall succeeded in 569396 ns
+RESOURCE DESCRIPTION                               SOFT        HARD UNITS
+MEMLOCK  max locked-in-memory address space 25769803776 25769803776 bytes
+AnonHugePages:         0 kB
+Swap:                  0 kB
+Locked:             4324 kB
+VmLck:	    6684 kB
+HugetlbPages:	    4096 kB
+Per-update cross-core verification passed for all sizes and policies
+2026-12-26T21:29:15+08:00
+Running /home/mvarendorff/benchmarks/tail-code.0HK4Swk1/build/multi_update
+Run on (16 X 798.646 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x16)
+  L1 Instruction 32 KiB (x16)
+  L2 Unified 2048 KiB (x16)
+  L3 Unified 30720 KiB (x1)
+Load Average: 0.39, 0.46, 0.32
+***WARNING*** ASLR is enabled, the results may have unreproducible noise in them.
+No managed session. Selected idle flags:
+Turbo (system-wide) enabled (profile requests enabled)
+CPU 4 C2_ACPI: enabled
+CPU 4 C3_ACPI: enabled
+1437
+1492
+ref:24783946604655 del:42826494413657
+44000
+1437
+1492
+ref:25412476240809 del:44352910738686
+60000
+320 measurements
+COMPLETE

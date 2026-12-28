@@ -1,0 +1,46 @@
+^@No managed session. Selected idle flags:
+Turbo (system-wide) enabled (profile requests enabled)
+CPU 4 C2_ACPI: enabled
+CPU 4 C3_ACPI: enabled
+nohz_full=4-6
+rcu_nocb_poll
+mitigations=off
+HugePages_Total:   16384
+HugePages_Free:    16384
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+45000
+8fc5b1152223bd66d68343d836c4b4fa568f78f80c1b8ad505aec66c370cf3b2  /home/mvarendorff/benchmarks/ping.sYbrQ5GP/build/ping_pong
+pid=74503 huge stack setup and mlockall succeeded in 543239 ns
+RESOURCE DESCRIPTION                               SOFT        HARD UNITS
+MEMLOCK  max locked-in-memory address space 25769803776 25769803776 bytes
+AnonHugePages:         0 kB
+Swap:                  0 kB
+Locked:             4357 kB
+VmLck:	    6720 kB
+HugetlbPages:	    4096 kB
+Mailbox offset 1675264, signal stride 256, payload stride 1088 bytes
+2026-12-27T10:13:00+08:00
+Running /home/mvarendorff/benchmarks/ping.sYbrQ5GP/build/ping_pong
+Run on (16 X 5100 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x16)
+  L1 Instruction 32 KiB (x16)
+  L2 Unified 2048 KiB (x16)
+  L3 Unified 30720 KiB (x1)
+Load Average: 0.15, 0.74, 0.55
+***WARNING*** ASLR is enabled, the results may have unreproducible noise in them.
+No managed session. Selected idle flags:
+Turbo (system-wide) enabled (profile requests enabled)
+CPU 4 C2_ACPI: enabled
+CPU 4 C3_ACPI: enabled
+1437
+1492
+ref:28166965500597 del:51028276460166
+45000
+1437
+1492
+ref:28499100747096 del:51832761843665
+64000
+768 measurements
+COMPLETE

@@ -1,0 +1,46 @@
+^@No managed session. Selected idle flags:
+Turbo (system-wide) enabled (profile requests enabled)
+CPU 4 C2_ACPI: enabled
+CPU 4 C3_ACPI: enabled
+nohz_full=4-6
+rcu_nocb_poll
+mitigations=off
+HugePages_Total:   16384
+HugePages_Free:    16384
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+45000
+0484efee4bf353e083bf4c7a21f987d2987b7b2a4da62424eefdad6261050851  /home/mvarendorff/benchmarks/google-transfer.V1jQ4PFd/build/multi_update
+pid=53481 huge stack setup and mlockall succeeded in 549726 ns
+RESOURCE DESCRIPTION                               SOFT        HARD UNITS
+MEMLOCK  max locked-in-memory address space 25769803776 25769803776 bytes
+AnonHugePages:         0 kB
+Swap:                  0 kB
+Locked:             4046 kB
+VmLck:	    6432 kB
+HugetlbPages:	    4096 kB
+Per-update cross-core verification passed for all sizes and policies
+2026-12-26T21:24:38+08:00
+Running /home/mvarendorff/benchmarks/google-transfer.V1jQ4PFd/build/multi_update
+Run on (16 X 800 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x16)
+  L1 Instruction 32 KiB (x16)
+  L2 Unified 2048 KiB (x16)
+  L3 Unified 30720 KiB (x1)
+Load Average: 0.65, 0.47, 0.26
+***WARNING*** ASLR is enabled, the results may have unreproducible noise in them.
+No managed session. Selected idle flags:
+Turbo (system-wide) enabled (profile requests enabled)
+CPU 4 C2_ACPI: enabled
+CPU 4 C3_ACPI: enabled
+1437
+1492
+ref:24655730241492 del:42515126389396
+45000
+1437
+1492
+ref:24783764998587 del:42826067034926
+66000
+40 measurements
+COMPLETE

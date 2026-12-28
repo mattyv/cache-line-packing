@@ -199,24 +199,24 @@ Both runs used the same binary on the i7-13700, with `nohz_full=4-6`, `mitigatio
 Use a new source directory under `~/benchmarks/`. CMake 3.24+ downloads Google Benchmark v1.9.4 and verifies its SHA-256. The library stays in the build tree. For an offline build, supply `-DFETCHCONTENT_SOURCE_DIR_BENCHMARK=/path/to/benchmark-1.9.4`.
 
 ```sh
-taskset -c 8-15 python3 -m venv --without-pip .venv
-taskset -c 8-15 cmake -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release
-taskset -c 8-15 cmake --build build -j6
-taskset -c 8-15 ctest --test-dir build --output-on-failure
+taskset -c 0-3,7 python3 -m venv --without-pip .venv
+taskset -c 0-3,7 cmake -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release
+taskset -c 0-3,7 cmake --build build -j5
+taskset -c 0-3,7 ctest --test-dir build --output-on-failure
 ```
 
 CTest checks round trips, line counts, offsets at their limits, overflow fallback and ring wraparound. The ping-pong self-check also verifies that each reuse changes the source over the entire 16,384-exchange cycle. The measurement wrapper uses the source folder’s virtual environment to validate the JSON. Assertions stay enabled in Release.
 
 ## Run
 
-Follow the Dell's `~/AGENTS.md` preflight. Check for other users, benchmarks and builds before changing the power profile. Let the machine cool. Use the normal login account. From the source directory start a fresh detached run and leave the Dell quiet until it finishes.
+Follow the Dell's `~/AGENTS.md` preflight. Check for other users, benchmarks and builds before starting. Use the normal login account. From the source directory start a fresh detached run and leave the Dell quiet until it finishes.
 
 ```sh
 src=$PWD
 run=$(mktemp -d "$HOME/benchmarks/google-transfer.XXXXXXXX")
 echo "$run"
 cd "$run"
-setsid nohup taskset -c 8-15 script -qec "bash $src/measure.sh" /dev/null </dev/null >run.log 2>&1 &
+setsid nohup taskset -c 0-3,7 script -qec "bash $src/measure.sh" /dev/null </dev/null >run.log 2>&1 &
 ```
 
 Default settings are 0.5 seconds of discarded warmup per benchmark case, a one-second measurement target, ten repetitions and random interleaving. Google Benchmark calibrates iterations on the first repetition and reuses the count. Later repetitions can run for different durations. The full 516-case sweep at these settings can take well over an hour. To focus on one size or change durations, export variables **before** starting the wrapper. For example, this selects both policies at 12 and 13 updates for copy-path one-way latency.
@@ -227,7 +227,7 @@ export BENCHMARK_FILTER='^latency/(raw|auto)/(12|13)/'
 
 For a short validation sweep in a separate fresh directory, leave the filter unset and set `BENCHMARK_MIN_WARMUP_TIME=0.01`, `BENCHMARK_MIN_TIME=0.02s` and `BENCHMARK_REPETITIONS=3` in the environment.
 
-The wrapper invokes `latency-mode run` and records binary identity, memory, CPPC, power restoration and thermal checks. Require `COMPLETE` in `run.log`. Calculate CPU 4 frequency in MHz as 2100 × Δdel / Δref from the two CPPC snapshots. Google Benchmark's CPU banner can report a stale frequency on this host. Inspect `console.txt` and keep `results.json` for analysis.
+The wrapper requires the Dell's permanent setup (every core locked at 3.0 GHz with sleep off, since 27 December 2026) and records binary identity, memory, CPPC, power state and thermal checks. The published results are older: they used Turbo and `latency-mode run`, so do not compare their times directly with new runs. Require `COMPLETE` in `run.log`. Calculate CPU 4 frequency in MHz as 2100 × Δdel / Δref from the two CPPC snapshots. Google Benchmark's CPU banner can report a stale frequency on this host. Inspect `console.txt` and keep `results.json` for analysis.
 
 ```sh
 "$src/.venv/bin/python" "$src/summarize.py" results.json > summary.csv

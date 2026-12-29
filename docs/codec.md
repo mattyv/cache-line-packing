@@ -21,7 +21,7 @@ struct codec<T>;    // every member keeps its width
 | `T` | the record. It is trivially copyable, default constructible, standard layout, and declared with [`LINEPACK_MEMBERS`](members.md) |
 | `Columns` | one column for each member, in declaration order |
 
-A column is one of the following.
+A column is one of the following. [Choosing columns](columns.md) says which to use when.
 
 | Column | Claim | Stored per record |
 |---|---|---|

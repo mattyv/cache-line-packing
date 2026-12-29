@@ -30,6 +30,23 @@ Packing costs 12 ns to save 48, so it wins. Two records already fit in one line;
 
 The rule shows which way to lean. Only a measurement gives the saving, because packing, sending and unpacking overlap. At 32 records the rule promises about 85 ns; we measured 40.
 
+## How it packs
+
+A message is a run of records of one struct type. Most fields carry more bits than their values need. Take the record in the [example below](#use-it):
+
+| Field | In the struct | Stored for each record | Packed |
+|---|---:|---|---:|
+| `time_us` | 64 bits | how long after the line's first record | 16 bits |
+| `sensor` | 32 bits | the number itself, never above 1000 | 10 bits |
+| `millidegrees` | 32 bits | the difference from the line's first record | 12 bits |
+| `ok` | 8 bits | yes or no | 1 bit |
+| padding | 56 bits | nothing | 0 |
+| **Record** | **24 bytes** | | **39 bits, in 5 bytes** |
+
+Each line also holds the first `time_us` and the first `millidegrees` in full. Eight records shrink from 192 bytes to one line of 64, which has room for ten.
+
+The reader adds each difference back to the first value, so nothing is rounded or lost. If any value breaks its column's limit, the whole message is sent as a plain copy instead. [Choosing columns](docs/columns.md) helps you pick a width for each field.
+
 ## Results
 
 <picture>
@@ -203,11 +220,12 @@ int main() {
 
 This sends 64 bytes instead of 192.
 
-- **Columns follow the order of the struct's members.** The names in `LINEPACK_MEMBERS` are only labels. If you reorder the struct, reorder the columns, or messages may quietly stop packing.
+- **Columns follow the order of the struct's members.** `LINEPACK_MEMBERS` does not compile unless it names every member in that order, but nothing checks the columns. If you reorder the struct, reorder the columns, or messages may quietly stop packing.
 - **Give the storage room for the plain copy**, even if you expect every message to pack. If it is too small, `encode` returns an empty message, so test `if (!msg)`.
 - **You supply the queue or mailbox.** It must also carry the record count and the packed flag.
 - **To fit more, or allow wider values,** [`tuned`](docs/tuned.md) chooses the widths from the number of records you usually send.
 
+- [Choosing columns](docs/columns.md): which column suits which field, with a record worked through
 - [Reference](docs/index.md): every name, with an example
 - [How it works](docs/how-it-works.md): diagrams, cache lines and the layout of a line
 - [Test your own struct](docs/my_record.md): put your struct in one file and run a benchmark of under two minutes. For each message size it says pack, copy or unclear

@@ -21,10 +21,15 @@
 // namespace (for a nested record, the namespace around the outermost class).
 //     struct Quote { std::int64_t price; std::uint32_t volume, symbol; };
 //     LINEPACK_MEMBERS(Quote, price, volume, symbol)
-// The structured binding rejects any count but the record's own, so no member can be left out.
+// List every member, in the order the record declares them: anything else does not compile. The
+// structured binding rejects any count but the record's own, and the offsets of the named members
+// must rise, so the list is exactly the members in order.
 // The codec finds the function it declares by argument-dependent lookup. It is a template held to
 // that exact type, so a derived record is never taken for its base.
 #define LINEPACK_MEMBERS(Type, ...) \
+    static_assert(::linepack::detail::strictly_rising(LINEPACK_OFFSETS(Type,__VA_ARGS__)), \
+        "LINEPACK_MEMBERS: list the members in the order the record declares them; then check " \
+        "that the codec's columns follow the same order"); \
     template<class linepack_record_type> \
         requires ::std::is_same_v<::std::remove_const_t<linepack_record_type>,Type> \
     constexpr auto linepack_members(linepack_record_type& linepack_record) { \
@@ -33,7 +38,33 @@
     } \
     template<class linepack_record_type> \
         requires ::std::is_same_v<::std::remove_const_t<linepack_record_type>,Type> \
-    constexpr const char* linepack_member_names(const linepack_record_type*) { return #__VA_ARGS__; }
+    constexpr const char* linepack_member_names(const linepack_record_type*) { return #__VA_ARGS__; } \
+    static_assert(sizeof(linepack_members(::std::declval<Type&>()))>0);   // the count, checked here
+
+// How LINEPACK_MEMBERS checks the order. For the Quote above,
+//     LINEPACK_OFFSETS(Quote, price, volume, symbol)
+// becomes
+//     offsetof(Quote,price), offsetof(Quote,volume), offsetof(Quote,symbol)
+// which is 0, 8, 12: how far each member is from the start of the record, in bytes. In the right
+// order these always rise. With volume and symbol swapped they are 0, 12, 8, and the static_assert
+// fails. This happens only while compiling.
+//
+// The other macros below repeat offsetof for each name. A macro cannot loop, and the preprocessor
+// will not expand a macro's own name inside its own result, so LINEPACK_NEXT_OFFSET cannot call
+// itself. It writes one offsetof, then LINEPACK_OFFSET_AGAIN () and the names that remain.
+// LINEPACK_PARENS supplies that () late, so nothing more is expanded on this pass. On the next pass
+// LINEPACK_OFFSET_AGAIN () turns into LINEPACK_NEXT_OFFSET, which takes the remaining names and
+// does the same again: one name a pass. LINEPACK_RESCAN and its three helpers nest to make 85 more
+// passes, so a record can have 86 members. They are internal: use only LINEPACK_MEMBERS.
+#define LINEPACK_OFFSETS(Type, ...) LINEPACK_RESCAN(LINEPACK_NEXT_OFFSET(Type,__VA_ARGS__))
+#define LINEPACK_NEXT_OFFSET(Type, name, ...) \
+    offsetof(Type,name) __VA_OPT__(, LINEPACK_OFFSET_AGAIN LINEPACK_PARENS (Type,__VA_ARGS__))
+#define LINEPACK_OFFSET_AGAIN() LINEPACK_NEXT_OFFSET
+#define LINEPACK_PARENS ()
+#define LINEPACK_RESCAN(...) LINEPACK_RESCAN3(LINEPACK_RESCAN3(LINEPACK_RESCAN3(LINEPACK_RESCAN3(__VA_ARGS__))))
+#define LINEPACK_RESCAN3(...) LINEPACK_RESCAN2(LINEPACK_RESCAN2(LINEPACK_RESCAN2(LINEPACK_RESCAN2(__VA_ARGS__))))
+#define LINEPACK_RESCAN2(...) LINEPACK_RESCAN1(LINEPACK_RESCAN1(LINEPACK_RESCAN1(LINEPACK_RESCAN1(__VA_ARGS__))))
+#define LINEPACK_RESCAN1(...) __VA_ARGS__
 
 namespace linepack {
 
@@ -49,6 +80,12 @@ template<class Base=void> struct same {};
 // At least Wire, and wider in whole bytes when linepack::tuned finds room. Use as rest<W> or delta<rest<W>>.
 template<class Wire> struct rest {};
 namespace detail {
+// LINEPACK_MEMBERS's order check: members declared later sit at higher offsets.
+template<class... Offsets> constexpr bool strictly_rising(Offsets... offsets) {
+    const std::array<std::size_t,sizeof...(Offsets)> listed{offsets...};
+    return std::adjacent_find(listed.begin(),listed.end(),
+        [](std::size_t before, std::size_t after) { return before>=after; })==listed.end();
+}
 // Integer view of bool, enum, character and integer fields: a standard signed or unsigned type.
 template<class F> struct integer { using type=F; };
 template<class F> requires std::is_enum_v<F> struct integer<F> {   // the underlying type may be char or bool

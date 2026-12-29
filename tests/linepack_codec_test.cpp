@@ -46,6 +46,44 @@ using StockNarrow=linepack::codec<shop::stock::Entry,linepack::delta<uint8_t>,ui
 using StockWide=linepack::codec<shop::stock::Entry,linepack::delta<uint16_t>,uint16_t>;
 using Shelves=linepack::codec<Warehouse::Entry,linepack::delta<uint8_t>,linepack::same<uint8_t>>;
 
+// Every other kind of record the declaration has to check: final, not an aggregate, one member,
+// an alias for a templated type, and many members.
+struct Lone final { uint32_t only; };
+LINEPACK_MEMBERS(Lone,only)
+class Built {
+public:
+    Built()=default;
+    explicit Built(uint32_t start) : first(start) {}
+    uint32_t first=0;
+    uint16_t second=0;
+};
+LINEPACK_MEMBERS(Built,first,second)
+template<class A, class B> struct Two { A left; B right; };
+using Mixed=Two<uint32_t,uint16_t>;
+LINEPACK_MEMBERS(Mixed,left,right)
+struct Flags {
+    bool f0,f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,
+         f16,f17,f18,f19,f20,f21,f22,f23,f24,f25,f26,f27,f28,f29,f30,f31;
+};
+LINEPACK_MEMBERS(Flags,f0,f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,
+                 f16,f17,f18,f19,f20,f21,f22,f23,f24,f25,f26,f27,f28,f29,f30,f31)
+// The most members that LINEPACK_MEMBERS takes.
+struct Longest { bool m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,
+    m15,m16,m17,m18,m19,m20,m21,m22,m23,m24,m25,m26,m27,m28,m29,
+    m30,m31,m32,m33,m34,m35,m36,m37,m38,m39,m40,m41,m42,m43,m44,
+    m45,m46,m47,m48,m49,m50,m51,m52,m53,m54,m55,m56,m57,m58,m59,
+    m60,m61,m62,m63,m64,m65,m66,m67,m68,m69,m70,m71,m72,m73,m74,
+    m75,m76,m77,m78,m79,m80,m81,m82,m83,m84,m85; };
+LINEPACK_MEMBERS(Longest,m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,
+    m15,m16,m17,m18,m19,m20,m21,m22,m23,m24,m25,m26,m27,m28,m29,
+    m30,m31,m32,m33,m34,m35,m36,m37,m38,m39,m40,m41,m42,m43,m44,
+    m45,m46,m47,m48,m49,m50,m51,m52,m53,m54,m55,m56,m57,m58,m59,
+    m60,m61,m62,m63,m64,m65,m66,m67,m68,m69,m70,m71,m72,m73,m74,
+    m75,m76,m77,m78,m79,m80,m81,m82,m83,m84,m85)
+static_assert(std::tuple_size_v<decltype(linepack_members(std::declval<Longest&>()))> == 86);
+static_assert(linepack::codec<Lone>::per_line==16 && linepack::codec<Built>::per_line==10);
+static_assert(linepack::codec<Mixed>::per_line==10 && linepack::codec<Flags>::per_line==16);
+
 // Encodes, decodes and visits src, expecting the given form.
 template<class C, class T, std::size_t N> void round_trips(const T (&src)[N], bool packed) {
     alignas(64) unsigned char bytes[N*sizeof(T)];

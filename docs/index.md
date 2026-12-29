@@ -53,6 +53,8 @@ Output:
 last: t=1001750 sensor=47 value=21395 ok=1
 ```
 
+New here? Start with [choosing columns](columns.md).
+
 ## Names
 
 | Name | What it is |

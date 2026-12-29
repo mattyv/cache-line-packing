@@ -110,8 +110,8 @@ The time within which 99 in 100 messages arrive, in ns:
 One at a time, the clock starts before the sender packs and stops when the reader has unpacked the message and read every field. At half load it starts when the message was due, so a late sender counts against the time.
 
 - **One at a time, packing saves a little.** Six per line saves 21 to 26 ns at 4, 16 and 32 records. At 16 and 32 that is about half what it saved without a queue. At 8 records the median falls by 14 ns, but the 99th percentile rises by as much.
-- **At half load it saves far more, because plain copies queue up.** At 32 records about 18 are on their way at any moment, against 2 or 3 packed. We do not know why so many build up when the queue is only half busy.
-- **At 8 records, plain copies were unsteady at half load.** Their 99th percentile was anywhere from 670 ns to 42 µs, depending on the run of the program. Packed messages were faster in every run.
+- **At half load it saves far more, because plain copies queue up.** At 32 records about 18 are on their way at any moment, against 2 or 3 packed.
+- **At 8 records, plain copies were unsteady at half load.** Their 99th percentile was anywhere from 670 ns to 42 µs, depending on the run of the program. Half load is about 15 million messages a second, just past the rate where plain copies start to fall behind, [as shown below](#where-plain-copies-fall-behind).
 - **At 32 records, pack only if the queue stays about half busy or less.** At 70% load six per line was slower than a plain copy (3.6 µs against 2.3), and at 80% it could not keep up. [See the chart](docs/results.md#through-a-queue).
 
 Next, the sender sends as fast as it can. The slower side then sets the speed. Millions of messages a second, median of 48 repetitions:
@@ -132,6 +132,23 @@ Next, the sender sends as fast as it can. The slower side then sets the speed. M
 - **A plain copy wins at 32 records.** There the sender is the slower side, and packing six per line gives it the most work.
 - **At 4 records, ignore the height of the plain bar.** Nearly every repetition ran at about 16 or about 63 million, and the bar falls between. Packing beats the first and loses to the second.
 - **If the reader has other work, packing does not help.** With 10 ns of work for each record, the packed formats carried 2 to 5% less than a plain copy from 4 records up.
+
+#### Where plain copies fall behind
+
+We sent messages of 8 records at fixed rates, 48 repetitions each. The table shows the median 99th percentile time in ns, and how many repetitions had one above 1 µs:
+
+| Messages a second | Raw | Above 1 µs | 6 per line | Above 1 µs |
+|---:|---:|---:|---:|---:|
+| 10 million | 407 | 0 | 299 | 0 |
+| 12 million | 577 | 8 | 300 | 0 |
+| 13 million | 1,368 | 40 | 329 | 0 |
+| 14 million | 10,096 | 44 | 412 | 0 |
+| 15 million | 194,925 | 44 | 513 | 0 |
+| 16 million | 342,788 | 48 | 613 | 8 |
+
+Plain copies stay steady up to about 10 million messages a second, and six per line up to about 15 million.
+
+Yet plain copies reach 31 million when sent flat out. The likely reason is the queue's write index, the counter that tells the reader how far the sender has got. When the queue is nearly empty, the reader checks it for almost every message, so its cache line keeps crossing between the cores. With a backlog, one check covers many messages. The results fit this, but we did not measure that traffic itself.
 
 ### The simple functions
 

@@ -130,7 +130,7 @@ A median can land on either speed. `report.py` therefore gives the upper quartil
 
 ## Tables and charts
 
-[`report.py`](../report.py) writes the files in [`results/`](../results/).
+[`report.py`](../report.py) writes the tables and charts in [`results/`](../results/), then [results.md](results.md), which shows everything there.
 
 ```sh
 python3 report.py --one-way ping-*.json --alone alone-*.json
@@ -139,6 +139,8 @@ python3 report.py --one-way ping-*.json --alone alone-*.json
 `--alone` takes output from `multi_update` with `--benchmark_filter='(encode|decode)/'`. In [`one-way.csv`](../results/one-way.csv), `ns` is the upper quartile over every repetition, for the [reason above](#two-speeds). `saving_ns` is raw minus the format, and its minimum and maximum are over the launches. A launch with few repetitions can mix the two speeds, which widens that range.
 
 Every case must be in every `--one-way` file, in both directions. Otherwise the script stops and writes nothing.
+
+[`by-launch.csv`](../results/by-launch.csv) splits p50, p99 and p99.9 by launch and direction, and [`slow.csv`](../results/slow.csv) counts slow messages. To rebuild only the page, run `python3 results_page.py`.
 
 `core-to-core.csv` and the heat map come from [core-to-core-latency](https://github.com/nviennot/core-to-core-latency) and its own plotting code: its first benchmark, `core-to-core-latency 5000 300 --csv`, median of 15 runs, on the eight P-cores (the E-cores are off).
 

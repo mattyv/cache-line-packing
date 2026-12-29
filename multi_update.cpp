@@ -71,7 +71,8 @@ struct Ring {
     Path path=Path::updates;
     Buffer buf{};
     alignas(128) atomic<Mode> job{Mode::idle};
-    unsigned count=0, total=0;
+    unsigned count=0;
+    uint64_t total=0;   // as wide as Google Benchmark's iteration count
     bool pack=false;
     alignas(128) atomic<uint64_t> head{0};
     alignas(128) atomic<uint64_t> tail{0};
@@ -86,7 +87,7 @@ struct Ring {
 // Pass loop parameters by value across a real call boundary. The producer
 // must never reload its configuration from the consumer's stack in the loop.
 template<Mode mode, Path path>
-[[gnu::noinline]] static void send_messages(Ring& r, unsigned n, bool pack, unsigned total) {
+[[gnu::noinline]] static void send_messages(Ring& r, unsigned n, bool pack, uint64_t total) {
     auto prepare=[=](unsigned seed) {
         if constexpr (path==Path::transport) return pre_encoded(seed);
         else return parsed(sample(n,seed));
@@ -95,7 +96,7 @@ template<Mode mode, Path path>
     for (unsigned i=0; i<input.size(); ++i) input[i]=prepare(i);
     uint64_t w=0, head=0, reads=0, full=0;
     const unsigned reserve=path==Path::transport ? n : (n+1)/2;
-    for (unsigned k=0; k<warmup+total; ++k) {
+    for (uint64_t k=0; k<warmup+total; ++k) {
         if (k==warmup) {
             while (r.head.load(memory_order_acquire)!=w) relax_cpu();
             head=w;
@@ -156,7 +157,7 @@ static void producer_loop(Ring& r, int pc) {
 }
 
 template<Mode mode, Path path>
-static void transfer(Ring& r, unsigned n, bool pack, unsigned total, benchmark::State* state=nullptr) {
+static void transfer(Ring& r, unsigned n, bool pack, uint64_t total, benchmark::State* state=nullptr) {
     r.head.store(0,memory_order_relaxed);
     r.tail.store(0,memory_order_relaxed);
     r.ready.store(false,memory_order_relaxed);
@@ -168,7 +169,7 @@ static void transfer(Ring& r, unsigned n, bool pack, unsigned total, benchmark::
     r.job.store(mode,memory_order_release);
     r.job.notify_one();
     uint64_t h=0, tail=0, reads=0, empty=0, queued=0, observations=0;
-    for (unsigned k=0; k<warmup+total; ++k) {
+    for (uint64_t k=0; k<warmup+total; ++k) {
         if (k==warmup) {
             while (!r.ready.load(memory_order_acquire)) relax_cpu();
             reads=empty=queued=0;

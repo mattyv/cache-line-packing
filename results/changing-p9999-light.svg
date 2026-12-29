@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" role="img" font-family="system-ui, sans-serif" font-size="12">
+<title>Each message at a new address: 99.99th percentile one-way time by message size</title>
+<rect width="820" height="400" fill="#ffffff"/>
+<text x="56.0" y="24.0" fill="#191919" font-size="16" font-weight="600">Each message at a new address</text>
+<text x="56.0" y="44.0" fill="#666666" >99.99th percentile one-way time between two cores, ns, at the usual speed (lower is better)</text>
+<path d="M56 352.0H720" stroke="#c2c2c2"/>
+<text x="48.0" y="356.0" fill="#666666" text-anchor="end">200</text>
+<path d="M56 306.3H720" stroke="#e7e7e7"/>
+<text x="48.0" y="310.3" fill="#666666" text-anchor="end">250</text>
+<path d="M56 260.7H720" stroke="#e7e7e7"/>
+<text x="48.0" y="264.7" fill="#666666" text-anchor="end">300</text>
+<path d="M56 215.0H720" stroke="#e7e7e7"/>
+<text x="48.0" y="219.0" fill="#666666" text-anchor="end">350</text>
+<path d="M56 169.3H720" stroke="#e7e7e7"/>
+<text x="48.0" y="173.3" fill="#666666" text-anchor="end">400</text>
+<path d="M56 123.7H720" stroke="#e7e7e7"/>
+<text x="48.0" y="127.7" fill="#666666" text-anchor="end">450</text>
+<path d="M56 78.0H720" stroke="#e7e7e7"/>
+<text x="48.0" y="82.0" fill="#666666" text-anchor="end">500</text>
+<text x="56.0" y="370.0" fill="#666666" text-anchor="middle">1</text>
+<text x="120.3" y="370.0" fill="#666666" text-anchor="middle">4</text>
+<text x="205.9" y="370.0" fill="#666666" text-anchor="middle">8</text>
+<text x="291.6" y="370.0" fill="#666666" text-anchor="middle">12</text>
+<text x="377.3" y="370.0" fill="#666666" text-anchor="middle">16</text>
+<text x="463.0" y="370.0" fill="#666666" text-anchor="middle">20</text>
+<text x="548.6" y="370.0" fill="#666666" text-anchor="middle">24</text>
+<text x="634.3" y="370.0" fill="#666666" text-anchor="middle">28</text>
+<text x="720.0" y="370.0" fill="#666666" text-anchor="middle">32</text>
+<text x="388.0" y="392.0" fill="#666666" text-anchor="middle">records in the message</text>
+<path d="M56 62h18" stroke="#257de0" stroke-width="2"/>
+<text x="80.0" y="66.0" fill="#666666" >raw</text>
+<path d="M56.0 320.0L77.4 320.0L98.8 299.9L120.3 298.1L141.7 286.9L163.1 286.9L184.5 267.7L205.9 265.2L227.4 256.1L248.8 255.0L270.2 244.0L291.6 239.4L313.0 229.4L334.5 232.4L355.9 218.2L377.3 216.6L398.7 214.5L420.1 213.2L441.5 202.0L463.0 197.4L484.4 187.6L505.8 192.9L527.2 172.5L548.6 173.9L570.1 169.1L591.5 156.5L612.9 131.7L634.3 144.7L655.7 151.8L677.2 136.9L698.6 106.8L720.0 108.8" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M166 62h18" stroke="#f47230" stroke-width="2"/>
+<text x="190.0" y="66.0" fill="#666666" >4 per line</text>
+<path d="M56.0 318.0L77.4 317.3L98.8 308.2L120.3 308.8L141.7 282.6L163.1 285.3L184.5 282.6L205.9 283.3L227.4 274.4L248.8 271.4L270.2 272.3L291.6 269.6L313.0 258.6L334.5 258.6L355.9 256.1L377.3 254.0L398.7 236.0L420.1 237.6L441.5 233.0L463.0 232.4L484.4 215.9L505.8 217.7L527.2 218.4L548.6 219.3L570.1 203.8L591.5 200.2L612.9 195.6L634.3 197.9L655.7 188.5L677.2 189.4L698.6 183.9L720.0 188.7" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<path d="M276 62h18" stroke="#00b894" stroke-width="2"/>
+<text x="300.0" y="66.0" fill="#666666" >6 per line</text>
+<path d="M56.0 315.5L77.4 316.4L98.8 321.9L120.3 310.7L141.7 309.1L163.1 307.9L184.5 296.7L205.9 289.7L227.4 285.1L248.8 280.8L270.2 274.1L291.6 274.4L313.0 268.7L334.5 260.4L355.9 260.4L377.3 257.5L398.7 255.2L420.1 251.5L441.5 240.6L463.0 237.6L484.4 236.9L505.8 236.0L527.2 234.2L548.6 230.1L570.1 219.3L591.5 212.7L612.9 210.2L634.3 210.2L655.7 210.0L677.2 215.7L698.6 191.3L720.0 187.8" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="720.0" cy="108.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="730.0" y="112.8" fill="#191919" >raw 466</text>
+<circle cx="720.0" cy="187.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="730.0" y="191.8" fill="#191919" >6 per line 380</text>
+<circle cx="720.0" cy="188.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="730.0" y="206.8" fill="#191919" >4 per line 379</text>
+</svg>

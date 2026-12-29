@@ -86,7 +86,9 @@ Every format, raw included, runs at one of two speeds about 45 ns apart, and eac
 
 The tests keep one message in flight. They do not measure the throughput of a queue.
 
-Full data: [all sizes and percentiles](results/one-way.csv) · [packing and unpacking alone](results/pack-unpack.csv) · [each pair of P-cores](results/core-to-core.csv) · [number of addresses](results/addresses.csv) · [simple functions](results/simple-functions.csv)
+**[Results in full](docs/results.md)**: every percentile, both directions, every launch.
+
+Data files: [all sizes and percentiles](results/one-way.csv) · [packing and unpacking alone](results/pack-unpack.csv) · [each pair of P-cores](results/core-to-core.csv) · [number of addresses](results/addresses.csv) · [simple functions](results/simple-functions.csv)
 
 ### Test machine
 

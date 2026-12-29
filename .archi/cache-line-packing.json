@@ -22,6 +22,7 @@
         "nodes": [
           {
             "id": "sender",
+            "step": 1,
             "label": "Sending Application\nProduces batches of small records",
             "files": [
               "docs/examples/mailbox.cpp"
@@ -32,6 +33,7 @@
           },
           {
             "id": "schema",
+            "step": 2,
             "label": "Record Schema\nClaims how each field behaves",
             "files": [
               "linepack.h"
@@ -42,6 +44,7 @@
           },
           {
             "id": "planner",
+            "step": 3,
             "label": "Layout Planner\nFits records into 64-byte lines",
             "files": [
               "linepack.h"
@@ -52,6 +55,7 @@
           },
           {
             "id": "encoder",
+            "step": 4,
             "label": "Encoder\nPacks records or copies raw",
             "files": [
               "linepack.h"
@@ -62,6 +66,7 @@
           },
           {
             "id": "message",
+            "step": 5,
             "label": "Message\nBytes, record count, packed flag",
             "files": [
               "linepack.h"
@@ -72,6 +77,7 @@
           },
           {
             "id": "decoder",
+            "step": 6,
             "label": "Decoder\nChecks size and rebuilds records",
             "files": [
               "linepack.h"
@@ -82,6 +88,7 @@
           },
           {
             "id": "receiver",
+            "step": 7,
             "label": "Receiving Application\nUses the original records",
             "files": [
               "docs/examples/mailbox.cpp"
@@ -382,6 +389,7 @@
         "nodes": [
           {
             "id": "members",
+            "step": 1,
             "label": "Record Declaration\nNames every record field",
             "files": [
               "linepack.h"
@@ -392,6 +400,7 @@
           },
           {
             "id": "columns",
+            "step": 2,
             "label": "Column Vocabulary\nClaims each field's value range",
             "files": [
               "linepack.h"
@@ -402,6 +411,7 @@
           },
           {
             "id": "tuner",
+            "step": 3,
             "label": "Width Tuner\nShares spare bytes among columns",
             "files": [
               "linepack.h"
@@ -412,6 +422,7 @@
           },
           {
             "id": "checks",
+            "step": 4,
             "label": "Schema Checks\nRejects invalid columns at compile time",
             "files": [
               "linepack.h"
@@ -422,6 +433,7 @@
           },
           {
             "id": "layout",
+            "step": 5,
             "label": "Line Layout\nPlaces fields within 64 bytes",
             "files": [
               "linepack.h"
@@ -432,6 +444,7 @@
           },
           {
             "id": "report",
+            "step": 6,
             "label": "Schema Report\nHelps authors choose columns",
             "files": [
               "linepack.h"
@@ -442,6 +455,7 @@
           },
           {
             "id": "packcounts",
+            "step": 7,
             "label": "Pack Counts\nCalibrated packing choice per count",
             "files": [
               "linepack.h"
@@ -452,6 +466,7 @@
           },
           {
             "id": "encoder",
+            "step": 8,
             "label": "Message Encoder\nPacks or falls back to raw",
             "files": [
               "linepack.h"
@@ -462,6 +477,7 @@
           },
           {
             "id": "packer",
+            "step": 9,
             "label": "Line Packer\nChecks and packs one line",
             "files": [
               "linepack.h"
@@ -472,6 +488,7 @@
           },
           {
             "id": "message",
+            "step": 11,
             "label": "Message\nHolds bytes, count, packed flag",
             "files": [
               "linepack.h"
@@ -482,6 +499,7 @@
           },
           {
             "id": "bits",
+            "step": 10,
             "label": "Bit Storage\nLoads and stores bit fields",
             "files": [
               "linepack.h"
@@ -492,6 +510,7 @@
           },
           {
             "id": "reader",
+            "step": 12,
             "label": "Message Reader\nValidates, then visits or decodes",
             "files": [
               "linepack.h"
@@ -502,6 +521,7 @@
           },
           {
             "id": "unpacker",
+            "step": 13,
             "label": "Line Unpacker\nRebuilds records from one line",
             "files": [
               "linepack.h"
@@ -1081,6 +1101,7 @@
         "nodes": [
           {
             "id": "start",
+            "step": 1,
             "label": "Encode records into buffer",
             "files": [
               "linepack.h"
@@ -1091,6 +1112,7 @@
           },
           {
             "id": "room",
+            "step": 2,
             "label": "Records present, raw copy fits?",
             "files": [
               "linepack.h"
@@ -1102,6 +1124,7 @@
           },
           {
             "id": "empty",
+            "step": 3,
             "label": "Return empty message",
             "files": [
               "linepack.h"
@@ -1112,6 +1135,7 @@
           },
           {
             "id": "worth",
+            "step": 4,
             "label": "Saves a line, count allowed?",
             "files": [
               "linepack.h"
@@ -1123,6 +1147,7 @@
           },
           {
             "id": "pack",
+            "step": 5,
             "label": "Pack next 64-byte line",
             "files": [
               "linepack.h"
@@ -1133,6 +1158,7 @@
           },
           {
             "id": "fits",
+            "step": 6,
             "label": "Every value fits its column?",
             "files": [
               "linepack.h"
@@ -1144,6 +1170,7 @@
           },
           {
             "id": "more",
+            "step": 7,
             "label": "More records left?",
             "files": [
               "linepack.h"
@@ -1155,6 +1182,7 @@
           },
           {
             "id": "raw",
+            "step": 8,
             "label": "Copy whole message raw",
             "files": [
               "linepack.h"
@@ -1165,6 +1193,7 @@
           },
           {
             "id": "msg",
+            "step": 9,
             "label": "Return bytes, count, packed flag",
             "files": [
               "linepack.h"
@@ -1175,6 +1204,7 @@
           },
           {
             "id": "valid",
+            "step": 10,
             "label": "Size, count and room valid?",
             "files": [
               "linepack.h"
@@ -1186,6 +1216,7 @@
           },
           {
             "id": "refuse",
+            "step": 11,
             "label": "Return false",
             "files": [
               "linepack.h"
@@ -1196,6 +1227,7 @@
           },
           {
             "id": "form",
+            "step": 12,
             "label": "Message packed?",
             "files": [
               "linepack.h"
@@ -1207,6 +1239,7 @@
           },
           {
             "id": "unpack",
+            "step": 13,
             "label": "Rebuild records line by line",
             "files": [
               "linepack.h"
@@ -1217,6 +1250,7 @@
           },
           {
             "id": "rawread",
+            "step": 14,
             "label": "Read records from raw bytes",
             "files": [
               "linepack.h"
@@ -1745,6 +1779,7 @@
           },
           {
             "id": "lpbits",
+            "step": 3,
             "label": "linepack::bits<N>",
             "files": [
               "linepack.h"
@@ -1755,6 +1790,7 @@
           },
           {
             "id": "lpsbits",
+            "step": 5,
             "label": "linepack::sbits<N>",
             "files": [
               "linepack.h"
@@ -1765,6 +1801,7 @@
           },
           {
             "id": "lpdelta",
+            "step": 6,
             "label": "linepack::delta<Wire,Base>",
             "files": [
               "linepack.h"
@@ -1775,6 +1812,7 @@
           },
           {
             "id": "lpsame",
+            "step": 7,
             "label": "linepack::same<Base>",
             "files": [
               "linepack.h"
@@ -1785,6 +1823,7 @@
           },
           {
             "id": "lprest",
+            "step": 8,
             "label": "linepack::rest<Wire>",
             "files": [
               "linepack.h"
@@ -1807,6 +1846,7 @@
           },
           {
             "id": "lpatmost",
+            "step": 4,
             "label": "linepack::detail::at_most<N,Max>",
             "files": [
               "linepack.h"
@@ -1817,6 +1857,7 @@
           },
           {
             "id": "lppackcounts",
+            "step": 10,
             "label": "linepack::pack_counts",
             "files": [
               "linepack.h"
@@ -1830,6 +1871,7 @@
           },
           {
             "id": "lpmessage",
+            "step": 11,
             "label": "linepack::message",
             "files": [
               "linepack.h"
@@ -1927,6 +1969,7 @@
           },
           {
             "id": "lpcodec",
+            "step": 1,
             "label": "linepack::codec<T,Columns...>",
             "files": [
               "linepack.h"
@@ -2006,6 +2049,7 @@
           },
           {
             "id": "lpcodecreport",
+            "step": 12,
             "label": "linepack::codec::report",
             "files": [
               "linepack.h"
@@ -2021,6 +2065,7 @@
           },
           {
             "id": "lpcodeclossless",
+            "step": 2,
             "label": "linepack::codec<T>",
             "files": [
               "linepack.h"
@@ -2099,6 +2144,7 @@
           },
           {
             "id": "lptune",
+            "step": 9,
             "label": "linepack::detail::tune<Usual,T,Indices,Columns...>",
             "files": [
               "linepack.h"
@@ -4012,8 +4058,53 @@
       "id": "just-linepack-h-4"
     }
   ],
-  "activeId": "just-linepack-h-4",
-  "codeThreads": [],
+  "activeId": "just-linepack-h",
+  "codeThreads": [
+    { "id": "tour-t1", "file": "docs/examples/mailbox.cpp", "line": 43, "snippet": "box.message = Samples::encode(box.body, samples);", "anchored": true, "node": "sender", "diagramType": "overview",
+      "comments": [{ "id": "tour-t1-c", "ts": 0, "text": "The sender packs eight samples into the mailbox. The second message contains a temperature that breaks its claim, so it goes as a plain copy." }] },
+    { "id": "tour-t2", "file": "docs/examples/mailbox.cpp", "line": 12, "snippet": "using Samples = linepack::codec<Sample, linepack::delta<std::uint16_t>, linepack::upto<1000>,", "anchored": true, "node": "schema", "diagramType": "overview",
+      "comments": [{ "id": "tour-t2-c", "ts": 0, "text": "A complete schema: one claim per field, in the order the fields were declared." }] },
+    { "id": "tour-t3", "file": "docs/examples/mailbox.cpp", "line": 27, "snippet": "const bool ok = Samples::visit(box.message, [&](const Sample& s) { sum += s.millidegrees; });", "anchored": true, "node": "receiver", "diagramType": "overview",
+      "comments": [{ "id": "tour-t3-c", "ts": 0, "text": "The receiver reads both forms with the same call. The result is false if the message size is wrong." }] },
+    { "id": "tour-t4", "file": "linepack.h", "line": 23, "snippet": "#define LINEPACK_MEMBERS(Type, ...) \\", "anchored": true, "node": "members", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t4-c", "ts": 0, "text": "Declares a record's fields. The structured binding below it fails to compile if the field count is wrong." }] },
+    { "id": "tour-t5", "file": "linepack.h", "line": 39, "snippet": "template<class Wire, class Base=void> struct delta {};", "anchored": true, "node": "columns", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t5-c", "ts": 0, "text": "The column types start just above here. They are empty tags; the planning code gives them meaning." }] },
+    { "id": "tour-t6", "file": "linepack.h", "line": 701, "snippet": "static constexpr auto widths=[] {", "anchored": true, "node": "tuner", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t6-c", "ts": 0, "text": "Chooses the widths. The loop at the end adds one byte to each rest<> column in turn until nothing more fits." }] },
+    { "id": "tour-t7", "file": "linepack.h", "line": 173, "snippet": "template<class C, class F> struct column_check {", "anchored": true, "node": "checks", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t7-c", "ts": 0, "text": "Checks an ordinary column against its field. The delta<> and same<> versions follow." }] },
+    { "id": "tour-t8", "file": "linepack.h", "line": 348, "snippet": "static constexpr auto layout=[] {", "anchored": true, "node": "layout", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t8-c", "ts": 0, "text": "Combines each field's bit position with the position of its once-per-line value at the end of the line." }] },
+    { "id": "tour-t9", "file": "linepack.h", "line": 627, "snippet": "struct report {", "anchored": true, "node": "report", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t9-c", "ts": 0, "text": "Use bits_to_lose when a schema fits too few records, and first_unfit_column when batches keep falling back to a plain copy." }] },
+    { "id": "tour-t10", "file": "linepack.h", "line": 78, "snippet": "struct pack_counts {", "anchored": true, "node": "packcounts", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t10-c", "ts": 0, "text": "Bit n-1 answers for a message of n records. The default sets every bit." }] },
+    { "id": "tour-t11", "file": "linepack.h", "line": 385, "snippet": "[[nodiscard]] static message encode(std::span<unsigned char> dst, std::span<const T> src, pack_counts pays={}) {", "anchored": true, "node": "encoder", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t11-c", "ts": 0, "text": "The main entry point for sending. Its body reads as the whole decision: refuse, pack or copy." }] },
+    { "id": "tour-t12", "file": "linepack.h", "line": 578, "snippet": "static bool pack_records(unsigned char* line, std::span<const T> records, Fail&& fail) {", "anchored": true, "node": "packer", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t12-c", "ts": 0, "text": "Packs one line, field by field. The first record supplies the base values, and the first failure stops the work." }] },
+    { "id": "tour-t13", "file": "linepack.h", "line": 274, "snippet": "void store_bits(unsigned char* record, std::uint64_t low, std::uint64_t& carry) {", "anchored": true, "node": "bits", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t13-c", "ts": 0, "text": "Writes one field. When two fields share a byte, carry holds the unfinished part for the next write." }] },
+    { "id": "tour-t14", "file": "linepack.h", "line": 85, "snippet": "struct message {", "anchored": true, "node": "message", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t14-c", "ts": 0, "text": "bytes is a view of the caller's buffer, so copying a message does not copy the data." }] },
+    { "id": "tour-t15", "file": "linepack.h", "line": 403, "snippet": "[[nodiscard]] static bool decode(message m, std::span<T> dst) {", "anchored": true, "node": "reader", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t15-c", "ts": 0, "text": "Fills an array. visit, just above, hands over one record at a time instead." }] },
+    { "id": "tour-t16", "file": "linepack.h", "line": 601, "snippet": "static void unpack_into(std::span<const unsigned char,line_size> line, std::size_t j, T& record) {", "anchored": true, "node": "unpacker", "diagramType": "architecture",
+      "comments": [{ "id": "tour-t16-c", "ts": 0, "text": "Rebuilds one record in place for decode. visit uses unpack_one, which returns a new record." }] },
+    { "id": "tour-t17", "file": "linepack.h", "line": 411, "snippet": "static bool can_encode(std::span<unsigned char> dst, std::span<const T> src) {", "anchored": true, "node": "room", "diagramType": "flow",
+      "comments": [{ "id": "tour-t17-c", "ts": 0, "text": "Requires at least one record and room for the plain copy." }] },
+    { "id": "tour-t18", "file": "linepack.h", "line": 341, "snippet": "static constexpr bool saves_line(std::size_t count) { return packed_lines(count)<raw_lines(count); }", "anchored": true, "node": "worth", "diagramType": "flow",
+      "comments": [{ "id": "tour-t18-c", "ts": 0, "text": "The line-saving test. encode combines it with the sender's pack_counts." }] },
+    { "id": "tour-t19", "file": "linepack.h", "line": 439, "snippet": "static message try_pack(std::span<unsigned char> dst, std::span<const T> src) {", "anchored": true, "node": "pack", "diagramType": "flow",
+      "comments": [{ "id": "tour-t19-c", "ts": 0, "text": "The line-by-line loop. It also zeroes the unused bytes between the records and the once-per-line values." }] },
+    { "id": "tour-t20", "file": "linepack.h", "line": 511, "snippet": "static bool put(unsigned char* line, std::size_t j, const field<I>& value, const field<I>& base,", "anchored": true, "node": "fits", "diagramType": "flow",
+      "comments": [{ "id": "tour-t20-c", "ts": 0, "text": "Tests and stores one value. Returning false abandons packing." }] },
+    { "id": "tour-t21", "file": "linepack.h", "line": 434, "snippet": "static message write_raw(std::span<unsigned char> dst, std::span<const T> src) {", "anchored": true, "node": "raw", "diagramType": "flow",
+      "comments": [{ "id": "tour-t21-c", "ts": 0, "text": "The fallback: one copy of all the records, with the packed flag off." }] },
+    { "id": "tour-t22", "file": "linepack.h", "line": 419, "snippet": "static bool valid_size(message m) {", "anchored": true, "node": "valid", "diagramType": "flow",
+      "comments": [{ "id": "tour-t22-c", "ts": 0, "text": "Checks count, form and byte size. A packed message is also refused if packing that count could not save a line." }] }
+  ],
   "designs": [],
   "sourceFolder": "/home/matt/Code/cache-line-packing"
 }

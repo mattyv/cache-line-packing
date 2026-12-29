@@ -6,7 +6,7 @@ constexpr unsigned max_lines=max_updates/2, slots=16384, rewarm_count=1024, trip
 static_assert(rewarm_count<slots);
 constexpr uint64_t stop=UINT64_MAX;
 using Block=array<Line,max_lines>;
-enum class Kind { empty, lines, fields, generic, tight };
+enum class Kind { empty, lines, pack4, pack6 };
 // What a mailbox exchange carries. All the field formats are one payload, so they share one
 // compiled sender loop and one compiled receiver loop.
 enum class Payload { empty, lines, fields };
@@ -29,32 +29,33 @@ constexpr Payload payload_of(Kind kind) {
 // Each field format's packer, reader and check. The mailbox message starts at line zero.
 // Raw messages take the shared raw path in every format: those that are not worth packing, and
 // those that turn out not to fit.
-static_assert(tight_first_count==3);   // four to a line starts to save at the same count
+static_assert(pack6_first_count==3);   // four to a line starts to save at the same count
+static_assert(!Pack4::saves_line(pack6_first_count-1) && Pack4::saves_line(pack6_first_count));
 
 template<Kind kind>
 [[gnu::noinline]] static bool pack_mailbox(Block& data, const Source& fields, unsigned n) {
-    if constexpr (kind==Kind::tight) return pack_tight_lines(data,0,fields,n);
-    else return pack_lines<kind==Kind::generic>(data,0,fields,n);
+    if constexpr (kind==Kind::pack6) return pack6_lines(data,0,fields,n);
+    else return pack4_lines(data,0,fields,n);
 }
 
 template<Kind kind>
 static unsigned write_fields(Block& data, const Source& fields, unsigned n, bool pack) {
-    if (pack && n>=tight_first_count && pack_mailbox<kind>(data,fields,n))
-        return kind==Kind::tight ? TightCodec::packed_lines(n) : (n+3)/4;
+    if (pack && n>=pack6_first_count && pack_mailbox<kind>(data,fields,n))
+        return kind==Kind::pack6 ? Pack6::packed_lines(n) : (n+3)/4;
     return write_raw_mailbox(data,fields,n);
 }
 
 template<Kind kind>
 static unsigned read_fields(const Block& data) {
     if (!(read_tag(data,0) & flag)) return read_raw_mailbox(data);
-    if constexpr (kind==Kind::tight) return read_tight(data,0);
-    else return read_in_place<kind==Kind::generic>(data,0);
+    if constexpr (kind==Kind::pack6) return read_pack6(data,0);
+    else return read_pack4(data,0);
 }
 
 template<Kind kind>
 static void verify_mailbox_fields(const Block& data, const Message& expected, bool packed) {
-    if constexpr (kind==Kind::tight) verify_tight(data,0,expected,packed);
-    else verify_direct<kind==Kind::generic>(data,0,expected,packed);
+    if constexpr (kind==Kind::pack6) verify_pack6(data,0,expected,packed);
+    else verify_pack4(data,0,expected,packed);
 }
 
 // How the shared loops reach a format: by the same indirect calls for every one.
@@ -70,8 +71,7 @@ static constexpr Format format_of() {
     if constexpr (payload_of(kind)!=Payload::fields) return {kind};
     else return {kind,write_fields<kind>,read_fields<kind>,verify_mailbox_fields<kind>};
 }
-constexpr Format auto_format=format_of<Kind::fields>(), generic_format=format_of<Kind::generic>(),
-    tight_format=format_of<Kind::tight>();
+constexpr Format pack4_format=format_of<Kind::pack4>(), pack6_format=format_of<Kind::pack6>();
 
 // Pauses of a floor plus a pseudo-random 0-255 ns, to break lock-step between the two polling
 // loops: the floor keeps every exchange away from it. The table is fixed and indexed by sequence
@@ -140,29 +140,30 @@ static void check_padding(const Block& data, unsigned used, unsigned width, uint
 }
 
 // The formats on inputs that fit, and both packed formats on inputs that must go raw.
-static void check_tight_and_failing(Block& data, unsigned n) {
+static void check_pack6_and_failing(Block& data, unsigned n) {
     const unsigned raw_lines=(n+1)/2;
     const auto fitting=make_input(Inputs::one_ts,n,n);
-    const unsigned tight_lines=n>2 ? (n+5)/6 : raw_lines;
-    assert(tight_format.write(data,parsed(fitting),n,true)==tight_lines);
-    assert(tight_format.read(data)==tight_lines);
-    tight_format.verify(data,fitting,packs(Inputs::one_ts,n,n));
-    // The control: the tight format with packing off.
-    assert(tight_format.write(data,parsed(fitting),n,false)==raw_lines);
-    assert(tight_format.read(data)==raw_lines);
-    tight_format.verify(data,fitting,false);
-    assert(generic_format.write(data,parsed(fitting),n,true)==(n>2 ? (n+3)/4 : raw_lines));
-    generic_format.verify(data,fitting,packs(Inputs::one_ts,n,n));
+    const unsigned pack6_lines_used=n>2 ? (n+5)/6 : raw_lines;
+    assert(pack6_format.write(data,parsed(fitting),n,true)==pack6_lines_used);
+    assert(pack6_format.read(data)==pack6_lines_used);
+    pack6_format.verify(data,fitting,packs(Inputs::one_ts,n,n));
+    // The control: Pack6 with packing off.
+    assert(pack6_format.write(data,parsed(fitting),n,false)==raw_lines);
+    assert(pack6_format.read(data)==raw_lines);
+    pack6_format.verify(data,fitting,false);
+    assert(pack4_format.write(data,parsed(fitting),n,true)==(n>2 ? (n+3)/4 : raw_lines));
+    assert(pack4_format.read(data)==(n>2 ? (n+3)/4 : raw_lines));
+    pack4_format.verify(data,fitting,packs(Inputs::one_ts,n,n));
     for (auto inputs : {Inputs::fail_first,Inputs::fail_last}) {
         const auto msg=make_input(inputs,n,n);
         const auto fields=parsed(msg);
         assert(!packs(inputs,n,n));
-        assert(auto_format.write(data,fields,n,true)==raw_lines);
-        assert(auto_format.read(data)==raw_lines);
-        auto_format.verify(data,msg,false);
-        assert(tight_format.write(data,fields,n,true)==raw_lines);
-        assert(tight_format.read(data)==raw_lines);
-        tight_format.verify(data,msg,false);
+        assert(pack4_format.write(data,fields,n,true)==raw_lines);
+        assert(pack4_format.read(data)==raw_lines);
+        pack4_format.verify(data,msg,false);
+        assert(pack6_format.write(data,fields,n,true)==raw_lines);
+        assert(pack6_format.read(data)==raw_lines);
+        pack6_format.verify(data,msg,false);
     }
 }
 
@@ -174,12 +175,12 @@ static void check_failing_some(Block& data, unsigned n) {
         const auto fields=parsed(msg);
         const bool packed=packs(Inputs::fail_some,n,seed);
         const unsigned raw_lines=(n+1)/2;
-        assert(auto_format.write(data,fields,n,false)==raw_lines);
-        auto_format.verify(data,msg,false);
-        assert(auto_format.write(data,fields,n,true)==(packed ? (n+3)/4 : raw_lines));
-        auto_format.verify(data,msg,packed);
-        assert(tight_format.write(data,fields,n,true)==(packed ? (n+5)/6 : raw_lines));
-        tight_format.verify(data,msg,packed);
+        assert(pack4_format.write(data,fields,n,false)==raw_lines);
+        pack4_format.verify(data,msg,false);
+        assert(pack4_format.write(data,fields,n,true)==(packed ? (n+3)/4 : raw_lines));
+        pack4_format.verify(data,msg,packed);
+        assert(pack6_format.write(data,fields,n,true)==(packed ? (n+5)/6 : raw_lines));
+        pack6_format.verify(data,msg,packed);
         raw+=!packed;
     }
     assert(n<3 || raw==occasional_failures.size());
@@ -201,23 +202,23 @@ static void check_mailbox() {
     for (unsigned n=1; n<=max_updates; ++n) {
         auto msg=sample(n,n);
         for (bool pack : {false,true}) {
-            unsigned lines=construct(data,0,parsed(msg),n,pack);
+            unsigned lines=construct_pack4(data,0,parsed(msg),n,pack);
             assert(lines==(pack ? (n+3)/4 : (n+1)/2));
-            assert(read_in_place(data,0)==lines);
-            verify_direct(data,0,msg,pack && n>2);
+            assert(read_pack4(data,0)==lines);
+            verify_pack4(data,0,msg,pack && n>2);
         }
-        auto used=construct(data,0,parsed(msg),n,true);
+        auto used=construct_pack4(data,0,parsed(msg),n,true);
         auto width=(n+1)/2;
         pad(data,used,width,n);
-        verify_direct(data,0,msg,n>2);
+        verify_pack4(data,0,msg,n>2);
         check_padding(data,used,width,n);
         assert(read_bytes(data,used,width-used)==width-used);
         msg[n-1].qty=65536;
-        assert(construct(data,0,parsed(msg),n,true)==(n+1)/2);
-        verify_direct(data,0,msg,false);
+        assert(construct_pack4(data,0,parsed(msg),n,true)==(n+1)/2);
+        verify_pack4(data,0,msg,false);
     }
     for (unsigned n=1; n<=max_updates; ++n) {
-        check_tight_and_failing(data,n);
+        check_pack6_and_failing(data,n);
         check_failing_some(data,n);
     }
 }
@@ -225,8 +226,10 @@ static void check_mailbox() {
 struct Settings {
     bool pack=false, padded=false;
     unsigned mask=0, placement=0;
-    Inputs inputs=Inputs::stamped;
+    Inputs inputs=Inputs::one_ts;
 };
+// Cases are compared with each other, so unless one asks to fail they all carry the same messages.
+static_assert(Settings{}.inputs==Inputs::one_ts);
 
 template<Payload payload, bool one_way>
 [[gnu::noinline]] static void receive(Mailbox& box, int cpu, unsigned n, Settings opt, Format format) {
@@ -354,8 +357,8 @@ static string case_prefix(int sender, int receiver) {
 
 static string policy_name(Kind kind, Settings opt, bool spaced) {
     string policy=kind==Kind::empty ? "empty" : kind==Kind::lines ? "lines" :
-                  kind==Kind::generic ? "generic" : kind==Kind::tight ? (opt.pack ? "tight" : "tightraw") :
-                  opt.padded ? "padded" : opt.pack ? "auto" : "raw";
+                  kind==Kind::pack6 ? (opt.pack ? "pack6" : "control") :
+                  opt.padded ? "padded" : opt.pack ? "pack4" : "raw";
     if (opt.inputs==Inputs::fail_first) policy="failfirst_"+policy;
     if (opt.inputs==Inputs::fail_last) policy="faillast_"+policy;
     if (opt.inputs==Inputs::fail_some) policy="failsome_"+policy;
@@ -385,27 +388,26 @@ static void add_one_way(Mailbox& box, int sender, int receiver, unsigned n, Form
     })->UseManualTime();
 }
 
-// Raw, today's packing by hand and through the codec, and tight, on the same one-timestamp messages
-// with pauses, tight without them, and tightraw: the tight format with packing off. Then messages that a packed format has to rewrite raw: every
+// Raw, pack4 and pack6 on the same one-timestamp messages with pauses, pack6 without them, and
+// control: pack6 with packing off. Then messages that a packed format has to rewrite raw: every
 // one, or 8 in 64. Those start at the first count that packs.
-static void add_tight_families(Mailbox& box, int sender, int receiver) {
+static void add_pack_families(Mailbox& box, int sender, int receiver) {
     for (unsigned mask : {0u,locations-1}) {
         for (unsigned n=1; n<=max_updates; ++n) {
             const Settings raw{false,false,mask,0,Inputs::one_ts}, packed{true,false,mask,0,Inputs::one_ts};
-            add_one_way<false>(box,sender,receiver,n,tight_format,packed);
-            add_one_way<true>(box,sender,receiver,n,auto_format,raw);
-            add_one_way<true>(box,sender,receiver,n,auto_format,packed);
-            add_one_way<true>(box,sender,receiver,n,generic_format,packed);
-            add_one_way<true>(box,sender,receiver,n,tight_format,packed);
-            add_one_way<true>(box,sender,receiver,n,tight_format,raw);   // the control, tightraw
+            add_one_way<false>(box,sender,receiver,n,pack6_format,packed);
+            add_one_way<true>(box,sender,receiver,n,pack4_format,raw);
+            add_one_way<true>(box,sender,receiver,n,pack4_format,packed);
+            add_one_way<true>(box,sender,receiver,n,pack6_format,packed);
+            add_one_way<true>(box,sender,receiver,n,pack6_format,raw);   // the control
         }
     }
     for (auto inputs : {Inputs::fail_first,Inputs::fail_last,Inputs::fail_some}) {
-        for (unsigned n=tight_first_count; n<=max_updates; ++n) {
+        for (unsigned n=pack6_first_count; n<=max_updates; ++n) {
             const Settings raw{false,false,0,0,inputs}, packed{true,false,0,0,inputs};
-            if (inputs==Inputs::fail_some) add_one_way<true>(box,sender,receiver,n,auto_format,raw);
-            add_one_way<true>(box,sender,receiver,n,auto_format,packed);
-            add_one_way<true>(box,sender,receiver,n,tight_format,packed);
+            if (inputs==Inputs::fail_some) add_one_way<true>(box,sender,receiver,n,pack4_format,raw);
+            add_one_way<true>(box,sender,receiver,n,pack4_format,packed);
+            add_one_way<true>(box,sender,receiver,n,pack6_format,packed);
         }
     }
 }
@@ -416,20 +418,19 @@ static void direction(Mailbox& box, int sender, int receiver) {
     for (unsigned n=1; n<=max_lines; ++n) add_case<Payload::lines>(box,sender,receiver,n,format_of<Kind::lines>());
     for (unsigned mask : {0u,locations-1}) {
         for (unsigned n=1; n<=max_updates; ++n) {
-            add_case<Payload::fields>(box,sender,receiver,n,auto_format,{false,false,mask});
-            add_case<Payload::fields>(box,sender,receiver,n,auto_format,{true,false,mask});
-            add_case<Payload::fields>(box,sender,receiver,n,generic_format,{true,false,mask});
-            if (n>2) add_case<Payload::fields>(box,sender,receiver,n,auto_format,{true,true,mask});
+            add_case<Payload::fields>(box,sender,receiver,n,pack4_format,{false,false,mask});
+            add_case<Payload::fields>(box,sender,receiver,n,pack4_format,{true,false,mask});
+            if (n>2) add_case<Payload::fields>(box,sender,receiver,n,pack4_format,{true,true,mask});
         }
     }
-    add_tight_families(box,sender,receiver);
+    add_pack_families(box,sender,receiver);
 }
 
 int main(int argc,char** argv) {
     check_mailbox();
     check_tails();
     if (argc==2 && !strcmp(argv[1],"--check")) {
-        puts("mailbox, input rotation, padding, all sizes, tight, fallback and percentiles passed");
+        puts("mailbox, input rotation, padding, all sizes, pack6, fallback and percentiles passed");
         return 0;
     }
     if (argc<3) {

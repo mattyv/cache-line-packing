@@ -34,7 +34,7 @@ The value is checked on every encode. If it does not fit, [`encode`](encode.md) 
 
 ## Notes
 
-- The member is an integer, `bool`, character or enum type. A negative value of a signed member does not fit.
+- The member is an integer, `bool`, character or enum type of at most 64 bits. A negative value of a signed member does not fit.
 - An integer type as a column, such as `std::uint16_t`, means the same as `bits<16>`; a signed one means `sbits`.
 - The member's own type as the column stores the value unchanged and checks nothing. Any trivially copyable member can use it.
 

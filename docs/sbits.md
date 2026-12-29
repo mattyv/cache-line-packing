@@ -34,7 +34,7 @@ The value is checked on every encode. If it does not fit, [`encode`](encode.md) 
 
 ## Notes
 
-The member may be unsigned; only its values from 0 to 2^(N-1) - 1 then fit. A signed integer type as a column, such as `std::int16_t`, means the same as `sbits<16>`.
+The member may be unsigned; only its values from 0 to 2^(N-1) - 1 then fit. A `bool` member needs N of 2 or more: `sbits<1>` holds only -1 and 0, so it does not compile. A signed integer type as a column, such as `std::int16_t`, means the same as `sbits<16>`.
 
 ## Example
 

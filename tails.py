@@ -10,7 +10,7 @@ PERCENTILES = TAILS[:-1]
 
 def main(paths):
     groups = {key: values for key, values in read(paths).items()
-              if key[0] in ("latency", "direct_latency", "transport")}
+              if key[0] in ("latency", "transport")}
     if not groups or any("max_ns" not in values[0] for values in groups.values()):
         raise ValueError("no detailed latency counters in this run")
 

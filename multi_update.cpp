@@ -8,59 +8,8 @@ static void relax_cpu() {
     asm volatile("yield");
 #endif
 }
-[[gnu::noinline]] static unsigned encode(Buffer& buf, uint64_t pos, const Message& msg, bool pack) {
-    unsigned n = msg[0].count;
-    if (pack && n > 2) {
-        for (unsigned i=0; i<n; i+=4) {
-            Packed block{};
-            block.ts = msg[i].ts;
-            block.id = msg[i].id;
-            for (unsigned j=0; j<4 && i+j<n; ++j) {
-                auto& m = msg[i+j];
-                auto dt = m.ts - block.ts;
-                auto di = m.id - block.id;
-                if (dt > UINT16_MAX || di + 32768 > UINT16_MAX ||
-                    m.val > UINT32_MAX || m.qty > UINT16_MAX) goto raw;
-                block.slots[j] = {uint16_t(dt), int16_t(di), uint32_t(m.val),
-                                  uint16_t(m.qty), m.kind, m.side};
-            }
-            // First offset is always zero, so it can carry the tag and count.
-            if (!i) block.slots[0].dt = flag | n;
-            memcpy(buf[(pos+i/4)%capacity].bytes, &block, 64);
-        }
-        return (n+3)/4;
-    }
-raw:
-    for (unsigned i=0; i<n; i+=2)
-        memcpy(buf[(pos+i/2)%capacity].bytes, &msg[i], min(2u,n-i)*32);
-    return (n+1)/2;
-}
-
-[[gnu::noinline]] static unsigned decode(const Buffer& buf, uint64_t pos, Message& out) {
-    uint16_t tag;
-    memcpy(&tag, buf[pos%capacity].bytes, 2);
-    unsigned n = tag & ~flag;
-    if (n==0 || n>max_updates) abort();
-    if (!(tag & flag)) {
-        for (unsigned i=0; i<n; i+=2)
-            memcpy(&out[i], buf[(pos+i/2)%capacity].bytes, min(2u,n-i)*32);
-        return (n+1)/2;
-    }
-    for (unsigned i=0; i<n; i+=4) {
-        Packed block;
-        memcpy(&block, buf[(pos+i/4)%capacity].bytes, 64);
-        block.slots[0].dt = 0;
-        for (unsigned j=0; j<4 && i+j<n; ++j) {
-            auto& s = block.slots[j];
-            out[i+j] = Update{uint16_t(i+j ? 0 : n), s.kind, s.side, s.qty,
-                           block.ts+s.dt, block.id+s.di, s.val};
-        }
-    }
-    return (n+3)/4;
-}
-
-// The tight format on messages that fit and on messages that must go raw, wrapping the ring.
-static void check_tight(Buffer& buf) {
+// Pack6 on messages that fit and on messages that must go raw, wrapping the ring.
+static void check_pack6(Buffer& buf) {
     const uint64_t pos=capacity-1;
     for (unsigned n=1; n<=max_updates; ++n) {
         for (auto inputs : {Inputs::stamped,Inputs::one_ts,Inputs::fail_first,Inputs::fail_last,Inputs::fail_some}) {
@@ -70,9 +19,9 @@ static void check_tight(Buffer& buf) {
                 // sample() timestamps each update, so a packed message of several never fits.
                 const bool packed=packs(inputs,n,seed) && inputs!=Inputs::stamped;
                 const unsigned lines=packed ? (n+5)/6 : (n+1)/2;
-                assert(construct_tight(buf,pos,parsed(m),n)==lines);
-                verify_tight(buf,pos,m,packed);
-                assert(read_tight(buf,pos)==lines);
+                assert(construct_pack6(buf,pos,parsed(m),n)==lines);
+                verify_pack6(buf,pos,m,packed);
+                assert(read_pack6(buf,pos)==lines);
             }
         }
     }
@@ -80,22 +29,13 @@ static void check_tight(Buffer& buf) {
 
 static void check() {
     Buffer buf{};
-    Message out{};
     auto test = [&](const Message& m, bool pack, unsigned lines) {
         auto pos = capacity-1;
-        assert(encode(buf,pos,m,pack)==lines);
-        assert(decode(buf,pos,out)==lines);
-        assert(equal(m.begin(),m.begin()+m[0].count,out.begin()));
-        assert(construct(buf,pos,parsed(m),m[0].count,pack)==lines);
-        verify_direct(buf,pos,m,lines<(m[0].count+1u)/2);
-        assert(read_in_place(buf,pos)==lines);
-        // Cross-decode both ways, including fallback and a wrapped last line.
-        verify_direct<true>(buf,pos,m,lines<(m[0].count+1u)/2);
-        assert(construct<true>(buf,pos,parsed(m),m[0].count,pack)==lines);
-        verify_direct(buf,pos,m,lines<(m[0].count+1u)/2);
-        assert(read_in_place<true>(buf,pos)==lines);
+        assert(construct_pack4(buf,pos,parsed(m),m[0].count,pack)==lines);
+        verify_pack4(buf,pos,m,lines<(m[0].count+1u)/2);
+        assert(read_pack4(buf,pos)==lines);
     };
-    check_tight(buf);
+    check_pack6(buf);
     for (unsigned n=1; n<=max_updates; ++n) {
         auto m = sample(n,1);
         test(m,false,(n+1)/2);
@@ -125,9 +65,10 @@ static void check() {
 constexpr unsigned warmup=4096, samples=24000, stride=67;
 enum class Mode { idle, verify, latency, stream, diagnostics, stop };
 
-enum class Path { copy, direct, transport };
+// Updates written and read in place, or ready-made lines copied.
+enum class Path { updates, transport };
 struct Ring {
-    Path path=Path::copy;
+    Path path=Path::updates;
     Buffer buf{};
     alignas(128) atomic<Mode> job{Mode::idle};
     unsigned count=0, total=0;
@@ -146,10 +87,9 @@ struct Ring {
 // must never reload its configuration from the consumer's stack in the loop.
 template<Mode mode, Path path>
 [[gnu::noinline]] static void send_messages(Ring& r, unsigned n, bool pack, unsigned total) {
-    auto prepare=[n](unsigned seed) {
+    auto prepare=[=](unsigned seed) {
         if constexpr (path==Path::transport) return pre_encoded(seed);
-        else if constexpr (path==Path::direct) return parsed(sample(n,seed));
-        else return sample(n,seed);
+        else return parsed(sample(n,seed));
     };
     array<decltype(prepare(0)),64> input;
     for (unsigned i=0; i<input.size(); ++i) input[i]=prepare(i);
@@ -180,9 +120,8 @@ template<Mode mode, Path path>
         if constexpr (mode==Mode::verify) msg=prepare(k);
         uint64_t start=0;
         if constexpr (mode==Mode::latency) start=stamp();
-        if constexpr (path==Path::direct) w+=construct(r.buf,w,msg,n,pack);
-        else if constexpr (path==Path::transport) w+=publish_bytes(r.buf,w,msg,n);
-        else w+=encode(r.buf,w,msg,pack);
+        if constexpr (path==Path::transport) w+=publish_bytes(r.buf,w,msg,n);
+        else w+=construct_pack4(r.buf,w,msg,n,pack);
         r.tail.store(w,memory_order_release);
         if constexpr (mode==Mode::latency) {
             if (k>=warmup) r.start[k-warmup]=start;
@@ -195,9 +134,8 @@ template<Mode mode, Path path>
 
 template<Mode mode>
 static void send_job(Ring& r) {
-    if (r.path==Path::direct) send_messages<mode,Path::direct>(r,r.count,r.pack,r.total);
-    else if (r.path==Path::transport) send_messages<mode,Path::transport>(r,r.count,r.pack,r.total);
-    else send_messages<mode,Path::copy>(r,r.count,r.pack,r.total);
+    if (r.path==Path::transport) send_messages<mode,Path::transport>(r,r.count,r.pack,r.total);
+    else send_messages<mode,Path::updates>(r,r.count,r.pack,r.total);
 }
 
 // One producer serves the whole Google Benchmark run, including calibration.
@@ -219,7 +157,6 @@ static void producer_loop(Ring& r, int pc) {
 
 template<Mode mode, Path path>
 static void transfer(Ring& r, unsigned n, bool pack, unsigned total, benchmark::State* state=nullptr) {
-    Message out{};
     r.head.store(0,memory_order_relaxed);
     r.tail.store(0,memory_order_relaxed);
     r.ready.store(false,memory_order_relaxed);
@@ -257,23 +194,16 @@ static void transfer(Ring& r, unsigned n, bool pack, unsigned total, benchmark::
                 ++observations;
             }
         }
-        if constexpr (path==Path::direct) {
-            if constexpr (mode==Mode::verify) verify_direct(r.buf,h,sample(n,k),pack && n>2);
-            h+=read_in_place(r.buf,h);
-        } else if constexpr (path==Path::transport) {
+        if constexpr (path==Path::transport) {
             if constexpr (mode==Mode::verify) verify_bytes(r.buf,h,n,k);
             h+=read_bytes(r.buf,h,n);
         } else {
-            h+=decode(r.buf,h,out);
-            benchmark::DoNotOptimize(out);
+            if constexpr (mode==Mode::verify) verify_pack4(r.buf,h,sample(n,k),pack && n>2);
+            h+=read_pack4(r.buf,h);
         }
         if constexpr (mode==Mode::latency) {
             auto end=stamp();
             if (k>=warmup) r.finish[k-warmup]=end;
-        }
-        if constexpr (mode==Mode::verify && path==Path::copy) {
-            auto expected=sample(n,k);
-            assert(equal(expected.begin(),expected.begin()+n,out.begin()));
         }
         r.head.store(h,memory_order_release);
     }
@@ -312,12 +242,11 @@ static void latency(benchmark::State& state, Ring& r, unsigned n, bool pack) {
     report_tails(state,hist);
 }
 
-template<Path path>
 static void stream(benchmark::State& state, Ring& r, unsigned n, bool pack) {
     // One uninterrupted stream for the entire iteration budget.
-    transfer<Mode::stream,path>(r,n,pack,state.max_iterations,&state);
+    transfer<Mode::stream,Path::updates>(r,n,pack,state.max_iterations,&state);
     state.SetItemsProcessed(state.iterations()*n);
-    transfer<Mode::diagnostics,path>(r,n,pack,100000,&state);
+    transfer<Mode::diagnostics,Path::updates>(r,n,pack,100000,&state);
 }
 
 // One side alone against hot storage: the writer on the producer's core, the reader on the consumer's.
@@ -335,84 +264,59 @@ static void time_alone(benchmark::State& state, bool writing, int pc, int cc, au
     }
 }
 
-template<Path path>
-static void solo(benchmark::State& state, bool writing, unsigned n, bool pack, int pc, int cc) {
-    Buffer buf{};
-    auto msg=sample(n,7);
-    Message out{};
-    auto fields=parsed(msg);
-    auto write=[&] {
-        if constexpr (path==Path::direct) construct(buf,0,fields,n,pack);
-        else encode(buf,0,msg,pack);
-    };
-    auto read=[&] {
-        if constexpr (path==Path::direct) read_in_place(buf,0);
-        else {
-            decode(buf,0,out);
-            benchmark::DoNotOptimize(out);
-        }
-    };
-    time_alone(state,writing,pc,cc,write,read);
-}
-
-static void solo_tight(benchmark::State& state, bool writing, unsigned n, Inputs inputs, int pc, int cc) {
-    Buffer buf{};
-    auto fields=parsed(make_input(inputs,n,7));
-    time_alone(state,writing,pc,cc,[&] { construct_tight(buf,0,fields,n); },[&] { read_tight(buf,0); });
-}
-
-// Today's layout through the general codec, on the same inputs as the handwritten auto.
-static void solo_generic(benchmark::State& state, bool writing, unsigned n, int pc, int cc) {
+static void solo_pack4(benchmark::State& state, bool writing, unsigned n, bool pack, int pc, int cc) {
     Buffer buf{};
     auto fields=parsed(sample(n,7));
-    time_alone(state,writing,pc,cc,[&] { construct<true>(buf,0,fields,n,true); },[&] { read_in_place<true>(buf,0); });
+    time_alone(state,writing,pc,cc,[&] { construct_pack4(buf,0,fields,n,pack); },[&] { read_pack4(buf,0); });
 }
 
-// Today's packing on a message it has to rewrite raw.
+static void solo_pack6(benchmark::State& state, bool writing, unsigned n, Inputs inputs, int pc, int cc) {
+    Buffer buf{};
+    auto fields=parsed(make_input(inputs,n,7));
+    time_alone(state,writing,pc,cc,[&] { construct_pack6(buf,0,fields,n); },[&] { read_pack6(buf,0); });
+}
+
+// Pack4 on a message it has to rewrite raw.
 static void solo_failing(benchmark::State& state, unsigned n, Inputs inputs, int pc, int cc) {
     Buffer buf{};
     auto fields=parsed(make_input(inputs,n,7));
-    time_alone(state,true,pc,cc,[&] { construct(buf,0,fields,n,true); },[] {});
+    time_alone(state,true,pc,cc,[&] { construct_pack4(buf,0,fields,n,true); },[] {});
 }
 
-template<Path path>
-static void register_updates(Ring& ring, int pc, int cc) {
-    const string prefix=path==Path::direct ? "direct_" : "";
+static void register_pack4(Ring& ring, int pc, int cc) {
     for (unsigned n=1; n<=max_updates; ++n) {
         for (bool pack : {false,true}) {
-            transfer<Mode::verify,path>(ring,n,pack,8192);
-            string suffix=string(pack ? "/auto/" : "/raw/")+to_string(n);
-            benchmark::RegisterBenchmark(prefix+"latency"+suffix,[&ring,n,pack](benchmark::State& s) {
-                latency<path>(s,ring,n,pack);
+            transfer<Mode::verify,Path::updates>(ring,n,pack,8192);
+            string suffix=string(pack ? "/pack4/" : "/raw/")+to_string(n);
+            benchmark::RegisterBenchmark("latency"+suffix,[&ring,n,pack](benchmark::State& s) {
+                latency<Path::updates>(s,ring,n,pack);
             })->UseManualTime();
-            benchmark::RegisterBenchmark(prefix+"stream"+suffix,[&ring,n,pack](benchmark::State& s) {
-                stream<path>(s,ring,n,pack);
+            benchmark::RegisterBenchmark("stream"+suffix,[&ring,n,pack](benchmark::State& s) {
+                stream(s,ring,n,pack);
             })->UseRealTime();
             for (bool writing : {true,false}) {
-                benchmark::RegisterBenchmark(prefix+(writing ? "encode" : "decode")+suffix,
-                    [=](benchmark::State& s) { solo<path>(s,writing,n,pack,pc,cc); })->UseRealTime();
+                benchmark::RegisterBenchmark((writing ? "encode" : "decode")+suffix,
+                    [=](benchmark::State& s) { solo_pack4(s,writing,n,pack,pc,cc); })->UseRealTime();
             }
         }
     }
 }
 
-// Standalone timings of the tight format, and of failed packing in both packed formats.
-static void register_tight(int pc, int cc) {
+// Standalone timings of Pack6, and of failed packing in both packed formats.
+static void register_pack6_and_failing(int pc, int cc) {
     for (unsigned n=1; n<=max_updates; ++n) {
         const string suffix="/"+to_string(n);
         for (bool writing : {true,false}) {
-            benchmark::RegisterBenchmark(string("direct_")+(writing ? "encode" : "decode")+"/tight"+suffix,
-                [=](benchmark::State& s) { solo_tight(s,writing,n,Inputs::one_ts,pc,cc); })->UseRealTime();
-            benchmark::RegisterBenchmark(string("direct_")+(writing ? "encode" : "decode")+"/generic"+suffix,
-                [=](benchmark::State& s) { solo_generic(s,writing,n,pc,cc); })->UseRealTime();
+            benchmark::RegisterBenchmark(string(writing ? "encode" : "decode")+"/pack6"+suffix,
+                [=](benchmark::State& s) { solo_pack6(s,writing,n,Inputs::one_ts,pc,cc); })->UseRealTime();
         }
         for (auto [name,inputs] : {pair{"failfirst",Inputs::fail_first},pair{"faillast",Inputs::fail_last}}) {
-            if (n<tight_first_count) continue;   // nothing tries to pack
-            const string prefix=string("direct_encode/")+name;
-            benchmark::RegisterBenchmark(prefix+"_auto"+suffix,
+            if (n<pack6_first_count) continue;   // nothing tries to pack
+            const string prefix=string("encode/")+name;
+            benchmark::RegisterBenchmark(prefix+"_pack4"+suffix,
                 [=](benchmark::State& s) { solo_failing(s,n,inputs,pc,cc); })->UseRealTime();
-            benchmark::RegisterBenchmark(prefix+"_tight"+suffix,
-                [=](benchmark::State& s) { solo_tight(s,true,n,inputs,pc,cc); })->UseRealTime();
+            benchmark::RegisterBenchmark(prefix+"_pack6"+suffix,
+                [=](benchmark::State& s) { solo_pack6(s,true,n,inputs,pc,cc); })->UseRealTime();
         }
     }
 }
@@ -422,9 +326,8 @@ static void suite(int pc, int cc) {
     Ring ring;
     auto produce=[&ring,pc] { producer_loop(ring,pc); };
     auto producer=start_worker(1,produce);
-    register_updates<Path::copy>(ring,pc,cc);
-    register_updates<Path::direct>(ring,pc,cc);
-    register_tight(pc,cc);
+    register_pack4(ring,pc,cc);
+    register_pack6_and_failing(pc,cc);
     for (unsigned lines : transport_sizes) {
         transfer<Mode::verify,Path::transport>(ring,lines,false,8192);
         benchmark::RegisterBenchmark("transport/"+to_string(lines),[&ring,lines](benchmark::State& s) {

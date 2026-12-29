@@ -26,7 +26,7 @@ The default allows every count.
 
 - [`encode`](encode.md) packs when the schema saves a line at this count **and** the table allows it. The table can only turn packing off.
 - Only the sender uses it. The receiver reads `message::packed`.
-- Which counts are worth packing depends on the machine, the two cores and the record. Only a measurement answers it. The repository's `calibrate.py` turns benchmark results into a value for `bits`; the [README](../README.md) describes how. The default is correct but is not claimed to be fastest.
+- Which counts are worth packing depends on the machine, the two cores and the record. Only a measurement answers it. The repository's `calibrate.py` turns benchmark results into a value for `bits`; [Measuring on your machine](benchmark.md) describes how. The default is correct but is not claimed to be fastest.
 
 ## Example
 

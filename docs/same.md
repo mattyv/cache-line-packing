@@ -26,7 +26,7 @@ Nothing per record. One copy per line, at the line's end: `sizeof(Base)` bytes, 
 
 ## Preconditions
 
-The member is an integer, `bool`, character or enum type. A `Base` needs an integer member other than `bool`.
+The member is an integer, `bool`, character or enum type of at most 64 bits. Values are compared as integers: an enum's own `==` is not used. A `Base` needs an integer member other than `bool`.
 
 ## Failure
 

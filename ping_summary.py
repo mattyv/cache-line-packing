@@ -8,9 +8,21 @@ from statistics import median
 
 from summarize import TAILS, number
 
-NAME = re.compile(r"ping/([0-9]+to[0-9]+)/(rtt|one_way)/(empty|lines|(?:rotating_)?(?:raw|auto|generic|padded|tight|spaced_(?:raw|auto|generic|tight|tightraw)|spaced_(?:failfirst|faillast)_(?:auto|tight)|spaced_failsome_(?:raw|auto|tight)))/([0-9]+)/manual_time")
-LIMITS = {"empty": (0, 7), "lines": (1, 16), "raw": (1, 32), "auto": (1, 32), "generic": (1, 32), "padded": (3, 32), "tight": (1, 32), "tightraw": (1, 32)}
+NAME = re.compile(r"ping/([0-9]+to[0-9]+)/(rtt|one_way)/(empty|lines|(?:rotating_)?(?:raw|pack4|padded|pack6|spaced_(?:raw|pack4|pack6|control)|spaced_(?:failfirst|faillast)_(?:pack4|pack6)|spaced_failsome_(?:raw|pack4|pack6)))/([0-9]+)/manual_time")
+LIMITS = {"empty": (0, 7), "lines": (1, 16), "raw": (1, 32), "pack4": (1, 32), "padded": (3, 32), "pack6": (1, 32), "control": (1, 32)}
 COUNTS = ("ge300", "ge500", "ge300_first64", *(f"ge300_mod8_{i}" for i in range(8)))
+
+
+def both_ways(directions):
+    """Whether these directions, such as 1to2 and 2to1, are one pair of cores, each way."""
+    return len(directions) == 2 and {"to".join(d.split("to")[::-1]) for d in directions} == set(directions)
+
+
+def require_one_schedule(schedules, path, result):
+    """Launches compare only if they fed the sender the same inputs. schedules collects theirs."""
+    schedules.add(result.get("context", {}).get("input_schedule"))
+    if len(schedules) > 1:
+        raise ValueError(f"{path}: summarize different input schedules separately")
 
 
 def read(paths):
@@ -19,9 +31,7 @@ def read(paths):
     for path in paths:
         with open(path) as f:
             result = json.load(f)
-        schedules.add(result.get("context", {}).get("input_schedule"))
-        if len(schedules) > 1:
-            raise ValueError(f"{path}: summarize different input schedules separately")
+        require_one_schedule(schedules, path, result)
         rows = result["benchmarks"]
         for row in rows:
             if row.get("error_occurred"):
@@ -76,7 +86,7 @@ def write(samples):
     fields += ["p99_ns_min", "p99_ns_max", "max_ns_worst"]
     versions = {"ge300" in v for modes in samples.values() for v in modes.get("one_way", [])}
     if len(versions) > 1:
-        raise ValueError("summarize older runs without threshold counts separately")
+        raise ValueError("some files have no threshold counts: summarize them separately")
     if True in versions:
         fields += ["ge300_per_million", "ge500_per_million", *COUNTS]
     fields.append("one_way_mean_ns")

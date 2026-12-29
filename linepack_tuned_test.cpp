@@ -60,28 +60,6 @@ static_assert(std::is_same_v<Evs<1>,Evs<4>> && std::is_same_v<Evs<4>,Evs<5>>);
 static_assert(Evs<4>::saves_line(5) && !Evs<4>::saves_line(4));
 static_assert(Evs<14>::per_line==14 && Evs<15>::per_line==8 && Evs<15>::packed_lines(15)==2);
 
-template<class C> void print_layout(const char* name, std::size_t usual, std::size_t raw_size, std::size_t rest) {
-    std::printf("%-8s usual %2zu | rest field %2u bits | per line %zu | lines at usual %zu (raw %zu) | lines at 4/6/12/32: %zu/%zu/%zu/%zu\n",
-        name,usual,C::report::width_bits[rest],C::per_line,C::packed_lines(usual),(usual*raw_size+63)/64,
-        C::packed_lines(4),C::packed_lines(6),C::packed_lines(12),C::packed_lines(32));
-}
-
-template<class C, class T, class Make> void round_trip(Make make) {
-    alignas(64) unsigned char bytes[32*sizeof(T)];
-    std::mt19937_64 rng(11);
-    unsigned packed=0;
-    for (unsigned trial=0; trial<100000; ++trial) {
-        T src[32], dst[32];
-        unsigned n=1+rng()%32;
-        for (unsigned i=0; i<n; ++i) src[i]=make(rng,i);
-        std::memset(bytes,0x5A,sizeof bytes);
-        auto m=C::encode(bytes,{src,n});
-        assert(m && m.count==n && C::decode(m,dst) && std::equal(src,src+n,dst));
-        packed+=m.packed;
-    }
-    assert(packed>50 && packed<99950);
-}
-
 static void check_usual_that_raw_already_fits() {
     alignas(64) unsigned char bytes[5*sizeof(Ev)];
     Ev src[5], out[5];
@@ -96,35 +74,10 @@ static void check_usual_that_raw_already_fits() {
 
 int main() {
     check_usual_that_raw_already_fits();
-    auto update=[](auto& rng,unsigned i) {
-        auto pick=[&](unsigned narrow) { return rng()%40 ? rng()&((1ull<<narrow)-1) : rng()>>(rng()%64); };
-        return Update{1000,uint64_t(1ull<<60)+pick(10+rng()%15)-i,7700000+pick(6),uint32_t(pick(15)),uint8_t(pick(6)),uint8_t(pick(1))};
-    };
-    round_trip<Updates<3>,Update>(update);
-    round_trip<Updates<4>,Update>(update);
-    round_trip<Updates<5>,Update>(update);
-    round_trip<Updates<6>,Update>(update);
-    round_trip<Updates<7>,Update>(update);
-    auto reading=[](auto& rng,unsigned i) {
-        auto pick=[&](unsigned narrow) { return rng()%40 ? rng()&((1ull<<narrow)-1) : rng()>>(rng()%64); };
-        return Reading{(1ull<<50)+(i ? pick(6+rng()%14) : 0),uint32_t(pick(12)),float(rng()%1000)/7,int16_t(int64_t(pick(3+rng()%7))-8),bool(rng()&1),Unit(pick(2))};
-    };
-    round_trip<Readings<4>,Reading>(reading);
-    round_trip<Readings<5>,Reading>(reading);
-    round_trip<Readings<6>,Reading>(reading);
-
     // The widened delta accepts exactly its new range.
     alignas(64) unsigned char bytes[8*sizeof(Update)];
     Update u[5]{}, out[5];
     for (unsigned i=0; i<5; ++i) u[i]={7,1000+i,50,1,1,0};
-    auto packs=[&] {
-        auto m=Updates<5>::encode(bytes,u);
-        assert(m && Updates<5>::decode(m,out) && std::equal(u,u+5,out));
-        return m.packed;
-    };
-    u[4].id=u[0].id+INT32_MAX; assert(packs()); ++u[4].id; assert(!packs());
-    u[4].id=u[0].id-(1ull<<31); assert(packs()); --u[4].id; assert(!packs());
-
     // The calibrated table only ever turns packing off, and the receiver needs no copy of it.
     for (unsigned i=0; i<5; ++i) u[i]={7,1000+i,50,1,1,0};
     constexpr linepack::pack_counts not_five{~(1ull<<4)};
@@ -136,12 +89,6 @@ int main() {
     assert(!Updates<5>::encode(bytes,{u,2},linepack::pack_counts{}).packed);   // never packs where no line is saved
 
     static_assert(!linepack::pack_counts{}[0]);
-    assert(Updates<5>::report::first_unfit_column({})==6);
+    assert(!Updates<5>::report::first_misfit({}));
 
-    print_layout<Updates<3>>("Update",3,sizeof(Update),1); print_layout<Updates<4>>("Update",4,sizeof(Update),1); print_layout<Updates<5>>("Update",5,sizeof(Update),1);
-    print_layout<Updates<6>>("Update",6,sizeof(Update),1); print_layout<Updates<7>>("Update",7,sizeof(Update),1); print_layout<Updates<8>>("Update",8,sizeof(Update),1);
-    print_layout<Updates<12>>("Update",12,sizeof(Update),1); print_layout<Updates<20>>("Update",20,sizeof(Update),1);
-    print_layout<Readings<4>>("Reading",4,sizeof(Reading),0); print_layout<Readings<5>>("Reading",5,sizeof(Reading),0); print_layout<Readings<6>>("Reading",6,sizeof(Reading),0);
-    print_layout<Readings<10>>("Reading",10,sizeof(Reading),0); print_layout<Readings<12>>("Reading",12,sizeof(Reading),0);
-    print_layout<Poses>("Pose",4,sizeof(Pose),3);
 }

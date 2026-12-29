@@ -32,6 +32,17 @@ The message is packed if all of these hold:
 
 Otherwise it is raw. A broken claim is not an error.
 
+### Why a message went raw
+
+Ask in this order:
+
+| Test | If so |
+|---|---|
+| `!msg` | the message is not raw but empty: `src` is empty, or `dst` is too small |
+| `!Codec::saves_line(src.size())` | packing this many records saves no line |
+| `!pays[src.size()]` | your [`pack_counts`](pack_counts.md) turned this size off |
+| `Codec::report::first_misfit(src)` has a value | a record [breaks a claim](report.md), and the value says which |
+
 ## Preconditions
 
 - `dst` starts on a 64-byte boundary. Asserted unless `NDEBUG` is defined.

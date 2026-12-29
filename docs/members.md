@@ -10,7 +10,7 @@ Names the members of a record, so that a codec can reach them.
 #define LINEPACK_MEMBERS(Type, ...)
 ```
 
-It defines a function template `linepack_members` in the namespace where you write it. The codec finds it by argument-dependent lookup.
+It defines two function templates in the namespace where you write it: `linepack_members`, which reaches the members, and `linepack_member_names`, which gives their names to [`report`](report.md). The codec finds them by argument-dependent lookup.
 
 ## Parameters
 

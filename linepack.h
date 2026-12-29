@@ -1,4 +1,5 @@
-// Copyright (c) 2026 Matt Varendorff. All rights reserved.
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Matt Varendorff
 
 #pragma once
 
@@ -9,7 +10,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <optional>
 #include <span>
+#include <string_view>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -27,7 +30,10 @@
     constexpr auto linepack_members(linepack_record_type& linepack_record) { \
         auto& [__VA_ARGS__]=linepack_record; \
         return ::std::tie(__VA_ARGS__); \
-    }
+    } \
+    template<class linepack_record_type> \
+        requires ::std::is_same_v<::std::remove_const_t<linepack_record_type>,Type> \
+    constexpr const char* linepack_member_names(const linepack_record_type*) { return #__VA_ARGS__; }
 
 namespace linepack {
 
@@ -54,10 +60,20 @@ template<class F> requires (std::is_integral_v<F> && !std::is_same_v<F,bool>) st
 template<> struct integer<bool> { using type=unsigned char; };
 template<class F> using int_of=typename integer<F>::type;
 
+// The n-th of a comma-separated list, which is how LINEPACK_MEMBERS stringizes its names.
+constexpr std::string_view nth_name(std::string_view list, std::size_t n) {
+    for (; n; --n) list.remove_prefix(list.find(',')+1);
+    list=list.substr(0,list.find(','));
+    list.remove_prefix(std::min(list.find_first_not_of(' '),list.size()));
+    return list.substr(0,list.find_last_not_of(' ')+1);
+}
+
 // N bits holding 0..Max, where Max is less than N bits allow.
 template<unsigned N, std::uint64_t Max> struct at_most {};
 template<auto Max> consteval auto upto_column() {
     using V=int_of<decltype(Max)>;
+    static_assert(sizeof(V)<=sizeof(std::uint64_t), "upto<Max> checks in 64 bits, so Max is at most 64 bits");
+    static_assert(!std::is_floating_point_v<V>, "upto<Max> needs an integer, bool or enum Max");
     if constexpr (std::is_signed_v<V>)
         static_assert(static_cast<V>(Max)>=0, "upto<Max> holds 0..Max, so Max cannot be negative: use sbits<N>");
     static_assert(static_cast<V>(Max)!=0,
@@ -108,7 +124,9 @@ template<unsigned N> constexpr width width_of<bits<N>>{N,false};
 template<unsigned N> constexpr width width_of<sbits<N>>{N,true};
 template<unsigned N, std::uint64_t Max> constexpr width width_of<at_most<N,Max>>{N,false};
 
-template<class F> constexpr bool countable=std::is_integral_v<F> || std::is_enum_v<F>;
+// Values the codec can compare and narrow. It works in 64 bits, so a wider integer is only bytes.
+template<class F> constexpr bool countable=
+    (std::is_integral_v<F> || std::is_enum_v<F>) && sizeof(F)<=sizeof(std::uint64_t);
 
 template<class B, class F> constexpr std::size_t base_size=sizeof(B);
 template<class F> constexpr std::size_t base_size<void,F> =sizeof(F);
@@ -164,7 +182,7 @@ template<class W, class B> constexpr bool limit_lost<delta<W,B>> =limited<W> || 
 #define LINEPACK_LIMIT_LOST "upto<Max> limits a field's own value: inside delta<> or rest<>, " \
     "where the limit would not be kept, use bits<N>"
 template<class C> constexpr bool names_width=bit_column<C> || (std::is_integral_v<C> && !std::is_same_v<C,bool>);
-template<class F> constexpr bool number=std::is_integral_v<F> && !std::is_same_v<F,bool>;
+template<class F> constexpr bool number=std::is_integral_v<F> && !std::is_same_v<F,bool> && countable<F>;
 
 template<class Base, class F> consteval void check_base() {
     if constexpr (!std::is_void_v<Base>)
@@ -176,17 +194,19 @@ template<class C, class F> struct column_check {
         if constexpr (!std::is_same_v<C,F>) {
             static_assert(names_width<C>, "a column must be an integer type, bits<>, sbits<>, upto<>, "
                 "delta<>, same<>, rest<> or the field's own type");
-            static_assert(countable<F>, "narrowing needs an integer, bool or enum field: "
+            static_assert(countable<F>, "narrowing needs an integer, bool or enum field of at most 64 bits: "
                 "give any other field its own type as the column");
             static_assert(width_of<C>.nbits>0, "a column of zero bits stores nothing: use same<>");
             static_assert(width_of<C>.nbits<=8*sizeof(F), "a column cannot be wider than its field");
+            static_assert(!std::is_same_v<F,bool> || !width_of<C>.is_signed || width_of<C>.nbits>1,
+                "a bool field needs bits<1> or wider: sbits<1> holds only -1 and 0");
         }
         return true;
     }
 };
 template<class W, class B, class F> struct column_check<delta<W,B>,F> {
     static consteval bool run() {
-        static_assert(number<F>, "delta<> needs an integer field other than bool");
+        static_assert(number<F>, "delta<> needs an integer field other than bool, of at most 64 bits");
         static_assert(!limited<W>, LINEPACK_LIMIT_LOST);
         static_assert(names_width<W>, "delta<> takes an integer type, bits<> or sbits<>");
         static_assert(width_of<W>.nbits>0, "a delta of zero bits stores nothing: use same<>");
@@ -198,7 +218,8 @@ template<class W, class B, class F> struct column_check<delta<W,B>,F> {
 };
 template<class B, class F> struct column_check<same<B>,F> {
     static consteval bool run() {
-        static_assert(countable<F>, "same<> compares values, so it needs an integer, bool or enum field");
+        static_assert(countable<F>,
+            "same<> compares values, so it needs an integer, bool or enum field of at most 64 bits");
         check_base<B,F>();
         return true;
     }
@@ -209,13 +230,20 @@ template<class V> constexpr bool within(V v, std::uint64_t limit) {
     if constexpr (std::is_signed_v<V>) if (v<0) return false;
     return static_cast<std::uint64_t>(v)<=limit;
 }
+// A member type need not be default constructible: without that, its bytes are cast to it.
 template<class V> V load(const unsigned char* p) {
-    V v;
-    std::memcpy(&v,p,sizeof v);
-    return v;
+    if constexpr (std::is_default_constructible_v<V>) {
+        V v;
+        std::memcpy(__builtin_addressof(v),p,sizeof v);
+        return v;
+    } else {
+        std::array<unsigned char,sizeof(V)> bytes;
+        std::memcpy(bytes.data(),p,sizeof bytes);
+        return std::bit_cast<V>(bytes);
+    }
 }
 template<class V> void store(unsigned char* p, V v) {
-    std::memcpy(p,&v,sizeof v);
+    std::memcpy(p,__builtin_addressof(v),sizeof v);
 }
 constexpr std::uint64_t mask(unsigned n) { return n==64 ? ~std::uint64_t{} : (std::uint64_t{1}<<n)-1; }
 constexpr std::uint64_t extend(std::uint64_t low, unsigned n, bool is_signed) {
@@ -437,10 +465,15 @@ private:
         return {dst.first(src.size_bytes()),src.size(),false};
     }
 
+    // The records of src that go into its first line: how a message is split into lines.
+    static std::span<const T> first_line(std::span<const T> src) {
+        return src.first(std::min(per_line,src.size()));
+    }
+
     static message try_pack(std::span<unsigned char> dst, std::span<const T> src) {
         const message packed{dst.first(packed_size(src.size())),src.size(),true};
         while (!src.empty()) {
-            auto part=src.first(std::min(per_line,src.size()));
+            auto part=first_line(src);
             auto line=dst.first<line_size>();
             if (!pack_line(line,part)) return {};
             const auto end=part.size()*stride;
@@ -521,7 +554,9 @@ private:
         auto* record=line+j*stride;
         constexpr column<I>* col=nullptr;
         if constexpr (s.how==mode::shared) {
-            return j ? value==base : put_base<I>(line,value,col);
+            // As integers: an enum may define its own ==.
+            using V=detail::int_of<F>;
+            return j ? static_cast<V>(value)==static_cast<V>(base) : put_base<I>(line,value,col);
         } else if constexpr (s.how==mode::relative) {
             if (!j) {
                 detail::store_bits<bit,s.nbits,join,room>(record,0,carry);
@@ -583,7 +618,7 @@ private:
             auto row=linepack_members(records[j]);
             std::uint64_t carry=0;
             if (![&]<std::size_t... I>(std::index_sequence<I...>) {
-                return ((put<I>(line,j,std::get<I>(row),std::get<I>(base),carry) || (fail(I),false)) && ...);
+                return ((put<I>(line,j,std::get<I>(row),std::get<I>(base),carry) || (fail(j,I),false)) && ...);
             }(indices{})) return false;
         }
         return true;
@@ -595,7 +630,7 @@ public:
     // alignment, so the check would run on the hot path of every build that keeps assert.
     [[nodiscard]] static bool pack_line(std::span<unsigned char,line_size> line, std::span<const T> records) {
         if (records.empty() || records.size()>per_line) return false;
-        return pack_records(line.data(),records,[](std::size_t) {});
+        return pack_records(line.data(),records,[](std::size_t,std::size_t) {});
     }
 
 private:
@@ -640,15 +675,24 @@ public:
             const std::size_t available=8*((line_size-base_bytes)/records);
             return placed.end>available ? placed.end-available : 0;
         }
-        // The first column that rejects these records as one line (at most per_line of them are
-        // looked at), or the column count when they fit.
-        static std::size_t first_unfit_column(std::span<const T> records) {
+        // Where a message first breaks a claim.
+        struct misfit {
+            std::size_t record;        // its index in the message
+            std::size_t column;        // columns count from 0
+            std::string_view member;   // its name in LINEPACK_MEMBERS
+        };
+        // Packs the message's lines into scratch storage, as encode would. Empty when every
+        // record keeps every claim, whether or not encode would choose to pack.
+        static std::optional<misfit> first_misfit(std::span<const T> records) {
             unsigned char scratch[line_size];
-            std::size_t column=sizeof...(Columns);
-            if (records.empty()) return column;
-            pack_records(scratch,records.first(std::min(per_line,records.size())),
-                         [&](std::size_t i) { column=i; });
-            return column;
+            std::optional<misfit> found;
+            for (auto rest=records; !found && !rest.empty(); rest=rest.subspan(first_line(rest).size())) {
+                pack_records(scratch,first_line(rest),[&](std::size_t j, std::size_t column) {
+                    const auto names=linepack_member_names(static_cast<const T*>(nullptr));
+                    found=misfit{records.size()-rest.size()+j,column,detail::nth_name(names,column)};
+                });
+            }
+            return found;
         }
     };
 };

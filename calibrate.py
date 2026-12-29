@@ -6,9 +6,12 @@ keeps the default.
 """
 import argparse
 import hashlib
+import json
+import tempfile
+from pathlib import Path
 from statistics import median
 
-from ping_summary import read
+from ping_summary import both_ways, read
 
 PERCENTILES = ("p50", "p90", "p95", "p99", "p999", "p9999", "p99999")
 STATISTICS = (*PERCENTILES, "mean")
@@ -24,6 +27,20 @@ def case_name(family, policy):
     return policy if family == "plain" else f"{family}_{policy}"
 
 
+def directions_of(values, names, launches):
+    """The two directions between one pair of cores. Every launch needs each format in both."""
+    seen = {(launch, direction, name) for launch, direction, name, _ in values if name in names}
+    pair = sorted({direction for _, direction, _ in seen})
+    if not both_ways(pair):
+        raise ValueError(f"need both directions between one pair of cores, found: {' '.join(pair) or 'none'}")
+    for launch in range(launches):
+        for direction in pair:
+            for name in names:
+                if (launch, direction, name) not in seen:
+                    raise ValueError(f"launch {launch + 1} has no {name} results for {direction}")
+    return pair
+
+
 def savings(launches, metric, family, packed):
     """Raw minus packed for each count, one per launch and direction; None marks a missing pair."""
     values = {}
@@ -32,7 +49,7 @@ def savings(launches, metric, family, packed):
             if "one_way" in modes:
                 values[launch, direction, payload, size] = median(v[metric] for v in modes["one_way"])
     names = [case_name(family, "raw"), case_name(family, packed)]
-    directions = sorted({direction for _, direction, payload, _ in values if payload in names})
+    directions = directions_of(values, names, len(launches))
     result = {}
     for count in COUNTS:
         result[count] = []
@@ -64,9 +81,10 @@ def repeated_file(contents):
     """The first pair of paths whose bytes are the same, or None."""
     first = {}
     for path, data in contents:
-        original = first.setdefault(hashlib.sha256(data).digest(), path)
-        if original is not path:
-            return original, path
+        digest = hashlib.sha256(data).digest()
+        if digest in first:
+            return first[digest], path
+        first[digest] = path
     return None
 
 
@@ -74,6 +92,12 @@ def contents_of(paths):
     for path in paths:
         with open(path, "rb") as f:
             yield path, f.read()
+
+
+def read_launches(paths):
+    """Each file on its own, since the verdict needs launches kept apart."""
+    read(paths)   # all together first: that refuses mixed input schedules
+    return [read([path]) for path in paths]
 
 
 def pack_counts(verdicts):
@@ -110,7 +134,7 @@ def self_test():
                 for direction, payload, count, ns in cases}
 
     def pair(direction, count, raw, packed):
-        return [(direction, "spaced_raw", count, raw), (direction, "spaced_tight", count, packed)]
+        return [(direction, "spaced_raw", count, raw), (direction, "spaced_pack6", count, packed)]
 
     # Count 3: raw wins everywhere. 4: raw wins in all but one pass. 5: a tie.
     # 6: packed wins. 7: one launch lacks it.
@@ -121,9 +145,9 @@ def self_test():
     for samples in (first, second):
         for count in (4, 5, 6, 7):
             if ("1to2", "spaced_raw", count) in samples:
-                ends = samples["1to2", "spaced_raw", count], samples["1to2", "spaced_tight", count]
-                samples["2to1", "spaced_raw", count], samples["2to1", "spaced_tight", count] = ends
-    table = savings([first, second], "p99_ns", "spaced", "tight")
+                ends = samples["1to2", "spaced_raw", count], samples["1to2", "spaced_pack6", count]
+                samples["2to1", "spaced_raw", count], samples["2to1", "spaced_pack6", count] = ends
+    table = savings([first, second], "p99_ns", "spaced", "pack6")
     verdicts = {count: verdict(count, saved, 1) for count, saved in table.items()}
     expected = {1: "never packed", 3: "raw", 4: "unclear", 5: "unclear", 6: "pack", 7: "unmeasured", 8: "unmeasured"}
     assert {count: verdicts[count] for count in expected} == expected, verdicts
@@ -135,9 +159,34 @@ def self_test():
     assert clock_step([first, second]) == 1
     assert repeated_file([("a", b"1"), ("b", b"2"), ("c", b"1")]) == ("a", "c")
     assert repeated_file([("a", b"1"), ("b", b"2")]) is None
+    path = "x"   # the same string object twice, as repeated arguments can be
+    assert repeated_file([(path, b"1"), (path, b"1")]) == ("x", "x")
+
+    def refused(message, call, *arguments):
+        try:
+            call(*arguments)
+        except ValueError as error:
+            assert message in str(error), error
+        else:
+            raise AssertionError(f"not refused: {message}")
+
+    one_direction = launch(*pair("1to2", 3, 90, 85))
+    refused("both directions", savings, [one_direction] * 3, "p99_ns", "spaced", "pack6")
+    refused("launch 2 has no spaced_raw results for 2to1", savings, [first, one_direction], "p99_ns",
+            "spaced", "pack6")
+    refused("both directions", savings, [launch(*pair("1to2", 3, 90, 85), *pair("3to4", 3, 90, 85))],
+            "p99_ns", "spaced", "pack6")
+    with tempfile.TemporaryDirectory() as folder:
+        row = dict({f"{name}_ns": 1 for name in (*PERCENTILES, "max")}, run_type="iteration", iterations=1,
+                   overflow=0, time_unit="ns", real_time=1, name="ping/1to2/one_way/spaced_raw/3/manual_time")
+        paths = [Path(folder) / name for name in ("first.json", "second.json")]
+        for schedule, path in zip(("one schedule", "another"), paths):
+            path.write_text(json.dumps({"context": {"input_schedule": schedule}, "benchmarks": [row]}))
+        refused("different input schedules", read_launches, paths)
+        assert len(read_launches([paths[0], paths[0]])) == 2
     # A direction missing from one launch leaves the count unmeasured.
     del second["2to1", "spaced_raw", 3]
-    assert verdict(3, savings([first, second], "p99_ns", "spaced", "tight")[3], 1) == "unmeasured"
+    assert verdict(3, savings([first, second], "p99_ns", "spaced", "pack6")[3], 1) == "unmeasured"
     print("self-test passed")
 
 
@@ -146,7 +195,7 @@ def main():
     parser.add_argument("results", nargs="*", help="one results.json per launch")
     parser.add_argument("--statistic", "--percentile", choices=STATISTICS, default="p99")
     parser.add_argument("--family", choices=FAMILIES, default="spaced")
-    parser.add_argument("--packed", choices=("auto", "generic", "tight"), default="tight")
+    parser.add_argument("--packed", choices=("pack4", "pack6"), default="pack6")
     parser.add_argument("--margin", type=float, default=2, help="ns that raw must win by (default 2)")
     parser.add_argument("--allow-few", action="store_true", help=f"accept under {MINIMUM_LAUNCHES} launches")
     parser.add_argument("--self-test", action="store_true")
@@ -162,8 +211,7 @@ def main():
     try:
         if repeated := repeated_file(contents_of(args.results)):
             parser.error(f"{repeated[0]} and {repeated[1]} are the same file")
-        # Read each launch on its own: the verdict needs them kept apart.
-        launches = [read([path]) for path in args.results]
+        launches = read_launches(args.results)
         report(launches, f"{args.statistic}_ns", args.family, args.packed, args.margin)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"calibrate.py: {error}\n")

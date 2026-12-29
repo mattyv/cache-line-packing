@@ -33,7 +33,7 @@ When `Max` is 2^N - 1, `upto<Max>` is `bits<N>` itself. Otherwise each value is 
 
 ## Failure
 
-The value is checked on every encode. If it does not fit, [`encode`](encode.md) sends the whole message raw and [`pack_line`](pack_line.md) returns false. A column that does not suit its member does not compile. A negative `Max` and `upto<0>` do not compile.
+The value is checked on every encode. If it does not fit, [`encode`](encode.md) sends the whole message raw and [`pack_line`](pack_line.md) returns false. A column that does not suit its member does not compile. A floating-point or negative `Max`, `upto<0>` and a `Max` wider than 64 bits do not compile.
 
 ## Notes
 

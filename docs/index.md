@@ -2,7 +2,7 @@
 
 `linepack.h` is a C++20 header that writes an array of records into fewer 64-byte cache lines, for passing messages between two cores of one machine. You state, for each member, what its values will be: a range, a shared value, or a distance from the first record in the line. Every encode checks those claims. A message that keeps them is *packed*; a message that breaks one is sent *raw*, as a copy of the array. A wrong claim therefore costs space and never data.
 
-Whether a packed message travels faster depends on the machine and the pair of cores. Measure it there (see [`pack_counts`](pack_counts.md)).
+Whether a packed message travels faster depends on the machine and the pair of cores. [Measure it there](my_record.md) with your own record. [The benchmarks](benchmark.md) produce the published numbers.
 
 The header needs only the standard library. It never allocates.
 
@@ -75,7 +75,7 @@ last: t=1001750 sensor=47 value=21395 ok=1
 | [`codec::visit_line`](visit_line.md) | read one line |
 | [`codec::zero_slot`](zero_slot.md) | bits of a line that a transport may use |
 | [`per_line`, `packed_lines`, `saves_line`, `line_size`](sizing.md) | sizes |
-| [`codec::report`](report.md) | help with choosing columns |
+| [`codec::report`](report.md) | help with choosing columns, and finding the value that broke a claim |
 
 [How it works](how-it-works.md): sequence diagrams, cache lines, compile time and the layout of a line.
 

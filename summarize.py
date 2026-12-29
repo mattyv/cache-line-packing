@@ -7,15 +7,13 @@ import sys
 from collections import defaultdict
 from statistics import median
 
-NAME = re.compile(r"((?:direct_)?(?:latency|stream|encode|decode))/(raw|auto|tight|(?:failfirst|faillast)_(?:auto|tight))/([0-9]+)(?:/(?:manual_time|real_time))?")
+NAME = re.compile(r"(latency|stream|encode|decode)/(raw|pack4|pack6|(?:failfirst|faillast)_(?:pack4|pack6))/([0-9]+)(?:/(?:manual_time|real_time))?")
 TRANSPORT = re.compile(r"transport/(3|4|6|7)(?:/manual_time)?")
 DIAGNOSTICS = ("queued_lines", "full_waits", "empty_waits", "head_reads", "tail_reads")
 TAILS = ("p50_ns", "p90_ns", "p95_ns", "p99_ns", "p999_ns", "p9999_ns", "p99999_ns", "max_ns")
 METRICS = {"latency": ("p50_ns", "p99_ns"),
            "stream": ("Mupdates_s",), "encode": ("real_time_ns",),
-           "decode": ("real_time_ns",), "direct_latency": ("p50_ns", "p99_ns"),
-           "direct_stream": ("Mupdates_s",), "direct_encode": ("real_time_ns",),
-           "direct_decode": ("real_time_ns",), "transport": ("p50_ns", "p99_ns")}
+           "decode": ("real_time_ns",), "transport": ("p50_ns", "p99_ns")}
 
 
 def number(row, key, *, positive=False):
@@ -25,6 +23,12 @@ def number(row, key, *, positive=False):
     if value < 0 or (positive and value == 0):
         raise ValueError(f"invalid {key}: {value!r}")
     return value
+
+
+def real_time_ns(row):
+    """Google Benchmark's real time of one iteration, whatever unit the row gives it in."""
+    scale = {"ns": 1, "us": 1e3, "ms": 1e6, "s": 1e9}[row["time_unit"]]
+    return number(row, "real_time", positive=True) * scale
 
 
 def read(paths):
@@ -50,14 +54,14 @@ def read(paths):
             else:
                 raise ValueError(f"{path}: unexpected benchmark name: {row.get('name')!r}")
             iterations = number(row, "iterations", positive=True)
-            if mode in ("latency", "direct_latency", "transport"):
+            if mode in ("latency", "transport"):
                 extra = set(TAILS) - set(METRICS[mode])
                 present = extra.intersection(row)
                 if present and present != extra:
                     raise ValueError(f"{path}: incomplete latency tail counters")
                 current_format = TAILS if present else METRICS[mode]
                 if latency_format is not None and latency_format != current_format:
-                    raise ValueError(f"{path}: mixed old and new latency tail formats")
+                    raise ValueError(f"{path}: files have different latency counters")
                 latency_format = current_format
                 values = {key: number(row, key) for key in current_format}
                 if any(values[a] > values[b] for a, b in zip(current_format, current_format[1:])):
@@ -66,13 +70,11 @@ def read(paths):
                 if iterations != int(iterations) or overflow != int(overflow) or overflow > iterations:
                     raise ValueError(f"{path}: invalid latency sample or overflow count")
                 values.update(iterations=iterations, overflow=overflow)
-            elif mode in ("stream", "direct_stream"):
+            elif mode == "stream":
                 values = {"Mupdates_s": number(row, "items_per_second", positive=True) / 1e6}
                 values.update({key: number(row, key) for key in DIAGNOSTICS})
             else:
-                unit = row["time_unit"]
-                scale = {"ns": 1, "us": 1e3, "ms": 1e6, "s": 1e9}[unit]
-                values = {"real_time_ns": number(row, "real_time", positive=True) * scale}
+                values = {"real_time_ns": real_time_ns(row)}
             samples[mode, n, policy].append(values)
     if not samples:
         raise ValueError("no benchmark iteration samples")
@@ -81,7 +83,7 @@ def read(paths):
 
 def policies(samples):
     """The usual columns, then one group for each other policy the files hold."""
-    usual = ("raw", "auto", "transport")
+    usual = ("raw", "pack4", "transport")
     return (*usual, *sorted({policy for _, _, policy in samples} - set(usual)))
 
 
@@ -100,15 +102,15 @@ def write(samples):
             values = samples.get((mode, n, policy), [])
             if not values:
                 continue
-            metrics = [metric for metric in TAILS if metric in values[0]] if mode in ("latency", "direct_latency", "transport") else METRICS[mode]
+            metrics = [metric for metric in TAILS if metric in values[0]] if mode in ("latency", "transport") else METRICS[mode]
             for metric in metrics:
                 numbers = [sample[metric] for sample in values]
                 for stat, fn in (("median", median), ("min", min), ("max", max)):
                     row[f"{policy}_{metric}_{stat}"] = fn(numbers)
-            if mode in ("latency", "direct_latency", "transport"):
+            if mode in ("latency", "transport"):
                 row[f"{policy}_samples_total"] = sum(sample["iterations"] for sample in values)
                 row[f"{policy}_overflow_total"] = sum(sample["overflow"] for sample in values)
-            elif mode in ("stream", "direct_stream"):
+            elif mode == "stream":
                 for metric in DIAGNOSTICS:
                     row[f"{policy}_{metric}_median"] = median(sample[metric] for sample in values)
         writer.writerow(row)

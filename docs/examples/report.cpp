@@ -17,7 +17,12 @@ int main() {
     std::printf("bits to lose for %zu per line: %zu\n",
                 Samples::per_line + 1, Report::bits_to_lose(Samples::per_line + 1));
 
-    const Sample data[3] = {{10, 900, 100}, {20, 950, 1200}, {30, 9000, 90}};
-    std::printf("first unfit column: %zu\n", Report::first_unfit_column(data));
-    std::printf("first record alone: %zu\n", Report::first_unfit_column({data, 1}));
+    Sample data[20];
+    for (std::uint32_t i = 0; i < 20; ++i) data[i] = {10 + i, 900 + i, 100};
+    data[19].rpm = 9000;                // the last record, in the second line
+    alignas(64) unsigned char storage[sizeof data];
+    std::printf("packed %d\n", Samples::encode(storage, data).packed);
+    if (const auto misfit = Report::first_misfit(data))
+        std::printf("record %zu, column %zu, member %.*s\n", misfit->record, misfit->column,
+                    static_cast<int>(misfit->member.size()), misfit->member.data());
 }

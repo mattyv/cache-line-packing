@@ -33,6 +33,10 @@ A column is one of the following.
 | [`delta<W,Base>`](delta.md) | the value is within `W` of the line's first | `W` |
 | [`rest<W>`](rest.md) | at least `W`; only with [`tuned`](tuned.md) | `W` or wider |
 
+An integer or enum wider than 64 bits, such as `__int128`, is not treated as a number. Give it its own type as the column: it is copied as bytes. It cannot be narrowed, and `delta`, `same` and `upto` do not take it.
+
+A member needs no default constructor of its own.
+
 With no columns, `codec<T>` keeps every member's width, except that a `bool` takes one bit. It only removes padding. `codec<T>` derives from the codec it stands for.
 
 ## Member constants and functions

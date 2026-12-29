@@ -21,6 +21,30 @@ using Schema=linepack::codec<Flag,linepack::delta<uint8_t>,uint32_t>;
 struct Blob { std::array<uint8_t,4> bytes; uint32_t id; };
 LINEPACK_MEMBERS(Blob,bytes,id)
 using Schema=linepack::codec<Blob,linepack::same<>,uint32_t>;
+#elif defined(FAIL_int128_narrow)
+struct Wide { __int128 v; uint32_t id; };
+LINEPACK_MEMBERS(Wide,v,id)
+using Schema=linepack::codec<Wide,int64_t,uint32_t>;
+#elif defined(FAIL_int128_delta)
+struct Wide { __int128 v; uint32_t id; };
+LINEPACK_MEMBERS(Wide,v,id)
+using Schema=linepack::codec<Wide,linepack::delta<int16_t>,uint32_t>;
+#elif defined(FAIL_int128_upto)
+struct Wide { __int128 v; uint32_t id; };
+LINEPACK_MEMBERS(Wide,v,id)
+using Schema=linepack::codec<Wide,linepack::upto<1000>,uint32_t>;
+#elif defined(FAIL_int128_same)
+struct Wide { __int128 v; uint32_t id; };
+LINEPACK_MEMBERS(Wide,v,id)
+using Schema=linepack::codec<Wide,linepack::same<>,uint32_t>;
+#elif defined(FAIL_wide_upto)
+using Schema=ITEM(linepack::upto<static_cast<unsigned __int128>(1)<<64>,uint16_t);
+#elif defined(FAIL_bool_signed_bit)
+struct Flag { bool on; uint32_t id; };
+LINEPACK_MEMBERS(Flag,on,id)
+using Schema=linepack::codec<Flag,linepack::sbits<1>,uint32_t>;
+#elif defined(FAIL_upto_floating)
+using Schema=ITEM(linepack::upto<3.7>,uint16_t);
 #elif defined(FAIL_upto_negative)
 using Schema=ITEM(linepack::upto<-1>,uint16_t);
 #elif defined(FAIL_upto_zero)

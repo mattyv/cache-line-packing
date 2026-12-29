@@ -27,7 +27,7 @@ N bits per record, and one first value per line at the line's end. The first rec
 
 ## Preconditions
 
-The member is an integer or character type, not `bool` and not an enum.
+The member is an integer or character type of at most 64 bits, not `bool` and not an enum.
 
 ## Failure
 

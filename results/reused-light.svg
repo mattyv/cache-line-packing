@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" role="img" font-family="system-ui, sans-serif" font-size="12">
+<title>Every message at the same address: 99th percentile one-way time by message size</title>
+<rect width="820" height="400" fill="#ffffff"/>
+<text x="56.0" y="24.0" fill="#191919" font-size="16" font-weight="600">Every message at the same address</text>
+<text x="56.0" y="44.0" fill="#666666" >99th percentile one-way time between two cores, ns, at the usual speed (lower is better)</text>
+<path d="M56 352.0H720" stroke="#c2c2c2"/>
+<text x="48.0" y="356.0" fill="#666666" text-anchor="end">150</text>
+<path d="M56 283.5H720" stroke="#e7e7e7"/>
+<text x="48.0" y="287.5" fill="#666666" text-anchor="end">200</text>
+<path d="M56 215.0H720" stroke="#e7e7e7"/>
+<text x="48.0" y="219.0" fill="#666666" text-anchor="end">250</text>
+<path d="M56 146.5H720" stroke="#e7e7e7"/>
+<text x="48.0" y="150.5" fill="#666666" text-anchor="end">300</text>
+<path d="M56 78.0H720" stroke="#e7e7e7"/>
+<text x="48.0" y="82.0" fill="#666666" text-anchor="end">350</text>
+<text x="56.0" y="370.0" fill="#666666" text-anchor="middle">1</text>
+<text x="120.3" y="370.0" fill="#666666" text-anchor="middle">4</text>
+<text x="205.9" y="370.0" fill="#666666" text-anchor="middle">8</text>
+<text x="291.6" y="370.0" fill="#666666" text-anchor="middle">12</text>
+<text x="377.3" y="370.0" fill="#666666" text-anchor="middle">16</text>
+<text x="463.0" y="370.0" fill="#666666" text-anchor="middle">20</text>
+<text x="548.6" y="370.0" fill="#666666" text-anchor="middle">24</text>
+<text x="634.3" y="370.0" fill="#666666" text-anchor="middle">28</text>
+<text x="720.0" y="370.0" fill="#666666" text-anchor="middle">32</text>
+<text x="388.0" y="392.0" fill="#666666" text-anchor="middle">records in the message</text>
+<path d="M56 62h18" stroke="#257de0" stroke-width="2"/>
+<text x="80.0" y="66.0" fill="#666666" >raw</text>
+<path d="M56.0 306.4L77.4 308.2L98.8 294.1L120.3 286.2L141.7 280.8L163.1 279.4L184.5 269.8L205.9 267.1L227.4 252.0L248.8 248.9L270.2 236.9L291.6 232.8L313.0 212.3L334.5 219.1L355.9 197.2L377.3 204.0L398.7 184.9L420.1 182.1L441.5 175.3L463.0 171.2L484.4 159.9L505.8 160.2L527.2 146.2L548.6 145.8L570.1 128.3L591.5 127.3L612.9 114.6L634.3 114.6L655.7 95.5L677.2 95.5L698.6 80.7L720.0 79.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M166 62h18" stroke="#f47230" stroke-width="2"/>
+<text x="190.0" y="66.0" fill="#666666" >4 per line</text>
+<path d="M56.0 306.8L77.4 308.2L98.8 301.3L120.3 298.6L141.7 280.8L163.1 287.6L184.5 272.5L205.9 269.8L227.4 259.9L248.8 257.1L270.2 253.0L291.6 256.4L313.0 206.1L334.5 201.3L355.9 197.2L377.3 195.5L398.7 182.1L420.1 179.4L441.5 176.6L463.0 173.9L484.4 166.0L505.8 165.3L527.2 160.2L548.6 158.8L570.1 113.6L591.5 111.9L612.9 110.5L634.3 105.4L655.7 93.8L677.2 95.5L698.6 91.7L720.0 89.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<path d="M276 62h18" stroke="#00b894" stroke-width="2"/>
+<text x="300.0" y="66.0" fill="#666666" >6 per line</text>
+<path d="M56.0 306.8L77.4 307.5L98.8 308.2L120.3 299.9L141.7 297.2L163.1 293.1L184.5 278.0L205.9 272.5L227.4 267.1L248.8 264.3L270.2 257.5L291.6 256.1L313.0 215.0L334.5 206.8L355.9 204.0L377.3 201.3L398.7 198.6L420.1 195.8L441.5 184.9L463.0 178.0L484.4 176.6L505.8 173.9L527.2 171.2L548.6 168.4L570.1 118.8L591.5 113.6L612.9 110.5L634.3 110.5L655.7 106.4L677.2 95.5L698.6 93.1L720.0 84.5" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="720.0" cy="79.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="730.0" y="83.0" fill="#191919" >raw 349</text>
+<circle cx="720.0" cy="84.5" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="730.0" y="98.0" fill="#191919" >6 per line 345</text>
+<circle cx="720.0" cy="89.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="730.0" y="113.0" fill="#191919" >4 per line 342</text>
+</svg>

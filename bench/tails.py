@@ -35,7 +35,7 @@ def main(paths):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        sys.exit("usage: python3 tails.py results.json [more.json] > tails.csv")
+        sys.exit("usage: python3 bench/tails.py results.json [more.json] > tails.csv")
     try:
         main(sys.argv[1:])
     except (OSError, ValueError, KeyError, TypeError) as error:

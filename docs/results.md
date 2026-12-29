@@ -2,7 +2,7 @@
 
 # Results in full
 
-Every percentile behind the [published results](../README.md#results), measured on the [test machine](../README.md#test-machine) with [these programs](benchmark.md). Each message goes one way between two performance cores (P-cores), one in flight at a time, and the clock runs from before packing until the receiver has read the last field. `results_page.py` writes this page from the files in [`results/`](../results/).
+Every percentile behind the [published results](../README.md#results), measured on the [test machine](../README.md#test-machine) with [these programs](benchmark.md). Each message goes one way between two performance cores (P-cores), one in flight at a time except [through a queue](#through-a-queue), and the clock runs from before packing until the receiver has read the last field. `bench/results_page.py` writes this page from the files in [`results/`](../results/).
 
 Times are in ns. **Saved** is raw minus the packed format, so a positive number means packing was faster.
 
@@ -1233,3 +1233,308 @@ The time, in ns, to pass one cache line between each pair of P-cores, from [core
 | 5 | 48.3 | 47.1 | 44.7 | 44.4 | 44.3 |  |  |  |
 | 6 | 49.5 | 48.5 | 46.4 | 46.1 | 45.5 | 44.7 |  |  |
 | 7 | 49.6 | 48.8 | 46.7 | 46.6 | 46.0 | 45.5 | 44.9 |  |
+
+## Through a queue
+
+The same formats through [rigtorp/SPSCQueue](https://github.com/rigtorp/SPSCQueue) 2.0.1, unchanged, with 1024 slots and records of 32 bytes. The writer and reader run on cores 4 and 5, in both directions. [`queue_bench`](benchmark.md#through-a-queue) measures this, and [`queue.csv`](../results/queue.csv) holds the numbers. Each row summarises 48 repetitions. A time is the upper quartile of the repetitions' values, and **worst** is the slowest single message.
+
+### One message at a time
+
+The writer waits until the reader has finished a message, pauses, then sends the next. Time runs from before the message is built until its last field is read, in ns. The last two columns show the spread: the lowest and highest median among the launches, taking each direction separately.
+
+With one or two records every format sends the same bytes. Where they still differ, as 4 per line does at 1 record, the order of the runs is the reason: at that size the first format timed in each repetition ran about 45 ns slower, and that was 4 per line in five repetitions of eight.
+
+<details>
+<summary>Every size and percentile</summary>
+
+| records | format | mean | p50 | p90 | p99 | p99.9 | p99.99 | worst | p50 by launch | p99 by launch |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | raw | 145 | 147 | 153 | 159 | 218 | 233 | 307 | 144 to 148 | 155 to 180 |
+| 1 | 4 per line | 185 | 193 | 201 | 205 | 255 | 280 | 342 | 146 to 192 | 203 to 206 |
+| 1 | 6 per line | 146 | 148 | 154 | 164 | 219 | 236 | 324 | 144 to 148 | 156 to 160 |
+| 1 | control | 148 | 149 | 165 | 180 | 220 | 239 | 349 | 144 to 148 | 155 to 160 |
+| 2 | raw | 188 | 196 | 205 | 209 | 257 | 286 | 350 | 192 to 197 | 205 to 209 |
+| 2 | 4 per line | 189 | 196 | 205 | 209 | 254 | 286 | 348 | 192 to 197 | 205 to 209 |
+| 2 | 6 per line | 188 | 195 | 204 | 208 | 256 | 286 | 340 | 192 to 197 | 205 to 210 |
+| 2 | control | 187 | 195 | 204 | 207 | 254 | 286 | 354 | 192 to 197 | 205 to 210 |
+| 4 | raw | 203 | 209 | 219 | 229 | 270 | 297 | 370 | 205 to 211 | 222 to 231 |
+| 4 | 4 per line | 191 | 198 | 208 | 212 | 263 | 294 | 355 | 195 to 200 | 208 to 213 |
+| 4 | 6 per line | 189 | 195 | 203 | 208 | 256 | 285 | 342 | 148 to 195 | 205 to 208 |
+| 4 | control | 203 | 208 | 219 | 229 | 270 | 296 | 347 | 204 to 211 | 222 to 231 |
+| 8 | raw | 226 | 231 | 244 | 254 | 312 | 336 | 380 | 227 to 233 | 249 to 256 |
+| 8 | 4 per line | 219 | 218 | 253 | 272 | 284 | 315 | 339 | 210 to 219 | 263 to 273 |
+| 8 | 6 per line | 216 | 217 | 247 | 268 | 295 | 339 | 381 | 211 to 218 | 258 to 271 |
+| 8 | control | 226 | 231 | 244 | 254 | 313 | 337 | 385 | 227 to 233 | 249 to 256 |
+| 16 | raw | 285 | 289 | 309 | 321 | 330 | 340 | 378 | 282 to 289 | 313 to 322 |
+| 16 | 4 per line | 259 | 264 | 286 | 303 | 317 | 334 | 381 | 254 to 266 | 295 to 304 |
+| 16 | 6 per line | 245 | 243 | 281 | 295 | 304 | 339 | 395 | 236 to 245 | 286 to 296 |
+| 16 | control | 286 | 290 | 309 | 321 | 330 | 339 | 424 | 283 to 290 | 313 to 322 |
+| 32 | raw | 379 | 378 | 410 | 429 | 444 | 457 | 518 | 372 to 380 | 424 to 431 |
+| 32 | 4 per line | 354 | 359 | 385 | 403 | 419 | 434 | 488 | 348 to 364 | 392 to 405 |
+| 32 | 6 per line | 332 | 339 | 377 | 405 | 425 | 436 | 470 | 332 to 344 | 396 to 406 |
+| 32 | control | 375 | 375 | 407 | 429 | 443 | 456 | 521 | 368 to 377 | 423 to 430 |
+
+</details>
+
+### A steady rate
+
+The writer sends on a fixed schedule. The load is that rate as a share of what raw can carry at the same size, and every format gets the same rate. Each launch measures raw and sets its own rates, so the second column is their median. Time runs from when a message was due. Each cell is p50 / p99 in ns.
+
+**Falls behind** means that in at least one repetition the reader or the writer could not keep up; the cell says in how many. The times then depend on how long the run was, so none are shown, and the second table has a dash there. A format can fall behind at one load and hold a higher one.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../results/queue-load-16-dark.svg">
+  <img alt="99th percentile time against load for messages of 16 records through a queue, on a log scale, for raw, 4 per line and 6 per line. A ring marks a load where a format falls behind." src="../results/queue-load-16-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../results/queue-load-32-dark.svg">
+  <img alt="99th percentile time against load for messages of 32 records through a queue, on a log scale, for raw, 4 per line and 6 per line. A ring marks a load where a format falls behind." src="../results/queue-load-32-light.svg">
+</picture>
+
+<details>
+<summary>1 record in a message</summary>
+
+| load | million messages/s | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|---:|
+| 25% | 4.03 | 125 / 149 | 137 / 182 | 125 / 143 | 125 / 170 |
+| 50% | 8.07 | 170 / 239 | 170 / 240 | 170 / 238 | 170 / 236 |
+| 70% | 11.29 | 168 / 253 | 168 / 253 | 168 / 253 | 168 / 252 |
+| 80% | 12.91 | 165 / 242 | 166 / 244 | 164 / 246 | 164 / 245 |
+| 90% | 14.52 | 169 / 244 | 169 / 244 | 169 / 244 | 169 / 244 |
+| 95% | 15.33 | falls behind in 2 of 48 | falls behind in 4 of 48 | falls behind in 6 of 48 | falls behind in 5 of 48 |
+| 100% | 16.13 | falls behind in 34 of 48 | falls behind in 34 of 48 | falls behind in 37 of 48 | falls behind in 35 of 48 |
+| 105% | 16.94 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 110% | 17.75 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 125% | 20.17 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 150% | 24.20 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+
+The lowest and highest median p50 / p99 among the launches:
+
+| load | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|
+| 25% | 120 to 126 / 137 to 160 | 121 to 164 / 138 to 182 | 120 to 147 / 137 to 166 | 121 to 125 / 138 to 158 |
+| 50% | 164 to 172 / 202 to 238 | 164 to 172 / 199 to 239 | 148 to 172 / 196 to 236 | 160 to 172 / 191 to 236 |
+| 70% | 165 to 168 / 248 to 255 | 164 to 169 / 248 to 255 | 164 to 169 / 248 to 254 | 164 to 169 / 248 to 254 |
+| 80% | 161 to 166 / 229 to 251 | 161 to 166 / 228 to 250 | 159 to 166 / 228 to 251 | 160 to 166 / 228 to 250 |
+| 90% | 156 to 170 / 229 to 245 | 155 to 170 / 229 to 245 | 156 to 170 / 229 to 244 | 155 to 170 / 228 to 244 |
+
+</details>
+
+<details>
+<summary>2 records in a message</summary>
+
+| load | million messages/s | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|---:|
+| 25% | 4.25 | 176 / 225 | 175 / 225 | 174 / 224 | 175 / 224 |
+| 50% | 8.49 | 179 / 251 | 179 / 251 | 179 / 250 | 179 / 251 |
+| 70% | 11.89 | 174 / 256 | 174 / 256 | 174 / 256 | 174 / 255 |
+| 80% | 13.59 | 171 / 244 | 171 / 244 | 170 / 245 | 170 / 244 |
+| 90% | 15.29 | 169 / 250 | 169 / 252 | 169 / 254 | 169 / 284 |
+| 95% | 16.14 | falls behind in 4 of 48 | falls behind in 1 of 48 | falls behind in 4 of 48 | falls behind in 11 of 48 |
+| 100% | 16.99 | falls behind in 39 of 48 | falls behind in 30 of 48 | falls behind in 26 of 48 | falls behind in 23 of 48 |
+| 105% | 17.84 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 110% | 18.68 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 125% | 21.23 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 150% | 25.48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+
+The lowest and highest median p50 / p99 among the launches:
+
+| load | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|
+| 25% | 169 to 178 / 220 to 226 | 169 to 178 / 220 to 226 | 169 to 176 / 218 to 225 | 169 to 176 / 219 to 225 |
+| 50% | 174 to 180 / 241 to 253 | 176 to 180 / 241 to 252 | 176 to 179 / 241 to 252 | 176 to 179 / 242 to 252 |
+| 70% | 172 to 176 / 239 to 257 | 172 to 174 / 239 to 256 | 170 to 174 / 240 to 258 | 173 to 175 / 239 to 256 |
+| 80% | 166 to 172 / 237 to 246 | 166 to 172 / 238 to 246 | 165 to 171 / 237 to 246 | 165 to 170 / 236 to 246 |
+| 90% | 162 to 170 / 234 to 320 | 162 to 170 / 234 to 262 | 162 to 170 / 234 to 270 | 162 to 170 / 234 to 1318 |
+
+</details>
+
+<details>
+<summary>4 records in a message</summary>
+
+| load | million messages/s | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|---:|
+| 25% | 4.38 | 187 / 235 | 193 / 227 | 192 / 211 | 187 / 236 |
+| 50% | 8.75 | 190 / 280 | 184 / 246 | 144 / 216 | 192 / 278 |
+| 70% | 12.26 | 176 / 272 | 173 / 241 | 173 / 250 | 179 / 274 |
+| 80% | 14.01 | 183 / 312 | 172 / 248 | 174 / 254 | 186 / 602 |
+| 90% | 15.76 | 207 / 1748 | 175 / 264 | 179 / 265 | falls behind in 6 of 48 |
+| 95% | 16.63 | falls behind in 1 of 48 | 177 / 339 | 179 / 279 | falls behind in 22 of 48 |
+| 100% | 17.51 | falls behind in 22 of 48 | 181 / 508 | 179 / 324 | falls behind in 43 of 48 |
+| 105% | 18.38 | falls behind in 47 of 48 | 188 / 817 | 183 / 410 | falls behind in 48 of 48 |
+| 110% | 19.26 | falls behind in 47 of 48 | falls behind in 4 of 48 | 188 / 504 | falls behind in 48 of 48 |
+| 125% | 21.89 | falls behind in 48 of 48 | falls behind in 32 of 48 | 213 / 1037 | falls behind in 48 of 48 |
+| 150% | 26.26 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 28 of 48 | falls behind in 48 of 48 |
+
+The lowest and highest median p50 / p99 among the launches:
+
+| load | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|
+| 25% | 180 to 190 / 228 to 238 | 188 to 194 / 214 to 226 | 186 to 196 / 206 to 223 | 180 to 191 / 228 to 238 |
+| 50% | 185 to 191 / 273 to 283 | 148 to 188 / 232 to 251 | 139 to 144 / 202 to 218 | 182 to 193 / 274 to 282 |
+| 70% | 167 to 177 / 268 to 272 | 168 to 176 / 238 to 242 | 167 to 176 / 242 to 251 | 175 to 179 / 268 to 274 |
+| 80% | 179 to 184 / 276 to 443 | 166 to 174 / 238 to 250 | 166 to 176 / 241 to 256 | 180 to 186 / 277 to 1168 |
+| 90% | 190 to 227 / 956 to 2810 | 168 to 176 / 242 to 298 | 166 to 179 / 246 to 272 | - |
+
+</details>
+
+<details>
+<summary>8 records in a message</summary>
+
+| load | million messages/s | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|---:|
+| 25% | 7.52 | 224 / 364 | 210 / 315 | 200 / 286 | 225 / 365 |
+| 50% | 15.04 | falls behind in 1 of 48 | 202 / 390 | 215 / 487 | falls behind in 1 of 48 |
+| 70% | 21.06 | falls behind in 33 of 48 | 486 / 2246 | 350 / 1023 | falls behind in 26 of 48 |
+| 80% | 24.07 | falls behind in 5 of 48 | 844 / 5826 | falls behind in 1 of 48 | falls behind in 4 of 48 |
+| 90% | 27.08 | falls behind in 7 of 48 | 1406 / 10484 | 491 / 1325 | falls behind in 3 of 48 |
+| 95% | 28.58 | falls behind in 6 of 48 | falls behind in 15 of 48 | 627 / 1729 | falls behind in 3 of 48 |
+| 100% | 30.08 | falls behind in 46 of 48 | falls behind in 32 of 48 | 1120 / 3898 | falls behind in 47 of 48 |
+| 105% | 31.59 | falls behind in 48 of 48 | falls behind in 32 of 48 | falls behind in 31 of 48 | falls behind in 48 of 48 |
+| 110% | 33.09 | falls behind in 48 of 48 | falls behind in 32 of 48 | falls behind in 32 of 48 | falls behind in 48 of 48 |
+| 125% | 37.61 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 36 of 48 | falls behind in 48 of 48 |
+| 150% | 45.13 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+
+The lowest and highest median p50 / p99 among the launches:
+
+| load | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|
+| 25% | 188 to 224 / 358 to 366 | 208 to 212 / 298 to 316 | 168 to 205 / 256 to 290 | 196 to 225 / 361 to 366 |
+| 50% | - | 195 to 203 / 322 to 402 | 202 to 216 / 353 to 494 | - |
+| 70% | - | 228 to 512 / 543 to 2482 | 266 to 354 / 730 to 1048 | - |
+| 80% | - | 248 to 914 / 725 to 6650 | - | - |
+| 90% | - | 282 to 1754 / 894 to 16018 | 393 to 506 / 958 to 1346 | - |
+
+</details>
+
+<details>
+<summary>16 records in a message</summary>
+
+| load | million messages/s | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|---:|
+| 25% | 5.34 | 289 / 556 | 277 / 357 | 245 / 362 | 288 / 553 |
+| 50% | 10.69 | 545 / 2328 | 320 / 974 | 222 / 341 | 660 / 2881 |
+| 70% | 14.96 | 1931 / 2113 | falls behind in 4 of 48 | 333 / 1098 | 1924 / 2110 |
+| 80% | 17.10 | 2178 / 2320 | falls behind in 7 of 48 | 497 / 797 | 2175 / 2317 |
+| 90% | 19.23 | 5014 / 5180 | 598 / 8724 | 534 / 1077 | 5046 / 5192 |
+| 95% | 20.30 | 5033 / 5175 | falls behind in 1 of 48 | 700 / 1432 | 5034 / 5176 |
+| 100% | 21.37 | falls behind in 48 of 48 | falls behind in 1 of 48 | falls behind in 5 of 48 | falls behind in 47 of 48 |
+| 105% | 22.44 | falls behind in 48 of 48 | 1671 / 1942 | falls behind in 32 of 48 | falls behind in 48 of 48 |
+| 110% | 23.51 | falls behind in 48 of 48 | 1878 / 2164 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 125% | 26.72 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 150% | 32.06 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+
+The lowest and highest median p50 / p99 among the launches:
+
+| load | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|
+| 25% | 283 to 289 / 534 to 558 | 268 to 278 / 350 to 357 | 228 to 249 / 346 to 364 | 283 to 289 / 532 to 556 |
+| 50% | 380 to 550 / 974 to 2371 | 248 to 329 / 446 to 1032 | 220 to 223 / 331 to 354 | 425 to 670 / 1222 to 2917 |
+| 70% | 1736 to 1978 / 1966 to 2136 | - | 282 to 339 / 446 to 1142 | 1734 to 1973 / 1971 to 2132 |
+| 80% | 2152 to 2186 / 2288 to 2330 | - | 492 to 497 / 766 to 802 | 2154 to 2182 / 2290 to 2329 |
+| 90% | 4512 to 5034 / 4796 to 5191 | 572 to 606 / 888 to 9088 | 491 to 542 / 919 to 1100 | 4524 to 5058 / 4804 to 5202 |
+
+</details>
+
+<details>
+<summary>32 records in a message</summary>
+
+| load | million messages/s | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|---:|
+| 25% | 4.27 | 528 / 1037 | 361 / 553 | 340 / 481 | 533 / 1039 |
+| 50% | 8.55 | 2145 / 2362 | 449 / 1077 | 291 / 508 | 2144 / 2361 |
+| 70% | 11.96 | 2118 / 2250 | 859 / 2569 | 3455 / 3637 | 2118 / 2250 |
+| 80% | 13.67 | 1984 / 2138 | falls behind in 1 of 48 | falls behind in 48 of 48 | falls behind in 1 of 48 |
+| 90% | 15.38 | 1876 / 2001 | falls behind in 1 of 48 | falls behind in 48 of 48 | 1877 / 2002 |
+| 95% | 16.24 | falls behind in 1 of 48 | falls behind in 25 of 48 | falls behind in 48 of 48 | falls behind in 1 of 48 |
+| 100% | 17.09 | falls behind in 38 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 31 of 48 |
+| 105% | 17.95 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 110% | 18.80 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 125% | 21.37 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+| 150% | 25.64 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 | falls behind in 48 of 48 |
+
+The lowest and highest median p50 / p99 among the launches:
+
+| load | raw | 4 per line | 6 per line | control |
+|---:|---:|---:|---:|---:|
+| 25% | 511 to 531 / 1028 to 1036 | 342 to 361 / 544 to 552 | 328 to 342 / 470 to 490 | 522 to 536 / 1029 to 1040 |
+| 50% | 2020 to 2186 / 2192 to 2385 | 401 to 452 / 810 to 1086 | 266 to 292 / 469 to 513 | 2020 to 2180 / 2193 to 2382 |
+| 70% | 2066 to 2121 / 2198 to 2254 | 641 to 861 / 1127 to 2648 | 3122 to 3504 / 3306 to 3678 | 2066 to 2121 / 2200 to 2255 |
+| 80% | 1949 to 1989 / 2098 to 2142 | - | - | - |
+| 90% | 1854 to 1885 / 1985 to 2004 | - | - | 1855 to 1884 / 1984 to 2006 |
+
+</details>
+
+### Flat out
+
+The writer sends as fast as it can. The figures are millions of messages a second over all repetitions; multiply by the records in a message for records a second. **Queue full** is the median share of attempts to send that found no free slot. At 1 and 2 records a reader with work to do carries more than one without. We have not found the cause.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../results/queue-flat-dark.svg">
+  <img alt="Millions of messages a second through a queue, flat out with a reader that only reads, by records in the message, for raw, 4 per line and 6 per line." src="../results/queue-flat-light.svg">
+</picture>
+
+<details>
+<summary>Reader only reads</summary>
+
+| records | format | median | lowest | highest | queue full |
+|---:|---:|---:|---:|---:|---:|
+| 1 | raw | 13.84 | 13.56 | 16.00 | 0% |
+| 1 | 4 per line | 13.83 | 13.57 | 15.96 | 0% |
+| 1 | 6 per line | 13.81 | 13.60 | 16.01 | 0% |
+| 1 | control | 13.87 | 13.57 | 15.96 | 0% |
+| 2 | raw | 16.97 | 16.10 | 17.70 | 0% |
+| 2 | 4 per line | 16.91 | 16.30 | 17.83 | 0% |
+| 2 | 6 per line | 16.92 | 16.00 | 17.76 | 0% |
+| 2 | control | 16.93 | 15.88 | 17.74 | 0% |
+| 4 | raw | 29.55 | 15.50 | 63.96 | 0% |
+| 4 | 4 per line | 18.32 | 18.04 | 23.25 | 0% |
+| 4 | 6 per line | 26.65 | 24.35 | 36.87 | 0% |
+| 4 | control | 29.51 | 14.79 | 63.90 | 0% |
+| 8 | raw | 30.52 | 30.28 | 30.81 | 48% |
+| 8 | 4 per line | 30.02 | 27.74 | 36.24 | 0% |
+| 8 | 6 per line | 39.64 | 34.06 | 41.28 | 0% |
+| 8 | control | 30.55 | 30.33 | 30.85 | 47% |
+| 16 | raw | 21.59 | 21.36 | 21.66 | 38% |
+| 16 | 4 per line | 25.53 | 25.18 | 25.81 | 0% |
+| 16 | 6 per line | 22.48 | 21.84 | 24.42 | 0% |
+| 16 | control | 21.59 | 21.35 | 21.70 | 37% |
+| 32 | raw | 17.43 | 17.24 | 17.57 | 0% |
+| 32 | 4 per line | 16.40 | 16.05 | 16.53 | 0% |
+| 32 | 6 per line | 12.69 | 11.97 | 12.82 | 0% |
+| 32 | control | 17.44 | 17.24 | 17.57 | 0% |
+
+</details>
+
+<details>
+<summary>Reader busy for 10 ns a record</summary>
+
+| records | format | median | lowest | highest | queue full |
+|---:|---:|---:|---:|---:|---:|
+| 1 | raw | 34.47 | 33.34 | 36.46 | 65% |
+| 1 | 4 per line | 34.49 | 33.32 | 36.44 | 65% |
+| 1 | 6 per line | 34.85 | 33.70 | 36.65 | 64% |
+| 1 | control | 34.87 | 33.73 | 36.62 | 64% |
+| 2 | raw | 27.13 | 26.32 | 28.06 | 77% |
+| 2 | 4 per line | 27.17 | 26.13 | 28.06 | 77% |
+| 2 | 6 per line | 27.15 | 26.30 | 28.00 | 77% |
+| 2 | control | 27.14 | 26.45 | 28.01 | 77% |
+| 4 | raw | 18.18 | 17.28 | 18.57 | 89% |
+| 4 | 4 per line | 17.63 | 17.54 | 17.76 | 89% |
+| 4 | 6 per line | 17.58 | 17.42 | 17.66 | 85% |
+| 4 | control | 18.21 | 17.54 | 18.56 | 89% |
+| 8 | raw | 10.01 | 9.88 | 10.08 | 98% |
+| 8 | 4 per line | 9.83 | 9.74 | 9.86 | 98% |
+| 8 | 6 per line | 9.72 | 9.63 | 9.76 | 97% |
+| 8 | control | 10.03 | 9.95 | 10.09 | 98% |
+| 16 | raw | 5.23 | 5.21 | 5.24 | 99% |
+| 16 | 4 per line | 5.10 | 5.08 | 5.12 | 99% |
+| 16 | 6 per line | 5.08 | 5.08 | 5.08 | 99% |
+| 16 | control | 5.24 | 5.22 | 5.25 | 99% |
+| 32 | raw | 2.65 | 2.64 | 2.65 | 100% |
+| 32 | 4 per line | 2.60 | 2.60 | 2.60 | 100% |
+| 32 | 6 per line | 2.51 | 2.50 | 2.51 | 100% |
+| 32 | control | 2.65 | 2.64 | 2.65 | 100% |
+
+</details>

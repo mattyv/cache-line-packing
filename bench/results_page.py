@@ -17,6 +17,13 @@ SLOW_SIZES = (1, 4, 8, 12, 16, 24, 32)
 # Above this share of fast repetitions the upper quartile may be the faster speed. Judged at p50 and p99.
 MOST_FAST = 0.7
 SPEEDS_SHOW = ("p50", "p99")
+# The columns of queue.csv that count the repetitions in which something fell behind.
+FELL_BEHIND = ("limit_reader", "limit_writer", "limit_both")
+QUEUE_FORMATS = ("raw", "pack4", "pack6", "control")
+# The sizes queue_report.py draws against load.
+QUEUE_CHART_SIZES = (16, 32)
+# The times of queue.csv, which has fewer percentiles than one-way.csv.
+QUEUE_TIMES = ("mean", "p50", "p90", "p99", "p999", "p9999", "worst")
 
 
 # ---- Reading: the only code that knows the CSV files' layout. ----
@@ -32,6 +39,10 @@ def index(rows, *keys):
     return {tuple(row[key] for key in keys): row for row in rows}
 
 
+def fell_behind(row):
+    return any(int(row[column]) for column in FELL_BEHIND)
+
+
 # ---- Markdown: the only code that knows its syntax. ----
 def whole(value):
     return f"{round(float(value)) + 0:d}"     # never "-0"
@@ -39,6 +50,14 @@ def whole(value):
 
 def one_decimal(value):
     return f"{float(value):.1f}"
+
+
+def millions(value):
+    return f"{float(value) / 1e6:.2f}"
+
+
+def percent(share):
+    return f"{float(share):.0%}"
 
 
 def marked(number, *sources):
@@ -72,7 +91,7 @@ def introduction(slow, one_way):
 
 # Results in full
 
-Every percentile behind the [published results](../README.md#results), measured on the [test machine](../README.md#test-machine) with [these programs](benchmark.md). Each message goes one way between two performance cores (P-cores), one in flight at a time, and the clock runs from before packing until the receiver has read the last field. `results_page.py` writes this page from the files in [`results/`](../results/).
+Every percentile behind the [published results](../README.md#results), measured on the [test machine](../README.md#test-machine) with [these programs](benchmark.md). Each message goes one way between two performance cores (P-cores), one in flight at a time except [through a queue](#through-a-queue), and the clock runs from before packing until the receiver has read the last field. `bench/results_page.py` writes this page from the files in [`results/`](../results/).
 
 Times are in ns. **Saved** is raw minus the packed format, so a positive number means packing was faster.
 
@@ -230,6 +249,101 @@ The time, in ns, to pass one cache line between each pair of P-cores, from [core
 {table(["core", *map(str, range(len(matrix)))], rows)}"""
 
 
+def times_by_launch(row, name):
+    """The lowest and highest of the launches' medians."""
+    return f"{whole(row[name + '_low'])} to {whole(row[name + '_high'])}"
+
+
+def queue_one_part(cells, sizes):
+    rows = []
+    for n in sizes:
+        for policy in QUEUE_FORMATS:
+            row = cells["one", str(n), policy, "", "0"]
+            rows.append([n, FORMATS[policy], *(whole(row[column]) for column in QUEUE_TIMES),
+                         times_by_launch(row, "p50"), times_by_launch(row, "p99")])
+    headings = ["records", "format", *(STATISTICS.get(column, column) for column in QUEUE_TIMES),
+                "p50 by launch", "p99 by launch"]
+    return f"""### One message at a time
+
+The writer waits until the reader has finished a message, pauses, then sends the next. Time runs from before the message is built until its last field is read, in ns. The last two columns show the spread: the lowest and highest median among the launches, taking each direction separately.
+
+With one or two records every format sends the same bytes. Where they still differ, as 4 per line does at 1 record, the order of the runs is the reason: at that size the first format timed in each repetition ran about 45 ns slower, and that was 4 per line in five repetitions of eight.
+
+{collapsed("Every size and percentile", table(headings, rows))}"""
+
+
+def rate_cell(row):
+    if behind := sum(int(row[limit]) for limit in FELL_BEHIND):
+        return f"falls behind in {behind} of {row['rows']}"
+    return f"{whole(row['p50'])} / {whole(row['p99'])}"
+
+
+def spread_cell(row):
+    return "-" if fell_behind(row) else f"{times_by_launch(row, 'p50')} / {times_by_launch(row, 'p99')}"
+
+
+def queue_rate_part(cells, sizes, folder):
+    loads = sorted({int(key[3]) for key in cells if key[0] == "rate"})
+    names = [FORMATS[policy] for policy in QUEUE_FORMATS]
+    parts = []
+    for n in sizes:
+        of = lambda policy, load: cells["rate", str(n), policy, str(load), "0"]
+        times = [[f"{load}%", millions(of("raw", load)["asked_rate"]),
+                  *(rate_cell(of(policy, load)) for policy in QUEUE_FORMATS)] for load in loads]
+        spreads = [[f"{load}%", *(spread_cell(of(policy, load)) for policy in QUEUE_FORMATS)]
+                   for load in loads if of("raw", load)["p50_low"]]
+        body = (table(["load", "million messages/s", *names], times)
+                + "\nThe lowest and highest median p50 / p99 among the launches:\n\n"
+                + table(["load", *names], spreads))
+        parts.append(collapsed(f"{n} record{'s' if n > 1 else ''} in a message", body))
+    pictures = "".join(
+        picture(folder, f"queue-load-{n}", f"99th percentile time against load for messages of {n} records through "
+                "a queue, on a log scale, for raw, 4 per line and 6 per line. A ring marks a load where a format "
+                "falls behind.") + "\n"
+        for n in QUEUE_CHART_SIZES if n in sizes)
+    return f"""### A steady rate
+
+The writer sends on a fixed schedule. The load is that rate as a share of what raw can carry at the same size, and every format gets the same rate. Each launch measures raw and sets its own rates, so the second column is their median. Time runs from when a message was due. Each cell is p50 / p99 in ns.
+
+**Falls behind** means that in at least one repetition the reader or the writer could not keep up; the cell says in how many. The times then depend on how long the run was, so none are shown, and the second table has a dash there. A format can fall behind at one load and hold a higher one.
+
+{pictures}{chr(10).join(parts)}"""
+
+
+def queue_flat_part(cells, sizes, folder):
+    parts = []
+    for work in sorted({int(key[4]) for key in cells if key[0] == "flat"}):
+        rows = []
+        for n in sizes:
+            for policy in QUEUE_FORMATS:
+                row = cells["flat", str(n), policy, "", str(work)]
+                rows.append([n, FORMATS[policy], *(millions(row[c]) for c in ("rate", "rate_min", "rate_max")),
+                             percent(row["full_share"])])
+        title = f"Reader busy for {work} ns a record" if work else "Reader only reads"
+        parts.append(collapsed(title, table(["records", "format", "median", "lowest", "highest", "queue full"], rows)))
+    chart = picture(folder, "queue-flat", "Millions of messages a second through a queue, flat out with a reader "
+                    "that only reads, by records in the message, for raw, 4 per line and 6 per line.") if sizes else ""
+    return f"""### Flat out
+
+The writer sends as fast as it can. The figures are millions of messages a second over all repetitions; multiply by the records in a message for records a second. **Queue full** is the median share of attempts to send that found no free slot. At 1 and 2 records a reader with work to do carries more than one without. We have not found the cause.
+
+{chart}
+{chr(10).join(parts)}"""
+
+
+def queue_section(queue, folder):
+    cells = index(queue, "test", "size", "format", "load", "reader_work")
+    sizes = sorted({int(row["size"]) for row in queue})
+    repetitions = sorted({int(row["rows"]) for row in queue if row["test"] != "capacity"})
+    return f"""## Through a queue
+
+The same formats through [rigtorp/SPSCQueue](https://github.com/rigtorp/SPSCQueue) 2.0.1, unchanged, with 1024 slots and records of 32 bytes. The writer and reader run on cores 4 and 5, in both directions. [`queue_bench`](benchmark.md#through-a-queue) measures this, and [`queue.csv`](../results/queue.csv) holds the numbers. Each row summarises {' or '.join(map(str, repetitions))} repetitions. A time is the upper quartile of the repetitions' values, and **worst** is the slowest single message.
+
+{queue_one_part(cells, sizes)}
+{queue_rate_part(cells, sizes, folder)}
+{queue_flat_part(cells, sizes, folder)}"""
+
+
 def page(read, folder):
     """The whole page. read(name) gives the text of one CSV file, folder is where the charts are."""
     rows = lambda name: list(csv.DictReader(io.StringIO(read(name))))
@@ -243,7 +357,8 @@ def page(read, folder):
                 alone_section(rows("pack-unpack.csv")),
                 address_section(rows("addresses.csv")),
                 simple_section(rows("simple-functions.csv")),
-                core_section(list(csv.reader(io.StringIO(read("core-to-core.csv")))))]
+                core_section(list(csv.reader(io.StringIO(read("core-to-core.csv"))))),
+                queue_section(rows("queue.csv"), folder)]
     return "\n".join(sections)
 
 

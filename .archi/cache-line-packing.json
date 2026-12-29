@@ -359,18 +359,90 @@
           }
         ],
         "comments": {
-          "__diagram__": [{ "id": "tour-ov-0", "ts": 0, "text": "Start here. This library shrinks batches of small records so they occupy fewer cache lines, the 64-byte chunks in which a processor moves memory. Follow a batch from the sender, through packing, to the receiver. The library only prepares and reads the bytes; the application carries them across." }],
-          "senders": [{ "id": "tour-ov-g1", "ts": 0, "text": "The application that has records to send. It owns the memory buffer and decides when to send." }],
-          "compile": [{ "id": "tour-ov-g2", "ts": 0, "text": "These decisions are made once, while the program is being built. Both sides use the same description, so they agree on the layout and never send it with the data." }],
-          "runtime": [{ "id": "tour-ov-g3", "ts": 0, "text": "This work happens for every message. A batch that cannot be packed still gets through, because the library sends an ordinary copy instead." }],
-          "receivers": [{ "id": "tour-ov-g4", "ts": 0, "text": "The application that uses the records. It reads packed and unpacked messages the same way." }],
-          "sender": [{ "id": "tour-ov-1", "ts": 0, "text": "The sender starts with a batch of small records, such as sensor readings. In the project's mailbox example, eight readings take 192 bytes as they stand and 64 bytes once packed." }],
-          "schema": [{ "id": "tour-ov-2", "ts": 0, "text": "The schema is the author's description of each field, such as \"never above 1000\" or \"close to the first value\". These claims are where most of the space saving comes from: a small range needs fewer bits. The library checks every claim as it packs." }],
-          "planner": [{ "id": "tour-ov-3", "ts": 0, "text": "The planner turns the schema into a fixed position for every field and works out how many records fit in 64 bytes. It runs while the program is being built, so a schema whose single record cannot fit stops the build." }],
-          "encoder": [{ "id": "tour-ov-4", "ts": 0, "text": "The encoder packs a batch when that saves at least one 64-byte line and the sender's settings allow it. Otherwise, or if any value breaks its claim, it copies the whole batch unchanged. A wrong claim costs space, never data." }],
-          "message": [{ "id": "tour-ov-5", "ts": 0, "text": "A message is the encoder's result: where the bytes are, how many records they hold, and whether they are packed. It points at the sender's buffer and does not own it. The application must keep that buffer intact until the receiver finishes." }],
-          "decoder": [{ "id": "tour-ov-6", "ts": 0, "text": "The decoder first checks that the byte size matches the record count, and refuses the message if it does not. It then rebuilds each record from the packed or unpacked bytes." }],
-          "receiver": [{ "id": "tour-ov-7", "ts": 0, "text": "The receiver gets the original field values back, whichever form the message took. In the mailbox example it adds up the temperatures, then tells the sender that the buffer is free to reuse." }]
+          "__diagram__": [
+            {
+              "id": "tour-ov-0",
+              "ts": 0,
+              "text": "Start here. This library shrinks batches of small records so they occupy fewer cache lines, the 64-byte chunks in which a processor moves memory. Follow a batch from the sender, through packing, to the receiver. The library only prepares and reads the bytes; the application carries them across."
+            }
+          ],
+          "senders": [
+            {
+              "id": "tour-ov-g1",
+              "ts": 0,
+              "text": "The application that has records to send. It owns the memory buffer and decides when to send."
+            }
+          ],
+          "compile": [
+            {
+              "id": "tour-ov-g2",
+              "ts": 0,
+              "text": "These decisions are made once, while the program is being built. Both sides use the same description, so they agree on the layout and never send it with the data."
+            }
+          ],
+          "runtime": [
+            {
+              "id": "tour-ov-g3",
+              "ts": 0,
+              "text": "This work happens for every message. A batch that cannot be packed still gets through, because the library sends an ordinary copy instead."
+            }
+          ],
+          "receivers": [
+            {
+              "id": "tour-ov-g4",
+              "ts": 0,
+              "text": "The application that uses the records. It reads packed and unpacked messages the same way."
+            }
+          ],
+          "sender": [
+            {
+              "id": "tour-ov-1",
+              "ts": 0,
+              "text": "The sender starts with a batch of small records, such as sensor readings. In the project's mailbox example, eight readings take 192 bytes as they stand and 64 bytes once packed."
+            }
+          ],
+          "schema": [
+            {
+              "id": "tour-ov-2",
+              "ts": 0,
+              "text": "The schema is the author's description of each field, such as \"never above 1000\" or \"close to the first value\". These claims are where most of the space saving comes from: a small range needs fewer bits. The library checks every claim as it packs."
+            }
+          ],
+          "planner": [
+            {
+              "id": "tour-ov-3",
+              "ts": 0,
+              "text": "The planner turns the schema into a fixed position for every field and works out how many records fit in 64 bytes. It runs while the program is being built, so a schema whose single record cannot fit stops the build."
+            }
+          ],
+          "encoder": [
+            {
+              "id": "tour-ov-4",
+              "ts": 0,
+              "text": "The encoder packs a batch when that saves at least one 64-byte line and the sender's settings allow it. Otherwise, or if any value breaks its claim, it copies the whole batch unchanged. A wrong claim costs space, never data."
+            }
+          ],
+          "message": [
+            {
+              "id": "tour-ov-5",
+              "ts": 0,
+              "text": "A message is the encoder's result: where the bytes are, how many records they hold, and whether they are packed. It points at the sender's buffer and does not own it. The application must keep that buffer intact until the receiver finishes."
+            }
+          ],
+          "decoder": [
+            {
+              "id": "tour-ov-6",
+              "ts": 0,
+              "text": "The decoder first checks that the byte size matches the record count, and refuses the message if it does not. It then rebuilds each record from the packed or unpacked bytes."
+            }
+          ],
+          "receiver": [
+            {
+              "id": "tour-ov-7",
+              "ts": 0,
+              "text": "The receiver gets the original field values back, whichever form the message took. In the mailbox example it adds up the temperatures, then tells the sender that the buffer is free to reuse."
+            }
+          ]
         }
       }
     },
@@ -1064,25 +1136,139 @@
           }
         ],
         "comments": {
-          "__diagram__": [{ "id": "tour-ar-0", "ts": 0, "text": "This view opens up the library. Read it in three parts: describe the records, plan the layout, then pack and unpack. The first two parts finish while the program is being built; packing and unpacking run for each message." }],
-          "schema": [{ "id": "tour-ar-g1", "ts": 0, "text": "Everything the author writes down: which fields exist and what values each may hold." }],
-          "planning": [{ "id": "tour-ar-g2", "ts": 0, "text": "The library checks the author's description and turns it into fixed positions. Mistakes in the description surface here as build errors, before any message is sent." }],
-          "sending": [{ "id": "tour-ar-g3", "ts": 0, "text": "The sending side decides whether to pack, then fills one 64-byte line at a time." }],
-          "wire": [{ "id": "tour-ar-g4", "ts": 0, "text": "What passes between the two sides, and the shared tools that read and write small groups of bits." }],
-          "receiving": [{ "id": "tour-ar-g5", "ts": 0, "text": "The receiving side checks each message before it rebuilds any records." }],
-          "members": [{ "id": "tour-ar-1", "ts": 0, "text": "The author lists every field of a record once, in order. The library needs this list to reach each field. Leaving a field out stops the build, so none can be dropped by accident." }],
-          "columns": [{ "id": "tour-ar-2", "ts": 0, "text": "A column is a claim about one field's values. A field can keep its full size, use fewer bits, store only its difference from the first record in the line, or be stored once when every record shares it. Tighter claims can fit more records in a line, but reject more values." }],
-          "tuner": [{ "id": "tour-ar-3", "ts": 0, "text": "The tuner is optional. Given the batch size the sender usually sends, it hands spare space to the columns marked as flexible. Wider columns accept more values, so fewer batches need a plain copy." }],
-          "checks": [{ "id": "tour-ar-4", "ts": 0, "text": "These checks reject a schema that makes no sense, such as a column wider than its field. They run while the program is being built, and the error message explains the mistake." }],
-          "layout": [{ "id": "tour-ar-5", "ts": 0, "text": "The layout gives every field a fixed place in the 64-byte line. Records sit at the front, and values stored once per line sit at the end. It also tells the encoder whether a given batch would use fewer lines." }],
-          "report": [{ "id": "tour-ar-6", "ts": 0, "text": "The report helps an author choose columns; sending and receiving do not need it. It shows how much space each column takes, how much must go to fit more records, and which column first rejects sample data." }],
-          "packcounts": [{ "id": "tour-ar-7", "ts": 0, "text": "Saving a line does not always save time. This setting lets the sender say which batch sizes are worth packing, based on measurements from the actual machine. By default it allows every size." }],
-          "encoder": [{ "id": "tour-ar-8", "ts": 0, "text": "The encoder chooses for the whole batch: pack it or copy it. It packs only if that saves a line and the batch size is allowed. If any line fails, it starts again with a plain copy, so a message is never half packed." }],
-          "packer": [{ "id": "tour-ar-9", "ts": 0, "text": "The packer writes a group of records into one line and tests the values against their claims. It stops at the first value that does not fit and reports failure." }],
-          "bits": [{ "id": "tour-ar-10", "ts": 0, "text": "Fields can start and end partway through a byte, but memory is written in whole bytes. These helpers handle that detail for both sides, so the rest of the library can think in whole fields." }],
-          "message": [{ "id": "tour-ar-11", "ts": 0, "text": "The message holds the location of the bytes, the record count and the packed-or-not flag. The library does not write the count or flag into the bytes, so the application must deliver them too." }],
-          "reader": [{ "id": "tour-ar-12", "ts": 0, "text": "The reader refuses a message whose size does not match its count. It then either hands records to the application one at a time or fills an array supplied by the application." }],
-          "unpacker": [{ "id": "tour-ar-13", "ts": 0, "text": "The unpacker reverses the packer. It reads each field from its fixed place, adds back the first record's value where only a difference was stored, and rebuilds the record." }]
+          "__diagram__": [
+            {
+              "id": "tour-ar-0",
+              "ts": 0,
+              "text": "This view opens up the library. Read it in three parts: describe the records, plan the layout, then pack and unpack. The first two parts finish while the program is being built; packing and unpacking run for each message."
+            }
+          ],
+          "schema": [
+            {
+              "id": "tour-ar-g1",
+              "ts": 0,
+              "text": "Everything the author writes down: which fields exist and what values each may hold."
+            }
+          ],
+          "planning": [
+            {
+              "id": "tour-ar-g2",
+              "ts": 0,
+              "text": "The library checks the author's description and turns it into fixed positions. Mistakes in the description surface here as build errors, before any message is sent."
+            }
+          ],
+          "sending": [
+            {
+              "id": "tour-ar-g3",
+              "ts": 0,
+              "text": "The sending side decides whether to pack, then fills one 64-byte line at a time."
+            }
+          ],
+          "wire": [
+            {
+              "id": "tour-ar-g4",
+              "ts": 0,
+              "text": "What passes between the two sides, and the shared tools that read and write small groups of bits."
+            }
+          ],
+          "receiving": [
+            {
+              "id": "tour-ar-g5",
+              "ts": 0,
+              "text": "The receiving side checks each message before it rebuilds any records."
+            }
+          ],
+          "members": [
+            {
+              "id": "tour-ar-1",
+              "ts": 0,
+              "text": "The author lists every field of a record once, in order. The library needs this list to reach each field. Leaving a field out stops the build, so none can be dropped by accident."
+            }
+          ],
+          "columns": [
+            {
+              "id": "tour-ar-2",
+              "ts": 0,
+              "text": "A column is a claim about one field's values. A field can keep its full size, use fewer bits, store only its difference from the first record in the line, or be stored once when every record shares it. Tighter claims can fit more records in a line, but reject more values."
+            }
+          ],
+          "tuner": [
+            {
+              "id": "tour-ar-3",
+              "ts": 0,
+              "text": "The tuner is optional. Given the batch size the sender usually sends, it hands spare space to the columns marked as flexible. Wider columns accept more values, so fewer batches need a plain copy."
+            }
+          ],
+          "checks": [
+            {
+              "id": "tour-ar-4",
+              "ts": 0,
+              "text": "These checks reject a schema that makes no sense, such as a column wider than its field. They run while the program is being built, and the error message explains the mistake."
+            }
+          ],
+          "layout": [
+            {
+              "id": "tour-ar-5",
+              "ts": 0,
+              "text": "The layout gives every field a fixed place in the 64-byte line. Records sit at the front, and values stored once per line sit at the end. It also tells the encoder whether a given batch would use fewer lines."
+            }
+          ],
+          "report": [
+            {
+              "id": "tour-ar-6",
+              "ts": 0,
+              "text": "The report helps an author choose columns; sending and receiving do not need it. It shows how much space each column takes, how much must go to fit more records, and which column first rejects sample data."
+            }
+          ],
+          "packcounts": [
+            {
+              "id": "tour-ar-7",
+              "ts": 0,
+              "text": "Saving a line does not always save time. This setting lets the sender say which batch sizes are worth packing, based on measurements from the actual machine. By default it allows every size."
+            }
+          ],
+          "encoder": [
+            {
+              "id": "tour-ar-8",
+              "ts": 0,
+              "text": "The encoder chooses for the whole batch: pack it or copy it. It packs only if that saves a line and the batch size is allowed. If any line fails, it starts again with a plain copy, so a message is never half packed."
+            }
+          ],
+          "packer": [
+            {
+              "id": "tour-ar-9",
+              "ts": 0,
+              "text": "The packer writes a group of records into one line and tests the values against their claims. It stops at the first value that does not fit and reports failure."
+            }
+          ],
+          "bits": [
+            {
+              "id": "tour-ar-10",
+              "ts": 0,
+              "text": "Fields can start and end partway through a byte, but memory is written in whole bytes. These helpers handle that detail for both sides, so the rest of the library can think in whole fields."
+            }
+          ],
+          "message": [
+            {
+              "id": "tour-ar-11",
+              "ts": 0,
+              "text": "The message holds the location of the bytes, the record count and the packed-or-not flag. The library does not write the count or flag into the bytes, so the application must deliver them too."
+            }
+          ],
+          "reader": [
+            {
+              "id": "tour-ar-12",
+              "ts": 0,
+              "text": "The reader refuses a message whose size does not match its count. It then either hands records to the application one at a time or fills an array supplied by the application."
+            }
+          ],
+          "unpacker": [
+            {
+              "id": "tour-ar-13",
+              "ts": 0,
+              "text": "The unpacker reverses the packer. It reads each field from its fixed place, adds back the first record's value where only a difference was stored, and rebuilds the record."
+            }
+          ]
         }
       }
     },
@@ -1609,28 +1795,137 @@
           }
         ],
         "comments": {
-          "__diagram__": [{ "id": "tour-fl-0", "ts": 0, "text": "This flow follows one batch from the sender's request to the receiver's records. Look for the two routes that lead to a plain copy: packing is not worthwhile, or a value does not fit. Both still deliver the data." }],
-          "checks": [{ "id": "tour-fl-g1", "ts": 0, "text": "Quick questions asked before any packing starts." }],
-          "build": [{ "id": "tour-fl-g2", "ts": 0, "text": "The batch is either packed completely or copied completely. The two forms never mix in one message." }],
-          "read": [{ "id": "tour-fl-g3", "ts": 0, "text": "The receiver checks the message first, then takes the route that matches its form." }],
-          "start": [{ "id": "tour-fl-1", "ts": 0, "text": "The sender supplies a batch of records and a buffer to write into. The buffer should begin on a 64-byte boundary, so that each packed line occupies exactly one cache line." }],
-          "room": [{ "id": "tour-fl-2", "ts": 0, "text": "The batch must contain at least one record, and the buffer must have room for a plain copy. That room is required even if packing would need less, so the fallback always works." }],
-          "empty": [{ "id": "tour-fl-3", "ts": 0, "text": "If either condition fails, the sender gets an empty message and the buffer is untouched. The sender should check for this." }],
-          "worth": [{ "id": "tour-fl-4", "ts": 0, "text": "Packing goes ahead only if it uses fewer 64-byte lines and the sender's settings allow this batch size. Otherwise the batch goes straight to a plain copy." }],
-          "pack": [{ "id": "tour-fl-5", "ts": 0, "text": "The library takes as many records as fit in one line and writes them in their compact form." }],
-          "fits": [{ "id": "tour-fl-6", "ts": 0, "text": "The library tests values against the author's claims as it writes them. One value that does not fit ends packing for the whole batch, including lines already finished." }],
-          "more": [{ "id": "tour-fl-7", "ts": 0, "text": "If records remain, the library fills another line. If not, the packed message is complete." }],
-          "raw": [{ "id": "tour-fl-8", "ts": 0, "text": "The library copies all the records unchanged. The copy starts at the front of the same buffer and replaces any abandoned packing attempt." }],
-          "msg": [{ "id": "tour-fl-9", "ts": 0, "text": "The sender receives the location of the bytes, the record count and whether they are packed. The application then passes all of this to the receiver in its own way." }],
-          "valid": [{ "id": "tour-fl-10", "ts": 0, "text": "The receiver checks that the number of bytes is right for the record count and form. If it wants the records placed in an array, that array must also be large enough. These checks cover sizes only, so they cannot detect altered contents." }],
-          "refuse": [{ "id": "tour-fl-11", "ts": 0, "text": "A message that fails the check is refused, and the receiver gets no records from it." }],
-          "form": [{ "id": "tour-fl-12", "ts": 0, "text": "The packed flag that travelled with the message decides how the bytes are read. The receiving application does not have to choose." }],
-          "unpack": [{ "id": "tour-fl-13", "ts": 0, "text": "For a packed message, the library works through each line and rebuilds the original field values. The receiver can take records one at a time or have them all written to an array." }],
-          "rawread": [{ "id": "tour-fl-14", "ts": 0, "text": "For a plain copy, the records are already in their original form, so the library only copies them out." }]
+          "__diagram__": [
+            {
+              "id": "tour-fl-0",
+              "ts": 0,
+              "text": "This flow follows one batch from the sender's request to the receiver's records. Look for the two routes that lead to a plain copy: packing is not worthwhile, or a value does not fit. Both still deliver the data."
+            }
+          ],
+          "checks": [
+            {
+              "id": "tour-fl-g1",
+              "ts": 0,
+              "text": "Quick questions asked before any packing starts."
+            }
+          ],
+          "build": [
+            {
+              "id": "tour-fl-g2",
+              "ts": 0,
+              "text": "The batch is either packed completely or copied completely. The two forms never mix in one message."
+            }
+          ],
+          "read": [
+            {
+              "id": "tour-fl-g3",
+              "ts": 0,
+              "text": "The receiver checks the message first, then takes the route that matches its form."
+            }
+          ],
+          "start": [
+            {
+              "id": "tour-fl-1",
+              "ts": 0,
+              "text": "The sender supplies a batch of records and a buffer to write into. The buffer should begin on a 64-byte boundary, so that each packed line occupies exactly one cache line."
+            }
+          ],
+          "room": [
+            {
+              "id": "tour-fl-2",
+              "ts": 0,
+              "text": "The batch must contain at least one record, and the buffer must have room for a plain copy. That room is required even if packing would need less, so the fallback always works."
+            }
+          ],
+          "empty": [
+            {
+              "id": "tour-fl-3",
+              "ts": 0,
+              "text": "If either condition fails, the sender gets an empty message and the buffer is untouched. The sender should check for this."
+            }
+          ],
+          "worth": [
+            {
+              "id": "tour-fl-4",
+              "ts": 0,
+              "text": "Packing goes ahead only if it uses fewer 64-byte lines and the sender's settings allow this batch size. Otherwise the batch goes straight to a plain copy."
+            }
+          ],
+          "pack": [
+            {
+              "id": "tour-fl-5",
+              "ts": 0,
+              "text": "The library takes as many records as fit in one line and writes them in their compact form."
+            }
+          ],
+          "fits": [
+            {
+              "id": "tour-fl-6",
+              "ts": 0,
+              "text": "The library tests values against the author's claims as it writes them. One value that does not fit ends packing for the whole batch, including lines already finished."
+            }
+          ],
+          "more": [
+            {
+              "id": "tour-fl-7",
+              "ts": 0,
+              "text": "If records remain, the library fills another line. If not, the packed message is complete."
+            }
+          ],
+          "raw": [
+            {
+              "id": "tour-fl-8",
+              "ts": 0,
+              "text": "The library copies all the records unchanged. The copy starts at the front of the same buffer and replaces any abandoned packing attempt."
+            }
+          ],
+          "msg": [
+            {
+              "id": "tour-fl-9",
+              "ts": 0,
+              "text": "The sender receives the location of the bytes, the record count and whether they are packed. The application then passes all of this to the receiver in its own way."
+            }
+          ],
+          "valid": [
+            {
+              "id": "tour-fl-10",
+              "ts": 0,
+              "text": "The receiver checks that the number of bytes is right for the record count and form. If it wants the records placed in an array, that array must also be large enough. These checks cover sizes only, so they cannot detect altered contents."
+            }
+          ],
+          "refuse": [
+            {
+              "id": "tour-fl-11",
+              "ts": 0,
+              "text": "A message that fails the check is refused, and the receiver gets no records from it."
+            }
+          ],
+          "form": [
+            {
+              "id": "tour-fl-12",
+              "ts": 0,
+              "text": "The packed flag that travelled with the message decides how the bytes are read. The receiving application does not have to choose."
+            }
+          ],
+          "unpack": [
+            {
+              "id": "tour-fl-13",
+              "ts": 0,
+              "text": "For a packed message, the library works through each line and rebuilds the original field values. The receiver can take records one at a time or have them all written to an array."
+            }
+          ],
+          "rawread": [
+            {
+              "id": "tour-fl-14",
+              "ts": 0,
+              "text": "For a plain copy, the records are already in their original form, so the library only copies them out."
+            }
+          ]
         }
       }
     },
     {
+      "id": "just-linepack-h-4",
       "name": "just linepack.h 4",
       "type": "class",
       "origin": "llm",
@@ -1645,7 +1940,7 @@
             "id": "update",
             "label": "Update",
             "files": [
-              "bench_common.h",
+              "bench/bench_common.h",
               "previous/multi_update.cpp",
               "results/all-sizes/distribution/bench_common.h"
             ],
@@ -1666,7 +1961,7 @@
             "id": "slot",
             "label": "Slot",
             "files": [
-              "bench_common.h",
+              "bench/bench_common.h",
               "previous/multi_update.cpp",
               "results/all-sizes/distribution/bench_common.h"
             ],
@@ -1685,7 +1980,7 @@
             "id": "packed",
             "label": "Packed",
             "files": [
-              "bench_common.h",
+              "bench/bench_common.h",
               "previous/multi_update.cpp",
               "results/all-sizes/distribution/bench_common.h"
             ],
@@ -1701,7 +1996,7 @@
             "id": "line",
             "label": "Line",
             "files": [
-              "bench_common.h",
+              "bench/bench_common.h",
               "previous/multi_update.cpp",
               "results/all-sizes/distribution/bench_common.h"
             ],
@@ -1715,7 +2010,7 @@
             "id": "latencies",
             "label": "Latencies",
             "files": [
-              "bench_common.h",
+              "bench/bench_common.h",
               "results/all-sizes/distribution/bench_common.h"
             ],
             "x": 0,
@@ -1732,7 +2027,7 @@
             "id": "fields",
             "label": "Fields",
             "files": [
-              "direct.h",
+              "bench/direct.h",
               "results/all-sizes/distribution/direct.h",
               "results/pod/initial/direct.h"
             ],
@@ -1751,7 +2046,7 @@
             "id": "rawline",
             "label": "RawLine",
             "files": [
-              "direct.h",
+              "bench/direct.h",
               "results/all-sizes/distribution/direct.h",
               "results/pod/initial/direct.h"
             ],
@@ -1765,7 +2060,7 @@
             "id": "inputs",
             "label": "Inputs «enum»",
             "files": [
-              "direct.h"
+              "bench/direct.h"
             ],
             "x": 308,
             "y": 3046,
@@ -2176,7 +2471,7 @@
             "id": "pingkind",
             "label": "Kind «enum»",
             "files": [
-              "ping_pong.cpp"
+              "bench/ping_pong.cpp"
             ],
             "x": 0,
             "y": 1914,
@@ -2192,7 +2487,7 @@
             "id": "payload",
             "label": "Payload «enum»",
             "files": [
-              "ping_pong.cpp"
+              "bench/ping_pong.cpp"
             ],
             "x": 1210,
             "y": 3046,
@@ -2206,7 +2501,7 @@
             "id": "format",
             "label": "Format",
             "files": [
-              "ping_pong.cpp"
+              "bench/ping_pong.cpp"
             ],
             "x": 0,
             "y": 350,
@@ -2221,7 +2516,7 @@
             "id": "signals",
             "label": "Signals",
             "files": [
-              "ping_pong.cpp",
+              "bench/ping_pong.cpp",
               "results/all-sizes/before/ping_pong.cpp",
               "results/all-sizes/distribution/ping_pong.cpp",
               "results/mailbox/before/ping_pong.cpp"
@@ -2237,7 +2532,7 @@
             "id": "location",
             "label": "Location",
             "files": [
-              "ping_pong.cpp",
+              "bench/ping_pong.cpp",
               "results/all-sizes/before/ping_pong.cpp",
               "results/all-sizes/distribution/ping_pong.cpp",
               "results/mailbox/before/ping_pong.cpp"
@@ -2253,7 +2548,7 @@
             "id": "mailbox",
             "label": "Mailbox",
             "files": [
-              "ping_pong.cpp",
+              "bench/ping_pong.cpp",
               "results/all-sizes/before/ping_pong.cpp",
               "results/all-sizes/distribution/ping_pong.cpp",
               "results/mailbox/before/ping_pong.cpp"
@@ -2271,7 +2566,7 @@
             "id": "settings",
             "label": "Settings",
             "files": [
-              "ping_pong.cpp"
+              "bench/ping_pong.cpp"
             ],
             "x": 528,
             "y": 3046,
@@ -2336,7 +2631,7 @@
             "id": "runmode",
             "label": "Mode «enum»",
             "files": [
-              "multi_update.cpp"
+              "bench/multi_update.cpp"
             ],
             "x": 282,
             "y": 2350,
@@ -2353,7 +2648,7 @@
             "id": "runpath",
             "label": "Path «enum»",
             "files": [
-              "multi_update.cpp"
+              "bench/multi_update.cpp"
             ],
             "x": 502,
             "y": 2350,
@@ -2367,7 +2662,7 @@
             "id": "ring",
             "label": "Ring",
             "files": [
-              "multi_update.cpp"
+              "bench/multi_update.cpp"
             ],
             "x": 0,
             "y": 2350,
@@ -2500,7 +2795,7 @@
             "id": "failitem",
             "label": "Item (fail test)",
             "files": [
-              "linepack_fail_test.cpp"
+              "tests/linepack_fail_test.cpp"
             ],
             "x": 990,
             "y": 166,
@@ -2513,7 +2808,7 @@
             "id": "failraw",
             "label": "Raw (fail test)",
             "files": [
-              "linepack_fail_test.cpp"
+              "tests/linepack_fail_test.cpp"
             ],
             "x": 1650,
             "y": 166,
@@ -2526,7 +2821,7 @@
             "id": "failflag",
             "label": "Flag (fail test)",
             "files": [
-              "linepack_fail_test.cpp"
+              "tests/linepack_fail_test.cpp"
             ],
             "x": 770,
             "y": 166,
@@ -2539,7 +2834,7 @@
             "id": "failblob",
             "label": "Blob (fail test)",
             "files": [
-              "linepack_fail_test.cpp"
+              "tests/linepack_fail_test.cpp"
             ],
             "x": 288,
             "y": 166,
@@ -2552,7 +2847,7 @@
             "id": "failloose",
             "label": "Loose (fail test)",
             "files": [
-              "linepack_fail_test.cpp"
+              "tests/linepack_fail_test.cpp"
             ],
             "x": 1210,
             "y": 166,
@@ -2564,7 +2859,7 @@
             "id": "failderived",
             "label": "Derived (fail test)",
             "files": [
-              "linepack_fail_test.cpp"
+              "tests/linepack_fail_test.cpp"
             ],
             "x": 550,
             "y": 166,
@@ -2574,7 +2869,7 @@
             "id": "failpair",
             "label": "Pair (fail test)",
             "files": [
-              "linepack_fail_test.cpp"
+              "tests/linepack_fail_test.cpp"
             ],
             "x": 1430,
             "y": 166,
@@ -2587,8 +2882,8 @@
             "id": "testupdate",
             "label": "Update (codec tests)",
             "files": [
-              "linepack_columns_test.cpp",
-              "linepack_tuned_test.cpp"
+              "tests/linepack_columns_test.cpp",
+              "tests/linepack_tuned_test.cpp"
             ],
             "x": 508,
             "y": 2696,
@@ -2606,8 +2901,8 @@
             "id": "testunit",
             "label": "Unit «enum»",
             "files": [
-              "linepack_columns_test.cpp",
-              "linepack_tuned_test.cpp"
+              "tests/linepack_columns_test.cpp",
+              "tests/linepack_tuned_test.cpp"
             ],
             "x": 288,
             "y": 2696,
@@ -2622,8 +2917,8 @@
             "id": "testreading",
             "label": "Reading (codec tests)",
             "files": [
-              "linepack_columns_test.cpp",
-              "linepack_tuned_test.cpp"
+              "tests/linepack_columns_test.cpp",
+              "tests/linepack_tuned_test.cpp"
             ],
             "x": 0,
             "y": 2696,
@@ -2641,7 +2936,7 @@
             "id": "columnspose",
             "label": "Pose (columns test)",
             "files": [
-              "linepack_columns_test.cpp"
+              "tests/linepack_columns_test.cpp"
             ],
             "x": 469,
             "y": 0,
@@ -2657,7 +2952,7 @@
             "id": "gapped",
             "label": "Gapped",
             "files": [
-              "linepack_columns_test.cpp"
+              "tests/linepack_columns_test.cpp"
             ],
             "x": 781,
             "y": 350,
@@ -2672,7 +2967,7 @@
             "id": "flagged",
             "label": "Flagged",
             "files": [
-              "linepack_columns_test.cpp"
+              "tests/linepack_columns_test.cpp"
             ],
             "x": 2359,
             "y": 166,
@@ -2686,7 +2981,7 @@
             "id": "columnssample",
             "label": "Sample (columns test)",
             "files": [
-              "linepack_columns_test.cpp"
+              "tests/linepack_columns_test.cpp"
             ],
             "x": 738,
             "y": 0,
@@ -2700,7 +2995,7 @@
             "id": "limited",
             "label": "Limited",
             "files": [
-              "linepack_columns_test.cpp"
+              "tests/linepack_columns_test.cpp"
             ],
             "x": 1505,
             "y": 350,
@@ -2714,7 +3009,7 @@
             "id": "tunedpose",
             "label": "Pose (tuned test)",
             "files": [
-              "linepack_tuned_test.cpp"
+              "tests/linepack_tuned_test.cpp"
             ],
             "x": 2092,
             "y": 2696,
@@ -2729,7 +3024,7 @@
             "id": "ev",
             "label": "Ev",
             "files": [
-              "linepack_tuned_test.cpp"
+              "tests/linepack_tuned_test.cpp"
             ],
             "x": 1020,
             "y": 0,
@@ -2744,7 +3039,7 @@
             "id": "point",
             "label": "Point",
             "files": [
-              "linepack_release_test.cpp",
+              "tests/linepack_release_test.cpp",
               "docs/examples/pack_line.cpp"
             ],
             "x": 1861,
@@ -2758,7 +3053,7 @@
             "id": "tick",
             "label": "Tick",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 1072,
             "y": 2696,
@@ -2776,7 +3071,7 @@
             "id": "quote",
             "label": "Quote",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 2303,
             "y": 1914,
@@ -2791,7 +3086,7 @@
             "id": "snapshot",
             "label": "Snapshot",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 1554,
             "y": 2350,
@@ -2812,7 +3107,7 @@
             "id": "sensorsample",
             "label": "SensorSample",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 722,
             "y": 2350,
@@ -2829,7 +3124,7 @@
             "id": "team",
             "label": "Team «enum»",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 2344,
             "y": 2350,
@@ -2843,7 +3138,7 @@
             "id": "testentity",
             "label": "Entity (codec test)",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 2564,
             "y": 2350,
@@ -2861,7 +3156,7 @@
             "id": "tracespan",
             "label": "TraceSpan",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 1561,
             "y": 2696,
@@ -2880,7 +3175,7 @@
             "id": "testvertex",
             "label": "Vertex (codec test)",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 790,
             "y": 2696,
@@ -2897,7 +3192,7 @@
             "id": "stockentry",
             "label": "shop::stock::Entry",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 1849,
             "y": 2350,
@@ -2911,7 +3206,7 @@
             "id": "warehouse",
             "label": "Warehouse",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 0,
             "y": 2916,
@@ -2921,7 +3216,7 @@
             "id": "warehouseentry",
             "label": "Warehouse::Entry",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 220,
             "y": 2916,
@@ -2935,7 +3230,7 @@
             "id": "signedrec",
             "label": "Signed",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 1272,
             "y": 2350,
@@ -2951,7 +3246,7 @@
             "id": "mark",
             "label": "Mark «enum»",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 1838,
             "y": 1712,
@@ -2964,7 +3259,7 @@
             "id": "testflag",
             "label": "Flag «enum»",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 2846,
             "y": 2350,
@@ -2977,7 +3272,7 @@
             "id": "marked",
             "label": "Marked",
             "files": [
-              "linepack_codec_test.cpp"
+              "tests/linepack_codec_test.cpp"
             ],
             "x": 2058,
             "y": 1712,
@@ -4040,70 +4335,455 @@
         ],
         "groups": [],
         "comments": {
-          "__diagram__": [{ "id": "tour-cl-0", "ts": 0, "text": "Use this diagram as a reference after the other three. The tour visits only the library parts an author is most likely to meet. The other boxes are the library's internal helpers, or types from elsewhere in the project such as its benchmarks, tests and examples." }],
-          "lpcodec": [{ "id": "tour-cl-1", "ts": 0, "text": "This is the centre of the library. It combines one record type with one claim per field, and provides the packing and unpacking for that pair. Sender and receiver must use the same combination." }],
-          "lpcodeclossless": [{ "id": "tour-cl-2", "ts": 0, "text": "This is the simplest choice: name a record and make no claims. Every field keeps its full range, so no value is ever rejected. Space comes only from removing unused gaps and storing each true-or-false field in one bit." }],
-          "lpbits": [{ "id": "tour-cl-3", "ts": 0, "text": "This claim says a value is zero or more and fits in a chosen number of bits. Ten bits, for example, hold 0 to 1023." }],
-          "lpatmost": [{ "id": "tour-cl-4", "ts": 0, "text": "This supports the claim \"from 0 to a stated maximum\". A maximum of 1000 takes ten bits, and 1001 is rejected even though ten bits could hold it." }],
-          "lpsbits": [{ "id": "tour-cl-5", "ts": 0, "text": "This claim is for small values that may be negative. Twelve bits, for example, hold -2048 to 2047." }],
-          "lpdelta": [{ "id": "tour-cl-6", "ts": 0, "text": "This claim says values stay close to the first one in the same line. The first value is stored once, and the other records store only their difference from it. It suits large numbers that change slowly, such as timestamps." }],
-          "lpsame": [{ "id": "tour-cl-7", "ts": 0, "text": "This claim says every record in a line has the same value, so the line stores it once. Records on different lines may differ." }],
-          "lprest": [{ "id": "tour-cl-8", "ts": 0, "text": "This marks a field that may grow into spare space. The author gives a minimum width, and the tuner may widen it by whole bytes." }],
-          "lptune": [{ "id": "tour-cl-9", "ts": 0, "text": "The tuner chooses the final widths for flexible fields, based on the usual batch size. It first keeps that batch in as few lines as the minimum widths allow, then shares out the leftover space." }],
-          "lppackcounts": [{ "id": "tour-cl-10", "ts": 0, "text": "This records which batch sizes the sender should pack. It has one yes-or-no answer for each size up to 64, and larger batches follow the answer for 64. Only the sender uses it." }],
-          "lpmessage": [{ "id": "tour-cl-11", "ts": 0, "text": "This is what packing returns and unpacking accepts: the bytes, the record count and the packed flag. An empty message means there were no records or the buffer was too small." }],
-          "lpcodecreport": [{ "id": "tour-cl-12", "ts": 0, "text": "This is a design aid for authors choosing claims. It shows the space each field takes and finds the first field that rejects a set of sample records." }]
+          "__diagram__": [
+            {
+              "id": "tour-cl-0",
+              "ts": 0,
+              "text": "Use this diagram as a reference after the other three. The tour visits only the library parts an author is most likely to meet. The other boxes are the library's internal helpers, or types from elsewhere in the project such as its benchmarks, tests and examples."
+            }
+          ],
+          "lpcodec": [
+            {
+              "id": "tour-cl-1",
+              "ts": 0,
+              "text": "This is the centre of the library. It combines one record type with one claim per field, and provides the packing and unpacking for that pair. Sender and receiver must use the same combination."
+            }
+          ],
+          "lpcodeclossless": [
+            {
+              "id": "tour-cl-2",
+              "ts": 0,
+              "text": "This is the simplest choice: name a record and make no claims. Every field keeps its full range, so no value is ever rejected. Space comes only from removing unused gaps and storing each true-or-false field in one bit."
+            }
+          ],
+          "lpbits": [
+            {
+              "id": "tour-cl-3",
+              "ts": 0,
+              "text": "This claim says a value is zero or more and fits in a chosen number of bits. Ten bits, for example, hold 0 to 1023."
+            }
+          ],
+          "lpatmost": [
+            {
+              "id": "tour-cl-4",
+              "ts": 0,
+              "text": "This supports the claim \"from 0 to a stated maximum\". A maximum of 1000 takes ten bits, and 1001 is rejected even though ten bits could hold it."
+            }
+          ],
+          "lpsbits": [
+            {
+              "id": "tour-cl-5",
+              "ts": 0,
+              "text": "This claim is for small values that may be negative. Twelve bits, for example, hold -2048 to 2047."
+            }
+          ],
+          "lpdelta": [
+            {
+              "id": "tour-cl-6",
+              "ts": 0,
+              "text": "This claim says values stay close to the first one in the same line. The first value is stored once, and the other records store only their difference from it. It suits large numbers that change slowly, such as timestamps."
+            }
+          ],
+          "lpsame": [
+            {
+              "id": "tour-cl-7",
+              "ts": 0,
+              "text": "This claim says every record in a line has the same value, so the line stores it once. Records on different lines may differ."
+            }
+          ],
+          "lprest": [
+            {
+              "id": "tour-cl-8",
+              "ts": 0,
+              "text": "This marks a field that may grow into spare space. The author gives a minimum width, and the tuner may widen it by whole bytes."
+            }
+          ],
+          "lptune": [
+            {
+              "id": "tour-cl-9",
+              "ts": 0,
+              "text": "The tuner chooses the final widths for flexible fields, based on the usual batch size. It first keeps that batch in as few lines as the minimum widths allow, then shares out the leftover space."
+            }
+          ],
+          "lppackcounts": [
+            {
+              "id": "tour-cl-10",
+              "ts": 0,
+              "text": "This records which batch sizes the sender should pack. It has one yes-or-no answer for each size up to 64, and larger batches follow the answer for 64. Only the sender uses it."
+            }
+          ],
+          "lpmessage": [
+            {
+              "id": "tour-cl-11",
+              "ts": 0,
+              "text": "This is what packing returns and unpacking accepts: the bytes, the record count and the packed flag. An empty message means there were no records or the buffer was too small."
+            }
+          ],
+          "lpcodecreport": [
+            {
+              "id": "tour-cl-12",
+              "ts": 0,
+              "text": "This is a design aid for authors choosing claims. It shows the space each field takes and finds the first field that rejects a set of sample records."
+            }
+          ]
         }
-      },
-      "id": "just-linepack-h-4"
+      }
     }
   ],
   "activeId": "just-linepack-h",
   "codeThreads": [
-    { "id": "tour-t1", "file": "docs/examples/mailbox.cpp", "line": 43, "snippet": "box.message = Samples::encode(box.body, samples);", "anchored": true, "node": "sender", "diagramType": "overview",
-      "comments": [{ "id": "tour-t1-c", "ts": 0, "text": "The sender packs eight samples into the mailbox. The second message contains a temperature that breaks its claim, so it goes as a plain copy." }] },
-    { "id": "tour-t2", "file": "docs/examples/mailbox.cpp", "line": 12, "snippet": "using Samples = linepack::codec<Sample, linepack::delta<std::uint16_t>, linepack::upto<1000>,", "anchored": true, "node": "schema", "diagramType": "overview",
-      "comments": [{ "id": "tour-t2-c", "ts": 0, "text": "A complete schema: one claim per field, in the order the fields were declared." }] },
-    { "id": "tour-t3", "file": "docs/examples/mailbox.cpp", "line": 27, "snippet": "const bool ok = Samples::visit(box.message, [&](const Sample& s) { sum += s.millidegrees; });", "anchored": true, "node": "receiver", "diagramType": "overview",
-      "comments": [{ "id": "tour-t3-c", "ts": 0, "text": "The receiver reads both forms with the same call. The result is false if the message size is wrong." }] },
-    { "id": "tour-t4", "file": "linepack.h", "line": 23, "snippet": "#define LINEPACK_MEMBERS(Type, ...) \\", "anchored": true, "node": "members", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t4-c", "ts": 0, "text": "Declares a record's fields. The structured binding below it fails to compile if the field count is wrong." }] },
-    { "id": "tour-t5", "file": "linepack.h", "line": 39, "snippet": "template<class Wire, class Base=void> struct delta {};", "anchored": true, "node": "columns", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t5-c", "ts": 0, "text": "The column types start just above here. They are empty tags; the planning code gives them meaning." }] },
-    { "id": "tour-t6", "file": "linepack.h", "line": 701, "snippet": "static constexpr auto widths=[] {", "anchored": true, "node": "tuner", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t6-c", "ts": 0, "text": "Chooses the widths. The loop at the end adds one byte to each rest<> column in turn until nothing more fits." }] },
-    { "id": "tour-t7", "file": "linepack.h", "line": 173, "snippet": "template<class C, class F> struct column_check {", "anchored": true, "node": "checks", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t7-c", "ts": 0, "text": "Checks an ordinary column against its field. The delta<> and same<> versions follow." }] },
-    { "id": "tour-t8", "file": "linepack.h", "line": 348, "snippet": "static constexpr auto layout=[] {", "anchored": true, "node": "layout", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t8-c", "ts": 0, "text": "Combines each field's bit position with the position of its once-per-line value at the end of the line." }] },
-    { "id": "tour-t9", "file": "linepack.h", "line": 627, "snippet": "struct report {", "anchored": true, "node": "report", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t9-c", "ts": 0, "text": "Use bits_to_lose when a schema fits too few records, and first_unfit_column when batches keep falling back to a plain copy." }] },
-    { "id": "tour-t10", "file": "linepack.h", "line": 78, "snippet": "struct pack_counts {", "anchored": true, "node": "packcounts", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t10-c", "ts": 0, "text": "Bit n-1 answers for a message of n records. The default sets every bit." }] },
-    { "id": "tour-t11", "file": "linepack.h", "line": 385, "snippet": "[[nodiscard]] static message encode(std::span<unsigned char> dst, std::span<const T> src, pack_counts pays={}) {", "anchored": true, "node": "encoder", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t11-c", "ts": 0, "text": "The main entry point for sending. Its body reads as the whole decision: refuse, pack or copy." }] },
-    { "id": "tour-t12", "file": "linepack.h", "line": 578, "snippet": "static bool pack_records(unsigned char* line, std::span<const T> records, Fail&& fail) {", "anchored": true, "node": "packer", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t12-c", "ts": 0, "text": "Packs one line, field by field. The first record supplies the base values, and the first failure stops the work." }] },
-    { "id": "tour-t13", "file": "linepack.h", "line": 274, "snippet": "void store_bits(unsigned char* record, std::uint64_t low, std::uint64_t& carry) {", "anchored": true, "node": "bits", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t13-c", "ts": 0, "text": "Writes one field. When two fields share a byte, carry holds the unfinished part for the next write." }] },
-    { "id": "tour-t14", "file": "linepack.h", "line": 85, "snippet": "struct message {", "anchored": true, "node": "message", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t14-c", "ts": 0, "text": "bytes is a view of the caller's buffer, so copying a message does not copy the data." }] },
-    { "id": "tour-t15", "file": "linepack.h", "line": 403, "snippet": "[[nodiscard]] static bool decode(message m, std::span<T> dst) {", "anchored": true, "node": "reader", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t15-c", "ts": 0, "text": "Fills an array. visit, just above, hands over one record at a time instead." }] },
-    { "id": "tour-t16", "file": "linepack.h", "line": 601, "snippet": "static void unpack_into(std::span<const unsigned char,line_size> line, std::size_t j, T& record) {", "anchored": true, "node": "unpacker", "diagramType": "architecture",
-      "comments": [{ "id": "tour-t16-c", "ts": 0, "text": "Rebuilds one record in place for decode. visit uses unpack_one, which returns a new record." }] },
-    { "id": "tour-t17", "file": "linepack.h", "line": 411, "snippet": "static bool can_encode(std::span<unsigned char> dst, std::span<const T> src) {", "anchored": true, "node": "room", "diagramType": "flow",
-      "comments": [{ "id": "tour-t17-c", "ts": 0, "text": "Requires at least one record and room for the plain copy." }] },
-    { "id": "tour-t18", "file": "linepack.h", "line": 341, "snippet": "static constexpr bool saves_line(std::size_t count) { return packed_lines(count)<raw_lines(count); }", "anchored": true, "node": "worth", "diagramType": "flow",
-      "comments": [{ "id": "tour-t18-c", "ts": 0, "text": "The line-saving test. encode combines it with the sender's pack_counts." }] },
-    { "id": "tour-t19", "file": "linepack.h", "line": 439, "snippet": "static message try_pack(std::span<unsigned char> dst, std::span<const T> src) {", "anchored": true, "node": "pack", "diagramType": "flow",
-      "comments": [{ "id": "tour-t19-c", "ts": 0, "text": "The line-by-line loop. It also zeroes the unused bytes between the records and the once-per-line values." }] },
-    { "id": "tour-t20", "file": "linepack.h", "line": 511, "snippet": "static bool put(unsigned char* line, std::size_t j, const field<I>& value, const field<I>& base,", "anchored": true, "node": "fits", "diagramType": "flow",
-      "comments": [{ "id": "tour-t20-c", "ts": 0, "text": "Tests and stores one value. Returning false abandons packing." }] },
-    { "id": "tour-t21", "file": "linepack.h", "line": 434, "snippet": "static message write_raw(std::span<unsigned char> dst, std::span<const T> src) {", "anchored": true, "node": "raw", "diagramType": "flow",
-      "comments": [{ "id": "tour-t21-c", "ts": 0, "text": "The fallback: one copy of all the records, with the packed flag off." }] },
-    { "id": "tour-t22", "file": "linepack.h", "line": 419, "snippet": "static bool valid_size(message m) {", "anchored": true, "node": "valid", "diagramType": "flow",
-      "comments": [{ "id": "tour-t22-c", "ts": 0, "text": "Checks count, form and byte size. A packed message is also refused if packing that count could not save a line." }] }
+    {
+      "id": "tour-t1",
+      "file": "docs/examples/mailbox.cpp",
+      "line": 43,
+      "snippet": "box.message = Samples::encode(box.body, samples);",
+      "anchored": true,
+      "node": "sender",
+      "diagramType": "overview",
+      "comments": [
+        {
+          "id": "tour-t1-c",
+          "ts": 0,
+          "text": "The sender packs eight samples into the mailbox. The second message contains a temperature that breaks its claim, so it goes as a plain copy."
+        }
+      ]
+    },
+    {
+      "id": "tour-t2",
+      "file": "docs/examples/mailbox.cpp",
+      "line": 12,
+      "snippet": "using Samples = linepack::codec<Sample, linepack::delta<std::uint16_t>, linepack::upto<1000>,",
+      "anchored": true,
+      "node": "schema",
+      "diagramType": "overview",
+      "comments": [
+        {
+          "id": "tour-t2-c",
+          "ts": 0,
+          "text": "A complete schema: one claim per field, in the order the fields were declared."
+        }
+      ]
+    },
+    {
+      "id": "tour-t3",
+      "file": "docs/examples/mailbox.cpp",
+      "line": 27,
+      "snippet": "const bool ok = Samples::visit(box.message, [&](const Sample& s) { sum += s.millidegrees; });",
+      "anchored": true,
+      "node": "receiver",
+      "diagramType": "overview",
+      "comments": [
+        {
+          "id": "tour-t3-c",
+          "ts": 0,
+          "text": "The receiver reads both forms with the same call. The result is false if the message size is wrong."
+        }
+      ]
+    },
+    {
+      "id": "tour-t4",
+      "file": "linepack.h",
+      "line": 26,
+      "snippet": "#define LINEPACK_MEMBERS(Type, ...) \\",
+      "anchored": true,
+      "node": "members",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t4-c",
+          "ts": 0,
+          "text": "Declares a record's fields. The structured binding below it fails to compile if the field count is wrong."
+        }
+      ]
+    },
+    {
+      "id": "tour-t5",
+      "file": "linepack.h",
+      "line": 45,
+      "snippet": "template<class Wire, class Base=void> struct delta {};",
+      "anchored": true,
+      "node": "columns",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t5-c",
+          "ts": 0,
+          "text": "The column types start just above here. They are empty tags; the planning code gives them meaning."
+        }
+      ]
+    },
+    {
+      "id": "tour-t6",
+      "file": "linepack.h",
+      "line": 745,
+      "snippet": "static constexpr auto widths=[] {",
+      "anchored": true,
+      "node": "tuner",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t6-c",
+          "ts": 0,
+          "text": "Chooses the widths. The loop at the end adds one byte to each rest<> column in turn until nothing more fits."
+        }
+      ]
+    },
+    {
+      "id": "tour-t7",
+      "file": "linepack.h",
+      "line": 191,
+      "snippet": "template<class C, class F> struct column_check {",
+      "anchored": true,
+      "node": "checks",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t7-c",
+          "ts": 0,
+          "text": "Checks an ordinary column against its field. The delta<> and same<> versions follow."
+        }
+      ]
+    },
+    {
+      "id": "tour-t8",
+      "file": "linepack.h",
+      "line": 376,
+      "snippet": "static constexpr auto layout=[] {",
+      "anchored": true,
+      "node": "layout",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t8-c",
+          "ts": 0,
+          "text": "Combines each field's bit position with the position of its once-per-line value at the end of the line."
+        }
+      ]
+    },
+    {
+      "id": "tour-t9",
+      "file": "linepack.h",
+      "line": 662,
+      "snippet": "struct report {",
+      "anchored": true,
+      "node": "report",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t9-c",
+          "ts": 0,
+          "text": "Use bits_to_lose when a schema fits too few records, and first_unfit_column when batches keep falling back to a plain copy."
+        }
+      ]
+    },
+    {
+      "id": "tour-t10",
+      "file": "linepack.h",
+      "line": 94,
+      "snippet": "struct pack_counts {",
+      "anchored": true,
+      "node": "packcounts",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t10-c",
+          "ts": 0,
+          "text": "Bit n-1 answers for a message of n records. The default sets every bit."
+        }
+      ]
+    },
+    {
+      "id": "tour-t11",
+      "file": "linepack.h",
+      "line": 413,
+      "snippet": "[[nodiscard]] static message encode(std::span<unsigned char> dst, std::span<const T> src, pack_counts pays={}) {",
+      "anchored": true,
+      "node": "encoder",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t11-c",
+          "ts": 0,
+          "text": "The main entry point for sending. Its body reads as the whole decision: refuse, pack or copy."
+        }
+      ]
+    },
+    {
+      "id": "tour-t12",
+      "file": "linepack.h",
+      "line": 613,
+      "snippet": "static bool pack_records(unsigned char* line, std::span<const T> records, Fail&& fail) {",
+      "anchored": true,
+      "node": "packer",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t12-c",
+          "ts": 0,
+          "text": "Packs one line, field by field. The first record supplies the base values, and the first failure stops the work."
+        }
+      ]
+    },
+    {
+      "id": "tour-t13",
+      "file": "linepack.h",
+      "line": 302,
+      "snippet": "void store_bits(unsigned char* record, std::uint64_t low, std::uint64_t& carry) {",
+      "anchored": true,
+      "node": "bits",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t13-c",
+          "ts": 0,
+          "text": "Writes one field. When two fields share a byte, carry holds the unfinished part for the next write."
+        }
+      ]
+    },
+    {
+      "id": "tour-t14",
+      "file": "linepack.h",
+      "line": 101,
+      "snippet": "struct message {",
+      "anchored": true,
+      "node": "message",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t14-c",
+          "ts": 0,
+          "text": "bytes is a view of the caller's buffer, so copying a message does not copy the data."
+        }
+      ]
+    },
+    {
+      "id": "tour-t15",
+      "file": "linepack.h",
+      "line": 431,
+      "snippet": "[[nodiscard]] static bool decode(message m, std::span<T> dst) {",
+      "anchored": true,
+      "node": "reader",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t15-c",
+          "ts": 0,
+          "text": "Fills an array. visit, just above, hands over one record at a time instead."
+        }
+      ]
+    },
+    {
+      "id": "tour-t16",
+      "file": "linepack.h",
+      "line": 636,
+      "snippet": "static void unpack_into(std::span<const unsigned char,line_size> line, std::size_t j, T& record) {",
+      "anchored": true,
+      "node": "unpacker",
+      "diagramType": "architecture",
+      "comments": [
+        {
+          "id": "tour-t16-c",
+          "ts": 0,
+          "text": "Rebuilds one record in place for decode. visit uses unpack_one, which returns a new record."
+        }
+      ]
+    },
+    {
+      "id": "tour-t17",
+      "file": "linepack.h",
+      "line": 439,
+      "snippet": "static bool can_encode(std::span<unsigned char> dst, std::span<const T> src) {",
+      "anchored": true,
+      "node": "room",
+      "diagramType": "flow",
+      "comments": [
+        {
+          "id": "tour-t17-c",
+          "ts": 0,
+          "text": "Requires at least one record and room for the plain copy."
+        }
+      ]
+    },
+    {
+      "id": "tour-t18",
+      "file": "linepack.h",
+      "line": 369,
+      "snippet": "static constexpr bool saves_line(std::size_t count) { return packed_lines(count)<raw_lines(count); }",
+      "anchored": true,
+      "node": "worth",
+      "diagramType": "flow",
+      "comments": [
+        {
+          "id": "tour-t18-c",
+          "ts": 0,
+          "text": "The line-saving test. encode combines it with the sender's pack_counts."
+        }
+      ]
+    },
+    {
+      "id": "tour-t19",
+      "file": "linepack.h",
+      "line": 472,
+      "snippet": "static message try_pack(std::span<unsigned char> dst, std::span<const T> src) {",
+      "anchored": true,
+      "node": "pack",
+      "diagramType": "flow",
+      "comments": [
+        {
+          "id": "tour-t19-c",
+          "ts": 0,
+          "text": "The line-by-line loop. It also zeroes the unused bytes between the records and the once-per-line values."
+        }
+      ]
+    },
+    {
+      "id": "tour-t20",
+      "file": "linepack.h",
+      "line": 544,
+      "snippet": "static bool put(unsigned char* line, std::size_t j, const field<I>& value, const field<I>& base,",
+      "anchored": true,
+      "node": "fits",
+      "diagramType": "flow",
+      "comments": [
+        {
+          "id": "tour-t20-c",
+          "ts": 0,
+          "text": "Tests and stores one value. Returning false abandons packing."
+        }
+      ]
+    },
+    {
+      "id": "tour-t21",
+      "file": "linepack.h",
+      "line": 462,
+      "snippet": "static message write_raw(std::span<unsigned char> dst, std::span<const T> src) {",
+      "anchored": true,
+      "node": "raw",
+      "diagramType": "flow",
+      "comments": [
+        {
+          "id": "tour-t21-c",
+          "ts": 0,
+          "text": "The fallback: one copy of all the records, with the packed flag off."
+        }
+      ]
+    },
+    {
+      "id": "tour-t22",
+      "file": "linepack.h",
+      "line": 447,
+      "snippet": "static bool valid_size(message m) {",
+      "anchored": true,
+      "node": "valid",
+      "diagramType": "flow",
+      "comments": [
+        {
+          "id": "tour-t22-c",
+          "ts": 0,
+          "text": "Checks count, form and byte size. A packed message is also refused if packing that count could not save a line."
+        }
+      ]
+    }
   ],
   "designs": [],
   "sourceFolder": "/home/matt/Code/cache-line-packing"

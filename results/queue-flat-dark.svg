@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" font-family="system-ui, sans-serif" font-size="12">
+<title>Through a queue: flat out, the reader only reads, messages a second by message size</title>
+<rect width="820" height="440" fill="#191919"/>
+<text x="64.0" y="24.0" fill="#efefef" font-size="16" font-weight="600">Through a queue: flat out, the reader only reads</text>
+<text x="64.0" y="44.0" fill="#9c9c9c" >Millions of messages a second: median, with a line from lowest to highest (higher is better)</text>
+<path d="M64 62h18" stroke="#338ced" stroke-width="2"/>
+<text x="88.0" y="66.0" fill="#9c9c9c" >raw</text>
+<path d="M174 62h18" stroke="#e76624" stroke-width="2"/>
+<text x="198.0" y="66.0" fill="#9c9c9c" >4 per line</text>
+<path d="M284 62h18" stroke="#00a888" stroke-width="2"/>
+<text x="308.0" y="66.0" fill="#9c9c9c" >6 per line</text>
+<path d="M64 392.0H796" stroke="#474747"/>
+<text x="56.0" y="396.0" fill="#9c9c9c" text-anchor="end">0</text>
+<path d="M64 349.1H796" stroke="#303030"/>
+<text x="56.0" y="353.1" fill="#9c9c9c" text-anchor="end">10</text>
+<path d="M64 306.3H796" stroke="#303030"/>
+<text x="56.0" y="310.3" fill="#9c9c9c" text-anchor="end">20</text>
+<path d="M64 263.4H796" stroke="#303030"/>
+<text x="56.0" y="267.4" fill="#9c9c9c" text-anchor="end">30</text>
+<path d="M64 220.6H796" stroke="#303030"/>
+<text x="56.0" y="224.6" fill="#9c9c9c" text-anchor="end">40</text>
+<path d="M64 177.7H796" stroke="#303030"/>
+<text x="56.0" y="181.7" fill="#9c9c9c" text-anchor="end">50</text>
+<path d="M64 134.9H796" stroke="#303030"/>
+<text x="56.0" y="138.9" fill="#9c9c9c" text-anchor="end">60</text>
+<path d="M64 92.0H796" stroke="#303030"/>
+<text x="56.0" y="96.0" fill="#9c9c9c" text-anchor="end">70</text>
+<text x="155.5" y="410.0" fill="#9c9c9c" text-anchor="middle">4</text>
+<path d="M93.5 392.0V269.4q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#338ced"/>
+<path d="M113.5 325.6V117.9M109.5 325.6h8M109.5 117.9h8" stroke="#efefef" fill="none"/>
+<text x="107.5" y="260.4" fill="#efefef" text-anchor="end">30</text>
+<path d="M135.5 392.0V317.5q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#e76624"/>
+<path d="M155.5 314.7V292.4M151.5 314.7h8M151.5 292.4h8" stroke="#efefef" fill="none"/>
+<text x="149.5" y="308.5" fill="#efefef" text-anchor="end">18</text>
+<path d="M177.5 392.0V281.8q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#00a888"/>
+<path d="M197.5 287.7V234.0M193.5 287.7h8M193.5 234.0h8" stroke="#efefef" fill="none"/>
+<text x="191.5" y="272.8" fill="#efefef" text-anchor="end">27</text>
+<text x="338.5" y="410.0" fill="#9c9c9c" text-anchor="middle">8</text>
+<path d="M276.5 392.0V265.2q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#338ced"/>
+<path d="M296.5 262.2V259.9M292.5 262.2h8M292.5 259.9h8" stroke="#efefef" fill="none"/>
+<text x="290.5" y="256.2" fill="#efefef" text-anchor="end">31</text>
+<path d="M318.5 392.0V267.3q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#e76624"/>
+<path d="M338.5 273.1V236.7M334.5 273.1h8M334.5 236.7h8" stroke="#efefef" fill="none"/>
+<text x="332.5" y="258.3" fill="#efefef" text-anchor="end">30</text>
+<path d="M360.5 392.0V226.1q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#00a888"/>
+<path d="M380.5 246.0V215.1M376.5 246.0h8M376.5 215.1h8" stroke="#efefef" fill="none"/>
+<text x="374.5" y="217.1" fill="#efefef" text-anchor="end">40</text>
+<text x="521.5" y="410.0" fill="#9c9c9c" text-anchor="middle">16</text>
+<path d="M459.5 392.0V303.5q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#338ced"/>
+<path d="M479.5 300.4V299.2M475.5 300.4h8M475.5 299.2h8" stroke="#efefef" fill="none"/>
+<text x="473.5" y="294.5" fill="#efefef" text-anchor="end">22</text>
+<path d="M501.5 392.0V286.6q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#e76624"/>
+<path d="M521.5 284.1V281.4M517.5 284.1h8M517.5 281.4h8" stroke="#efefef" fill="none"/>
+<text x="515.5" y="277.6" fill="#efefef" text-anchor="end">26</text>
+<path d="M543.5 392.0V299.7q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#00a888"/>
+<path d="M563.5 298.4V287.4M559.5 298.4h8M559.5 287.4h8" stroke="#efefef" fill="none"/>
+<text x="557.5" y="290.7" fill="#efefef" text-anchor="end">22</text>
+<text x="704.5" y="410.0" fill="#9c9c9c" text-anchor="middle">32</text>
+<path d="M642.5 392.0V321.3q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#338ced"/>
+<path d="M662.5 318.1V316.7M658.5 318.1h8M658.5 316.7h8" stroke="#efefef" fill="none"/>
+<text x="656.5" y="312.3" fill="#efefef" text-anchor="end">17</text>
+<path d="M684.5 392.0V325.7q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#e76624"/>
+<path d="M704.5 323.2V321.2M700.5 323.2h8M700.5 321.2h8" stroke="#efefef" fill="none"/>
+<text x="698.5" y="316.7" fill="#efefef" text-anchor="end">16</text>
+<path d="M726.5 392.0V341.6q0 -4 4 -4h32.0q4 0 4 4V392.0z" fill="#00a888"/>
+<path d="M746.5 340.7V337.1M742.5 340.7h8M742.5 337.1h8" stroke="#efefef" fill="none"/>
+<text x="740.5" y="332.6" fill="#efefef" text-anchor="end">13</text>
+<text x="430.0" y="432.0" fill="#9c9c9c" text-anchor="middle">records in the message</text>
+</svg>

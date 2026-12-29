@@ -1,11 +1,12 @@
 #!/bin/bash
 set -euC
 runner=$(realpath "$0")
-python=$(dirname "$runner")/.venv/bin/python
+root=$(dirname "$(dirname "$runner")")
+python=$root/.venv/bin/python
 test -x "$python" || { echo "Create .venv in the source directory before measuring." >&2; exit 1; }
 target=${BENCHMARK_TARGET:-multi_update}
 case "$target" in multi_update|ping_pong) ;; *) echo "Unknown benchmark target" >&2; exit 2 ;; esac
-binary=$(dirname "$runner")/build/$target
+binary=$root/build/$target
 test -x "$binary"
 cpu=/sys/devices/system/cpu/cpu4
 for sensor in /sys/class/hwmon/hwmon*; do

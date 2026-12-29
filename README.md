@@ -6,7 +6,7 @@
 
 `linepack` is a C++20 header for messages that meet that test. It packs small arrays of structs into fewer cache lines, so that they pass between two cores sooner. You declare the range of each field. If a value falls outside its range, the message goes unpacked, and no data is lost.
 
-On a [tuned Intel i7-13700](#test-machine), packing cut 99th percentile one-way time by **12%, or about 41 ns**. That is the typical saving for messages of 3 to 32 records, sent in turn through 256 addresses, as in a ring buffer. When every message reuses one address, it falls to about 8 ns, and some sizes get slower.
+On a [tuned Intel i7-13700](#test-machine), packing cut 99th percentile one-way time by **12%, or about 41 ns**. That is the typical saving for messages of 3 to 32 records, sent in turn through 256 addresses, as in a ring buffer. When every message reuses one address, it falls to about 8 ns, and some sizes get slower. [Through a real queue](#through-a-real-queue) at half load it saved far more: at the 99th percentile, plain messages of 16 and 32 records took over 2 µs, and six per line 0.3 to 0.5 µs.
 
 ## The trade-off
 
@@ -70,21 +70,64 @@ We varied how many addresses the messages rotate through. Median one-way time, n
 
 Two things happen. Reusing one address slows packed messages at some sizes, and that goes away with a few addresses. At 256 addresses plain copies get slower and packed ones barely change. We have not found the cause of either. It is not simply that the messages outgrow the 48 KB first-level cache: 128 addresses of 16 or 24 plain records already do, and are no slower.
 
+### Through a real queue
+
+We sent the same messages through [rigtorp/SPSCQueue](https://github.com/rigtorp/SPSCQueue), a widely used single-producer, single-consumer queue, with 1,024 slots. 99th percentile time in ns, from before packing until the reader has unpacked the message and read every field. At half load the clock starts when the message was due to be sent, so a sender that is running late counts too:
+
+| Records | One at a time: raw | 4 per line | 6 per line | Half load: raw | 4 per line | 6 per line |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 229 | 212 | 208 | 280 | 246 | 216 |
+| 8 | 254 | 272 | 268 | unsteady | 390 | 487 |
+| 16 | 321 | 303 | 295 | 2,328 | 974 | 341 |
+| 32 | 429 | 403 | 405 | 2,362 | 1,077 | 508 |
+
+Half load is half the rate that raw messages of that size sustained in a calibration run, and the same rate for every format.
+
+**One at a time, six per line saves 21 to 26 ns at 4, 16 and 32 records**, about half the saving above at the two larger sizes. At 8 records the median falls by 14 ns, but the 99th percentile rises by as much.
+
+**At half load it saves far more.** Raw messages wait: at 32 records about 18 are in flight on average, against 2 or 3 at six per line. We have not found why a half-loaded queue holds that many. Raw at 8 records was unsteady, with a 99th percentile anywhere from 670 ns to 42 µs depending on the launch; packed messages were faster in every launch.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/queue-load-16-dark.svg">
+  <img alt="99th percentile time through a queue against load, 16 records in a message, log scale. Raw is above 2 µs from half load, 6 per line stays near 1 µs or below, and 4 per line falls behind at 70% and 80%." src="results/queue-load-16-light.svg">
+</picture>
+
+Flat out, either side can be the limit. Millions of messages a second, median of 48 runs:
+
+| Records | Raw | 4 per line | 6 per line |
+|---:|---:|---:|---:|
+| 4 | 16 or 63 | 18 | 27 |
+| 8 | 31 | 30 | **40** |
+| 16 | 22 | **26** | 22 |
+| 32 | **17** | 16 | 13 |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/queue-flat-dark.svg">
+  <img alt="Messages a second through a queue, flat out. 6 per line leads at 8 records, 4 per line at 16 and raw at 32. Raw at 4 records ran at about 16 or 63 million." src="results/queue-flat-light.svg">
+</picture>
+
+Packing wins at 8 and 16 records. There raw's reader was the limit: the full queue refused 48% and 38% of raw's attempts to send, and none of the packed formats'. Plain copies win at 32 records, where the sender is the limit and six per line gives it the most work. At that size six per line was already slower than raw at 70% load (3.6 µs against 2.3 at the 99th percentile), and could not keep up at 80%. [The chart for 32 records](docs/results.md#through-a-queue) shows the crossover.
+
+Raw at 4 records ran at one of two speeds, about 16 or 63 million, and the chart's bar falls between them. The packed formats beat the lower speed and lose to the higher.
+
+If the reader has work of its own, packing gains nothing and costs a little. With 10 ns of work for each record, the packed formats carried 2 to 5% less than raw at every size from 4 records up.
+
 ### The simple functions
 
-The tables above come from a transport written for the test. It uses the low-level `pack_line` and `visit_line`, and puts the count and packed flag inside the first line. We also timed the functions in the [example below](#use-it), `encode` and `visit`, against `memcpy`, with a 24-byte record and 256 addresses. For messages of 3 to 32 records, **99th percentile time fell by 26 to 61 ns, typically 46 ns or 19%**, at all ten sizes tested, in both directions and in all three runs. With one or two records both send the same bytes, and they measured within 11 ns of each other. [Run the same test on your own struct](docs/my_record.md).
+Apart from the queue's, the tables above come from a transport written for the test. It uses the low-level `pack_line` and `visit_line`, and puts the count and packed flag inside the first line. We also timed the functions in the [example below](#use-it), `encode` and `visit`, against `memcpy`, with a 24-byte record and 256 addresses. For messages of 3 to 32 records, **99th percentile time fell by 26 to 61 ns, typically 46 ns or 19%**, at all ten sizes tested, in both directions and in all three runs. With one or two records both send the same bytes, and they measured within 11 ns of each other. [Run the same test on your own struct](docs/my_record.md).
 
 ### When packing does not pay
 
 - **The message already fits in one line.** `linepack` copies it.
 - **Every message reuses one address.** Six per line typically saved about 8 ns, but some sizes gained nothing, and the worst lost 10 ns.
+- **Large messages go flat out.** At 32 records, packing six per line cut the most a queue could carry by 27%.
 - **Values often fall outside their range.** When one message in eight did, with one address reused, 99th percentile time was about 57 ns *worse* than plain copying. The sender packs, gives up and starts again.
 
 ### How to read the numbers
 
-Every format, raw included, runs at one of two speeds about 45 ns apart, and each repetition keeps the speed it starts with. [core-to-core-latency](https://github.com/nviennot/core-to-core-latency), a separate tool, shows two speeds on this machine too. We have not found the cause. About three repetitions in four take the slower speed, so we report that one, as the upper quartile of 36 repetitions. [More on this](docs/benchmark.md#two-speeds).
+Every format, raw included, runs at one of two speeds about 45 ns apart, and each repetition keeps the speed it starts with. [core-to-core-latency](https://github.com/nviennot/core-to-core-latency), a separate tool, shows two speeds on this machine too. We have not found the cause. About three repetitions in four take the slower speed, so we report that one, as the upper quartile of 36 repetitions (48 in the queue test). [More on this](docs/benchmark.md#two-speeds).
 
-The tests keep one message in flight. They do not measure the throughput of a queue.
+Except in the queue test, one message is in flight at a time.
 
 **[Results in full](docs/results.md)**: every percentile, both directions, every launch.
 

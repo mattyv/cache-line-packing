@@ -118,7 +118,7 @@ def write(samples):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        sys.exit("usage: python3 summarize.py results.json [more.json] > summary.csv")
+        sys.exit("usage: python3 bench/summarize.py results.json [more.json] > summary.csv")
     try:
         write(read(sys.argv[1:]))
     except (OSError, ValueError, KeyError, TypeError) as error:

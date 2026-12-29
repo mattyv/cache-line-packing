@@ -174,6 +174,45 @@ def csv_text(rows):
     return text.getvalue()
 
 
+# ---- SVG: the pieces of a chart, which queue_report.py draws with too. ----
+THEMES = (("light", LIGHT), ("dark", DARK))
+
+
+def writer(colours):
+    return lambda at_x, at_y, words, colour="muted", extra="": (
+        f'<text x="{at_x:.1f}" y="{at_y:.1f}" fill="{colours[colour]}" {extra}>{words}</text>')
+
+
+def opening(colours, width, height, left, description, heading, subtitle):
+    text = writer(colours)
+    return [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" '
+            f'font-family="system-ui, sans-serif" font-size="12">',
+            f"<title>{description}</title>",
+            f'<rect width="{width}" height="{height}" fill="{colours["surface"]}"/>',
+            text(left, 24, heading, "ink", 'font-size="16" font-weight="600"'),
+            text(left, 44, subtitle)]
+
+
+def gridline(colours, left, right_x, at_y, words, is_axis):
+    return [f'<path d="M{left} {at_y:.1f}H{right_x}" stroke="{colours["axis" if is_axis else "grid"]}"/>',
+            writer(colours)(left - 8, at_y + 4, words, extra='text-anchor="end"')]
+
+
+def legend_entry(colours, at_x, policy, label):
+    return [f'<path d="M{at_x} 62h18" stroke="{colours[policy]}" stroke-width="2"/>',
+            writer(colours)(at_x + 24, 66, label)]
+
+
+def polyline(colours, policy, points):
+    path = "L".join(f"{at_x:.1f} {at_y:.1f}" for at_x, at_y in points)
+    return f'<path d="M{path}" fill="none" stroke="{colours[policy]}" stroke-width="2" stroke-linejoin="round"/>'
+
+
+def dot(colours, policy, at_x, at_y):
+    return (f'<circle cx="{at_x:.1f}" cy="{at_y:.1f}" r="4" fill="{colours[policy]}" '
+            f'stroke="{colours["surface"]}" stroke-width="2"/>')
+
+
 def chart(cells, family, statistic, colours):
     """One statistic against message size, one line per format, as a standalone SVG."""
     name = CHARTS[statistic][0]
@@ -190,35 +229,25 @@ def chart(cells, family, statistic, colours):
     high = ceil(max(map(max, lines.values())) / step) * step
     x = lambda count: left + (count - 1) * (width - left - right) / (counts[-1] - 1)
     y = lambda ns: height - bottom - (ns - low) * (height - top - bottom) / (high - low)
-    text = lambda at_x, at_y, words, colour="muted", extra="": (
-        f'<text x="{at_x:.1f}" y="{at_y:.1f}" fill="{colours[colour]}" {extra}>{words}</text>')
+    text = writer(colours)
 
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" '
-           f'font-family="system-ui, sans-serif" font-size="12">',
-           f"<title>{TITLES[family]}: {name} one-way time by message size</title>",
-           f'<rect width="{width}" height="{height}" fill="{colours["surface"]}"/>',
-           text(left, 24, TITLES[family], "ink", 'font-size="16" font-weight="600"'),
-           text(left, 44, f"{name[0].upper()}{name[1:]} one-way time between two cores, ns, at the usual speed (lower is better)")]
+    out = opening(colours, width, height, left, f"{TITLES[family]}: {name} one-way time by message size",
+                  TITLES[family],
+                  f"{name[0].upper()}{name[1:]} one-way time between two cores, ns, at the usual speed (lower is better)")
     for ns in range(low, high + 1, step):
-        colour = colours["axis" if ns == low else "grid"]
-        out.append(f'<path d="M{left} {y(ns):.1f}H{width - right}" stroke="{colour}"/>')
-        out.append(text(left - 8, y(ns) + 4, ns, extra='text-anchor="end"'))
+        out += gridline(colours, left, width - right, y(ns), ns, ns == low)
     for count in (1, 4, 8, 12, 16, 20, 24, 28, 32):
         out.append(text(x(count), height - bottom + 18, count, extra='text-anchor="middle"'))
     out.append(text((left + width - right) / 2, height - 8, "records in the message", extra='text-anchor="middle"'))
     for index, (policy, label) in enumerate(FORMATS.items()):
-        key = left + index * 110
-        out.append(f'<path d="M{key} 62h18" stroke="{colours[policy]}" stroke-width="2"/>')
-        out.append(text(key + 24, 66, label))
-        points = "L".join(f"{x(n):.1f} {y(ns):.1f}" for n, ns in zip(counts, lines[policy]))
-        out.append(f'<path d="M{points}" fill="none" stroke="{colours[policy]}" stroke-width="2" stroke-linejoin="round"/>')
+        out += legend_entry(colours, left + index * 110, policy, label)
+        out.append(polyline(colours, policy, [(x(n), y(ns)) for n, ns in zip(counts, lines[policy])]))
     # Name each line at its end, nudged apart where the ends meet.
     previous = 0
     for policy in sorted(FORMATS, key=lambda name: -lines[name][-1]):
         end = y(lines[policy][-1])
         previous = max(end + 4, previous + 15)
-        out.append(f'<circle cx="{x(32):.1f}" cy="{end:.1f}" r="4" fill="{colours[policy]}" '
-                   f'stroke="{colours["surface"]}" stroke-width="2"/>')
+        out.append(dot(colours, policy, x(32), end))
         out.append(text(x(32) + 10, previous, f"{FORMATS[policy]} {lines[policy][-1]:.0f}", "ink"))
     return "\n".join([*out, "</svg>", ""])
 
@@ -235,7 +264,7 @@ def write_results(one_way, alone, out):
     files = {name: csv_text(rows) for name, rows in tables.items()}
     for family in FAMILIES.values():
         for statistic, (_, suffix) in CHARTS.items():
-            for theme, colours in (("light", LIGHT), ("dark", DARK)):
+            for theme, colours in THEMES:
                 files[f"{family}{suffix}-{theme}.svg"] = chart(cells, family, statistic, colours)
     page = results_page.page(lambda name: files[name] if name in files else (out / name).read_text(), out.name)
     out.mkdir(exist_ok=True)
@@ -284,6 +313,7 @@ def self_test():
             "run,sender,receiver,records,bytes_copied,bytes_packed,copy_p50_ns,copy_p99_ns,"
             "packed_p50_ns,packed_p99_ns,saving_p99_ns,verdict\n1,4,5,3,72,64,200,220,160,176,44,pack\n")
         (out / "core-to-core.csv").write_text(",\n45.5,\n")
+        (out / "queue.csv").write_text("test,size,format,load,reader_work,rows\n")     # no sizes, no tables
 
     def refused(message, *arguments):
         try:
@@ -322,7 +352,7 @@ def self_test():
         assert all((page.parent / link).is_file()
                    for link in re.findall(r'(?:src|srcset)="([^"]+)"', page.read_text()))
         written = contents(out.parent)
-        assert len(written) == 3 + 4 + 16 + 1
+        assert len(written) == 4 + 4 + 16 + 1
         refused("pack-unpack.csv", [both], [alone(folder / "stream.json", ("stream",))], out)
         refused("both directions", [one_way(folder / "one.json", ("1to2",), ("1to2",))], [timed], out)
         refused("lacks a direction", [one_way(folder / "crossed.json", ("1to2",), ("2to1",))], [timed], out)

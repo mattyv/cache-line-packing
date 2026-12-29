@@ -11,7 +11,7 @@ The clock starts before the copy or the packing. It stops when the receiver has 
 
 ## Edit
 
-Change [`my_record.h`](../my_record.h) and nothing else. It has these parts:
+Change [`bench/my_record.h`](../bench/my_record.h) and nothing else. It has these parts:
 
 | Part | Put here |
 |---|---|

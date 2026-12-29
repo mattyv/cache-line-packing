@@ -188,7 +188,7 @@ flowchart TD
 
 ## A small transport
 
-The codec only writes and reads bytes. The flags in these diagrams belong to the transport. This program is the smallest such transport: one message at a time, one flag written by the sender and one by the receiver. The [benchmark](../ping_pong.cpp) uses the same protocol.
+The codec only writes and reads bytes. The flags in these diagrams belong to the transport. This program is the smallest such transport: one message at a time, one flag written by the sender and one by the receiver. The [benchmark](../bench/ping_pong.cpp) uses the same protocol.
 
 <!-- example: mailbox.cpp -->
 ```cpp

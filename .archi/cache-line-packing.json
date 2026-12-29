@@ -1,0 +1,4019 @@
+{
+  "version": 1,
+  "bundleId": "6d341772-eed9-46eb-b148-9650cd7247a4",
+  "revision": {
+    "number": 1,
+    "updatedAt": "2026-12-29T03:54:03.795Z",
+    "summary": "Bundle created"
+  },
+  "diagrams": [
+    {
+      "id": "just-linepack-h",
+      "name": "just linepack.h",
+      "type": "overview",
+      "origin": "llm",
+      "generation": {
+        "focus": "just linepack.h",
+        "customScenario": true
+      },
+      "doc": {
+        "type": "overview",
+        "autoLayoutApplied": true,
+        "nodes": [
+          {
+            "id": "sender",
+            "label": "Sending Application\nProduces batches of small records",
+            "files": [
+              "docs/examples/mailbox.cpp"
+            ],
+            "group": "senders",
+            "x": 221.5,
+            "y": 42
+          },
+          {
+            "id": "schema",
+            "label": "Record Schema\nClaims how each field behaves",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "compile",
+            "x": 52,
+            "y": 249
+          },
+          {
+            "id": "planner",
+            "label": "Layout Planner\nFits records into 64-byte lines",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "compile",
+            "x": 50,
+            "y": 404
+          },
+          {
+            "id": "encoder",
+            "label": "Encoder\nPacks records or copies raw",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "runtime",
+            "x": 368.5,
+            "y": 611
+          },
+          {
+            "id": "message",
+            "label": "Message\nBytes, record count, packed flag",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "runtime",
+            "x": 348.5,
+            "y": 766
+          },
+          {
+            "id": "decoder",
+            "label": "Decoder\nChecks size and rebuilds records",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "runtime",
+            "x": 235.5,
+            "y": 921
+          },
+          {
+            "id": "receiver",
+            "label": "Receiving Application\nUses the original records",
+            "files": [
+              "docs/examples/mailbox.cpp"
+            ],
+            "group": "receivers",
+            "x": 221.5,
+            "y": 1128
+          }
+        ],
+        "edges": [
+          {
+            "from": "sender",
+            "to": "schema",
+            "label": "declares fields and claims",
+            "vertices": [
+              {
+                "x": 240,
+                "y": 144
+              },
+              {
+                "x": 240,
+                "y": 183.5
+              },
+              {
+                "x": 240,
+                "y": 223
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.6348230791696323,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "schema",
+            "to": "planner",
+            "label": "supplies column widths",
+            "vertices": [
+              {
+                "x": 240,
+                "y": 364.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.5,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "planner",
+            "to": "encoder",
+            "label": "fixes the write layout",
+            "vertices": [
+              {
+                "x": 353,
+                "y": 506
+              },
+              {
+                "x": 353,
+                "y": 545.5
+              },
+              {
+                "x": 353,
+                "y": 585
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.4475862945077641,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "planner",
+            "to": "decoder",
+            "label": "fixes the same read layout",
+            "vertices": [
+              {
+                "x": 182.5,
+                "y": 506
+              },
+              {
+                "x": 182.5,
+                "y": 545.5
+              },
+              {
+                "x": 182.5,
+                "y": 585
+              },
+              {
+                "x": 182.5,
+                "y": 649
+              },
+              {
+                "x": 182.5,
+                "y": 726.5
+              },
+              {
+                "x": 182.5,
+                "y": 804
+              },
+              {
+                "x": 182.5,
+                "y": 881.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.4786697578426326,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "sender",
+            "to": "encoder",
+            "label": "passes a batch of records",
+            "vertices": [
+              {
+                "x": 598,
+                "y": 144
+              },
+              {
+                "x": 598,
+                "y": 183.5
+              },
+              {
+                "x": 598,
+                "y": 223
+              },
+              {
+                "x": 598,
+                "y": 287
+              },
+              {
+                "x": 598,
+                "y": 364.5
+              },
+              {
+                "x": 598,
+                "y": 442
+              },
+              {
+                "x": 598,
+                "y": 506
+              },
+              {
+                "x": 598,
+                "y": 545.5
+              },
+              {
+                "x": 598,
+                "y": 585
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.5361247138541069,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "encoder",
+            "to": "message",
+            "label": "produces packed or raw",
+            "vertices": [
+              {
+                "x": 524.5,
+                "y": 726.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.5,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "message",
+            "to": "decoder",
+            "label": "is carried by app's transport",
+            "vertices": [
+              {
+                "x": 524.5,
+                "y": 881.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.36126694688921857,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "decoder",
+            "to": "receiver",
+            "label": "returns the original records",
+            "vertices": [
+              {
+                "x": 411.5,
+                "y": 1023
+              },
+              {
+                "x": 411.5,
+                "y": 1062.5
+              },
+              {
+                "x": 411.5,
+                "y": 1102
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.5,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          }
+        ],
+        "groups": [
+          {
+            "id": "senders",
+            "label": "Sender",
+            "labelPosition": {
+              "x": 14,
+              "y": 6
+            }
+          },
+          {
+            "id": "compile",
+            "label": "linepack.h: decided at compile time",
+            "labelPosition": {
+              "x": 14,
+              "y": 6
+            }
+          },
+          {
+            "id": "runtime",
+            "label": "linepack.h: runs per message",
+            "labelPosition": {
+              "x": 14,
+              "y": 6
+            }
+          },
+          {
+            "id": "receivers",
+            "label": "Receiver",
+            "labelPosition": {
+              "x": 14,
+              "y": 6
+            }
+          }
+        ],
+        "comments": {
+          "__diagram__": [{ "id": "tour-ov-0", "ts": 0, "text": "Start here. This library shrinks batches of small records so they occupy fewer cache lines, the 64-byte chunks in which a processor moves memory. Follow a batch from the sender, through packing, to the receiver. The library only prepares and reads the bytes; the application carries them across." }],
+          "senders": [{ "id": "tour-ov-g1", "ts": 0, "text": "The application that has records to send. It owns the memory buffer and decides when to send." }],
+          "compile": [{ "id": "tour-ov-g2", "ts": 0, "text": "These decisions are made once, while the program is being built. Both sides use the same description, so they agree on the layout and never send it with the data." }],
+          "runtime": [{ "id": "tour-ov-g3", "ts": 0, "text": "This work happens for every message. A batch that cannot be packed still gets through, because the library sends an ordinary copy instead." }],
+          "receivers": [{ "id": "tour-ov-g4", "ts": 0, "text": "The application that uses the records. It reads packed and unpacked messages the same way." }],
+          "sender": [{ "id": "tour-ov-1", "ts": 0, "text": "The sender starts with a batch of small records, such as sensor readings. In the project's mailbox example, eight readings take 192 bytes as they stand and 64 bytes once packed." }],
+          "schema": [{ "id": "tour-ov-2", "ts": 0, "text": "The schema is the author's description of each field, such as \"never above 1000\" or \"close to the first value\". These claims are where most of the space saving comes from: a small range needs fewer bits. The library checks every claim as it packs." }],
+          "planner": [{ "id": "tour-ov-3", "ts": 0, "text": "The planner turns the schema into a fixed position for every field and works out how many records fit in 64 bytes. It runs while the program is being built, so a schema whose single record cannot fit stops the build." }],
+          "encoder": [{ "id": "tour-ov-4", "ts": 0, "text": "The encoder packs a batch when that saves at least one 64-byte line and the sender's settings allow it. Otherwise, or if any value breaks its claim, it copies the whole batch unchanged. A wrong claim costs space, never data." }],
+          "message": [{ "id": "tour-ov-5", "ts": 0, "text": "A message is the encoder's result: where the bytes are, how many records they hold, and whether they are packed. It points at the sender's buffer and does not own it. The application must keep that buffer intact until the receiver finishes." }],
+          "decoder": [{ "id": "tour-ov-6", "ts": 0, "text": "The decoder first checks that the byte size matches the record count, and refuses the message if it does not. It then rebuilds each record from the packed or unpacked bytes." }],
+          "receiver": [{ "id": "tour-ov-7", "ts": 0, "text": "The receiver gets the original field values back, whichever form the message took. In the mailbox example it adds up the temperatures, then tells the sender that the buffer is free to reuse." }]
+        }
+      }
+    },
+    {
+      "id": "just-linepack-h-2",
+      "name": "just linepack.h 2",
+      "type": "architecture",
+      "origin": "llm",
+      "generation": {
+        "focus": "just linepack.h",
+        "customScenario": true
+      },
+      "doc": {
+        "type": "architecture",
+        "autoLayoutApplied": true,
+        "nodes": [
+          {
+            "id": "members",
+            "label": "Record Declaration\nNames every record field",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "schema",
+            "x": 240.5,
+            "y": 197
+          },
+          {
+            "id": "columns",
+            "label": "Column Vocabulary\nClaims each field's value range",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "schema",
+            "x": 739,
+            "y": 42
+          },
+          {
+            "id": "tuner",
+            "label": "Width Tuner\nShares spare bytes among columns",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "schema",
+            "x": 906.5,
+            "y": 197
+          },
+          {
+            "id": "checks",
+            "label": "Schema Checks\nRejects invalid columns at compile time",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "planning",
+            "x": 604.5,
+            "y": 404
+          },
+          {
+            "id": "layout",
+            "label": "Line Layout\nPlaces fields within 64 bytes",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "planning",
+            "x": 614.5,
+            "y": 585
+          },
+          {
+            "id": "report",
+            "label": "Schema Report\nHelps authors choose columns",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "planning",
+            "x": 42,
+            "y": 740
+          },
+          {
+            "id": "packcounts",
+            "label": "Pack Counts\nCalibrated packing choice per count",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "sending",
+            "x": 1887.5,
+            "y": 585
+          },
+          {
+            "id": "encoder",
+            "label": "Message Encoder\nPacks or falls back to raw",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "sending",
+            "x": 1893.5,
+            "y": 740
+          },
+          {
+            "id": "packer",
+            "label": "Line Packer\nChecks and packs one line",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "sending",
+            "x": 1696.5,
+            "y": 947
+          },
+          {
+            "id": "message",
+            "label": "Message\nHolds bytes, count, packed flag",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "wire",
+            "x": 914,
+            "y": 947
+          },
+          {
+            "id": "bits",
+            "label": "Bit Storage\nLoads and stores bit fields",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "wire",
+            "x": 983.5,
+            "y": 1490
+          },
+          {
+            "id": "reader",
+            "label": "Message Reader\nValidates, then visits or decodes",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "receiving",
+            "x": 462,
+            "y": 1154
+          },
+          {
+            "id": "unpacker",
+            "label": "Line Unpacker\nRebuilds records from one line",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "receiving",
+            "x": 397.5,
+            "y": 1309
+          }
+        ],
+        "edges": [
+          {
+            "from": "members",
+            "to": "checks",
+            "label": "supplies field types",
+            "vertices": [
+              {
+                "x": 428.5,
+                "y": 299
+              },
+              {
+                "x": 428.5,
+                "y": 338.5
+              },
+              {
+                "x": 428.5,
+                "y": 378
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.23090167042734544,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "columns",
+            "to": "tuner",
+            "label": "supplies minimum widths",
+            "vertices": [
+              {
+                "x": 1096.5,
+                "y": 157.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.704266523872538,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "columns",
+            "to": "checks",
+            "label": "supplies fixed column claims",
+            "vertices": [
+              {
+                "x": 761.5,
+                "y": 157.5
+              },
+              {
+                "x": 761.5,
+                "y": 235
+              },
+              {
+                "x": 761.5,
+                "y": 299
+              },
+              {
+                "x": 761.5,
+                "y": 338.5
+              },
+              {
+                "x": 761.5,
+                "y": 378
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.4990014956306544,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "tuner",
+            "to": "checks",
+            "label": "supplies widened columns",
+            "vertices": [
+              {
+                "x": 1096.5,
+                "y": 299
+              },
+              {
+                "x": 1096.5,
+                "y": 338.5
+              },
+              {
+                "x": 1096.5,
+                "y": 378
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.28427312827275997,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "checks",
+            "to": "layout",
+            "label": "passes valid column specs",
+            "vertices": [
+              {
+                "x": 794.5,
+                "y": 519.5
+              },
+              {
+                "x": 794.5,
+                "y": 559
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.3761904761904762,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "layout",
+            "to": "encoder",
+            "label": "tells whether packing saves lines",
+            "vertices": [
+              {
+                "x": 1057.5,
+                "y": 700.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.1428649857000422,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "layout",
+            "to": "packer",
+            "label": "supplies write offsets",
+            "vertices": [
+              {
+                "x": 898.5,
+                "y": 700.5
+              },
+              {
+                "x": 898.5,
+                "y": 778
+              },
+              {
+                "x": 898.5,
+                "y": 842
+              },
+              {
+                "x": 1675,
+                "y": 881.5
+              },
+              {
+                "x": 1675,
+                "y": 921
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.13003879232756987,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "layout",
+            "to": "unpacker",
+            "label": "supplies read offsets",
+            "vertices": [
+              {
+                "x": 436,
+                "y": 700.5
+              },
+              {
+                "x": 436,
+                "y": 778
+              },
+              {
+                "x": 436,
+                "y": 842
+              },
+              {
+                "x": 436,
+                "y": 881.5
+              },
+              {
+                "x": 436,
+                "y": 921
+              },
+              {
+                "x": 436,
+                "y": 985
+              },
+              {
+                "x": 436,
+                "y": 1049
+              },
+              {
+                "x": 436,
+                "y": 1088.5
+              },
+              {
+                "x": 436,
+                "y": 1128
+              },
+              {
+                "x": 436,
+                "y": 1192
+              },
+              {
+                "x": 436,
+                "y": 1269.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.5594580142696006,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "layout",
+            "to": "report",
+            "label": "supplies widths and stride",
+            "vertices": [
+              {
+                "x": 226,
+                "y": 700.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.9084786642559886,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "report",
+            "to": "packer",
+            "label": "trial-packs sample records",
+            "vertices": [
+              {
+                "x": 226,
+                "y": 842
+              },
+              {
+                "x": 1544,
+                "y": 881.5
+              },
+              {
+                "x": 1544,
+                "y": 921
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.8732939305903524,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "packcounts",
+            "to": "encoder",
+            "label": "allows or vetoes packing",
+            "vertices": [
+              {
+                "x": 2077.5,
+                "y": 700.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.5,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "encoder",
+            "to": "packer",
+            "label": "sends records per line",
+            "vertices": [
+              {
+                "x": 2218,
+                "y": 842
+              },
+              {
+                "x": 2218,
+                "y": 881.5
+              },
+              {
+                "x": 2218,
+                "y": 921
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.3021630797852239,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "packer",
+            "to": "encoder",
+            "label": "returns packed or unfit",
+            "vertices": [
+              {
+                "x": 1794,
+                "y": 921
+              },
+              {
+                "x": 1794,
+                "y": 881.5
+              },
+              {
+                "x": 1794,
+                "y": 842
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.328244504235843,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "packer",
+            "to": "bits",
+            "label": "stores fields through",
+            "vertices": [
+              {
+                "x": 1860.5,
+                "y": 1049
+              },
+              {
+                "x": 1209,
+                "y": 1088.5
+              },
+              {
+                "x": 1209,
+                "y": 1128
+              },
+              {
+                "x": 1209,
+                "y": 1192
+              },
+              {
+                "x": 1209,
+                "y": 1269.5
+              },
+              {
+                "x": 1209,
+                "y": 1347
+              },
+              {
+                "x": 1209,
+                "y": 1411
+              },
+              {
+                "x": 1209,
+                "y": 1450.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.7896583447295209,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "encoder",
+            "to": "message",
+            "label": "produces packed or raw",
+            "vertices": [
+              {
+                "x": 2008,
+                "y": 842
+              },
+              {
+                "x": 2008,
+                "y": 881.5
+              },
+              {
+                "x": 2008,
+                "y": 921
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.0896033303414227,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "message",
+            "to": "reader",
+            "label": "delivers bytes and count",
+            "vertices": [
+              {
+                "x": 1086,
+                "y": 1049
+              },
+              {
+                "x": 1086,
+                "y": 1088.5
+              },
+              {
+                "x": 1086,
+                "y": 1128
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.18627071090324743,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "reader",
+            "to": "unpacker",
+            "label": "passes each packed line",
+            "vertices": [
+              {
+                "x": 652,
+                "y": 1269.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.4345898451922973,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "unpacker",
+            "to": "bits",
+            "label": "loads fields through",
+            "vertices": [
+              {
+                "x": 587.5,
+                "y": 1411
+              },
+              {
+                "x": 1048.5,
+                "y": 1450.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.8788948401344361,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          }
+        ],
+        "groups": [
+          {
+            "id": "schema",
+            "label": "Schema declaration",
+            "labelPosition": {
+              "x": 12,
+              "y": 7
+            }
+          },
+          {
+            "id": "planning",
+            "label": "Compile-time planning",
+            "labelPosition": {
+              "x": 12,
+              "y": 7
+            }
+          },
+          {
+            "id": "sending",
+            "label": "Sending",
+            "labelPosition": {
+              "x": 12,
+              "y": 7
+            }
+          },
+          {
+            "id": "wire",
+            "label": "Wire representation",
+            "labelPosition": {
+              "x": 14,
+              "y": 6
+            }
+          },
+          {
+            "id": "receiving",
+            "label": "Receiving",
+            "labelPosition": {
+              "x": 14,
+              "y": 6
+            }
+          }
+        ],
+        "comments": {
+          "__diagram__": [{ "id": "tour-ar-0", "ts": 0, "text": "This view opens up the library. Read it in three parts: describe the records, plan the layout, then pack and unpack. The first two parts finish while the program is being built; packing and unpacking run for each message." }],
+          "schema": [{ "id": "tour-ar-g1", "ts": 0, "text": "Everything the author writes down: which fields exist and what values each may hold." }],
+          "planning": [{ "id": "tour-ar-g2", "ts": 0, "text": "The library checks the author's description and turns it into fixed positions. Mistakes in the description surface here as build errors, before any message is sent." }],
+          "sending": [{ "id": "tour-ar-g3", "ts": 0, "text": "The sending side decides whether to pack, then fills one 64-byte line at a time." }],
+          "wire": [{ "id": "tour-ar-g4", "ts": 0, "text": "What passes between the two sides, and the shared tools that read and write small groups of bits." }],
+          "receiving": [{ "id": "tour-ar-g5", "ts": 0, "text": "The receiving side checks each message before it rebuilds any records." }],
+          "members": [{ "id": "tour-ar-1", "ts": 0, "text": "The author lists every field of a record once, in order. The library needs this list to reach each field. Leaving a field out stops the build, so none can be dropped by accident." }],
+          "columns": [{ "id": "tour-ar-2", "ts": 0, "text": "A column is a claim about one field's values. A field can keep its full size, use fewer bits, store only its difference from the first record in the line, or be stored once when every record shares it. Tighter claims can fit more records in a line, but reject more values." }],
+          "tuner": [{ "id": "tour-ar-3", "ts": 0, "text": "The tuner is optional. Given the batch size the sender usually sends, it hands spare space to the columns marked as flexible. Wider columns accept more values, so fewer batches need a plain copy." }],
+          "checks": [{ "id": "tour-ar-4", "ts": 0, "text": "These checks reject a schema that makes no sense, such as a column wider than its field. They run while the program is being built, and the error message explains the mistake." }],
+          "layout": [{ "id": "tour-ar-5", "ts": 0, "text": "The layout gives every field a fixed place in the 64-byte line. Records sit at the front, and values stored once per line sit at the end. It also tells the encoder whether a given batch would use fewer lines." }],
+          "report": [{ "id": "tour-ar-6", "ts": 0, "text": "The report helps an author choose columns; sending and receiving do not need it. It shows how much space each column takes, how much must go to fit more records, and which column first rejects sample data." }],
+          "packcounts": [{ "id": "tour-ar-7", "ts": 0, "text": "Saving a line does not always save time. This setting lets the sender say which batch sizes are worth packing, based on measurements from the actual machine. By default it allows every size." }],
+          "encoder": [{ "id": "tour-ar-8", "ts": 0, "text": "The encoder chooses for the whole batch: pack it or copy it. It packs only if that saves a line and the batch size is allowed. If any line fails, it starts again with a plain copy, so a message is never half packed." }],
+          "packer": [{ "id": "tour-ar-9", "ts": 0, "text": "The packer writes a group of records into one line and tests the values against their claims. It stops at the first value that does not fit and reports failure." }],
+          "bits": [{ "id": "tour-ar-10", "ts": 0, "text": "Fields can start and end partway through a byte, but memory is written in whole bytes. These helpers handle that detail for both sides, so the rest of the library can think in whole fields." }],
+          "message": [{ "id": "tour-ar-11", "ts": 0, "text": "The message holds the location of the bytes, the record count and the packed-or-not flag. The library does not write the count or flag into the bytes, so the application must deliver them too." }],
+          "reader": [{ "id": "tour-ar-12", "ts": 0, "text": "The reader refuses a message whose size does not match its count. It then either hands records to the application one at a time or fills an array supplied by the application." }],
+          "unpacker": [{ "id": "tour-ar-13", "ts": 0, "text": "The unpacker reverses the packer. It reads each field from its fixed place, adds back the first record's value where only a difference was stored, and rebuilds the record." }]
+        }
+      }
+    },
+    {
+      "id": "just-linepack-h-3",
+      "name": "just linepack.h 3",
+      "type": "flow",
+      "origin": "llm",
+      "generation": {
+        "focus": "just linepack.h",
+        "customScenario": true
+      },
+      "doc": {
+        "type": "flow",
+        "autoLayoutApplied": true,
+        "nodes": [
+          {
+            "id": "start",
+            "label": "Encode records into buffer",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "checks",
+            "x": 168,
+            "y": 42
+          },
+          {
+            "id": "room",
+            "label": "Records present, raw copy fits?",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "checks",
+            "x": 148,
+            "y": 150,
+            "shape": "decision"
+          },
+          {
+            "id": "empty",
+            "label": "Return empty message",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "checks",
+            "x": 64,
+            "y": 285
+          },
+          {
+            "id": "worth",
+            "label": "Saves a line, count allowed?",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "checks",
+            "x": 288,
+            "y": 285,
+            "shape": "decision"
+          },
+          {
+            "id": "pack",
+            "label": "Pack next 64-byte line",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "build",
+            "x": 200,
+            "y": 472
+          },
+          {
+            "id": "fits",
+            "label": "Every value fits its column?",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "build",
+            "x": 89.5,
+            "y": 607,
+            "shape": "decision"
+          },
+          {
+            "id": "more",
+            "label": "More records left?",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "build",
+            "x": 216,
+            "y": 742,
+            "shape": "decision"
+          },
+          {
+            "id": "raw",
+            "label": "Copy whole message raw",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "build",
+            "x": 424,
+            "y": 742
+          },
+          {
+            "id": "msg",
+            "label": "Return bytes, count, packed flag",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "build",
+            "x": 272,
+            "y": 877
+          },
+          {
+            "id": "valid",
+            "label": "Size, count and room valid?",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "read",
+            "x": 292,
+            "y": 1064,
+            "shape": "decision"
+          },
+          {
+            "id": "refuse",
+            "label": "Return false",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "read",
+            "x": 167.5,
+            "y": 1199
+          },
+          {
+            "id": "form",
+            "label": "Message packed?",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "read",
+            "x": 432,
+            "y": 1199,
+            "shape": "decision"
+          },
+          {
+            "id": "unpack",
+            "label": "Rebuild records line by line",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "read",
+            "x": 247,
+            "y": 1334
+          },
+          {
+            "id": "rawread",
+            "label": "Read records from raw bytes",
+            "files": [
+              "linepack.h"
+            ],
+            "group": "read",
+            "x": 535,
+            "y": 1334
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "room",
+            "vertices": [
+              {
+                "x": 288,
+                "y": 124
+              }
+            ]
+          },
+          {
+            "from": "room",
+            "to": "empty",
+            "label": "no",
+            "vertices": [
+              {
+                "x": 160,
+                "y": 245.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.6819150520034789,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "room",
+            "to": "worth",
+            "label": "yes",
+            "vertices": [
+              {
+                "x": 416,
+                "y": 245.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.6819150520034788,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "worth",
+            "to": "pack",
+            "label": "yes",
+            "vertices": [
+              {
+                "x": 304,
+                "y": 367
+              },
+              {
+                "x": 304,
+                "y": 406.5
+              },
+              {
+                "x": 304,
+                "y": 446
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.6027090126411591,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "worth",
+            "to": "raw",
+            "label": "no",
+            "vertices": [
+              {
+                "x": 599,
+                "y": 367
+              },
+              {
+                "x": 599,
+                "y": 406.5
+              },
+              {
+                "x": 599,
+                "y": 446
+              },
+              {
+                "x": 599,
+                "y": 500
+              },
+              {
+                "x": 599,
+                "y": 567.5
+              },
+              {
+                "x": 599,
+                "y": 635
+              },
+              {
+                "x": 599,
+                "y": 702.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.6031979968247907,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "pack",
+            "to": "fits",
+            "vertices": [
+              {
+                "x": 217.5,
+                "y": 567.5
+              }
+            ]
+          },
+          {
+            "from": "fits",
+            "to": "more",
+            "label": "yes",
+            "vertices": [
+              {
+                "x": 156.5,
+                "y": 702.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.35933153218505326,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "fits",
+            "to": "raw",
+            "label": "no, abandon packing",
+            "vertices": [
+              {
+                "x": 329.5,
+                "y": 702.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.38412489083192525,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "more",
+            "to": "pack",
+            "label": "yes",
+            "vertices": [
+              {
+                "x": 467.5,
+                "y": 702.5
+              },
+              {
+                "x": 467.5,
+                "y": 635
+              },
+              {
+                "x": 467.5,
+                "y": 567.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.5,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "more",
+            "to": "msg",
+            "label": "no, packed = true",
+            "vertices": [
+              {
+                "x": 304,
+                "y": 837.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.3404484122775181,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "raw",
+            "to": "msg",
+            "label": "packed = false",
+            "vertices": [
+              {
+                "x": 528,
+                "y": 837.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.3404484122775181,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "msg",
+            "to": "valid",
+            "label": "caller transports message",
+            "vertices": [
+              {
+                "x": 416,
+                "y": 959
+              },
+              {
+                "x": 416,
+                "y": 998.5
+              },
+              {
+                "x": 416,
+                "y": 1038
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.5,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "valid",
+            "to": "refuse",
+            "label": "no",
+            "vertices": [
+              {
+                "x": 252.5,
+                "y": 1159.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.723797097326584,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "valid",
+            "to": "form",
+            "label": "yes",
+            "vertices": [
+              {
+                "x": 517,
+                "y": 1159.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.6428182537509641,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "form",
+            "to": "unpack",
+            "label": "yes",
+            "vertices": [
+              {
+                "x": 375,
+                "y": 1294.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.6996352197744958,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          {
+            "from": "form",
+            "to": "rawread",
+            "label": "no",
+            "vertices": [
+              {
+                "x": 659,
+                "y": 1294.5
+              }
+            ],
+            "labelPosition": {
+              "distance": 0.6996352197744957,
+              "offset": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          }
+        ],
+        "groups": [
+          {
+            "id": "checks",
+            "label": "Sender Checks",
+            "labelPosition": {
+              "x": 14,
+              "y": 6
+            }
+          },
+          {
+            "id": "build",
+            "label": "Build Message",
+            "labelPosition": {
+              "x": 14,
+              "y": 6
+            }
+          },
+          {
+            "id": "read",
+            "label": "Receiver: Visit or Decode",
+            "labelPosition": {
+              "x": 14,
+              "y": 6
+            }
+          }
+        ],
+        "comments": {
+          "__diagram__": [{ "id": "tour-fl-0", "ts": 0, "text": "This flow follows one batch from the sender's request to the receiver's records. Look for the two routes that lead to a plain copy: packing is not worthwhile, or a value does not fit. Both still deliver the data." }],
+          "checks": [{ "id": "tour-fl-g1", "ts": 0, "text": "Quick questions asked before any packing starts." }],
+          "build": [{ "id": "tour-fl-g2", "ts": 0, "text": "The batch is either packed completely or copied completely. The two forms never mix in one message." }],
+          "read": [{ "id": "tour-fl-g3", "ts": 0, "text": "The receiver checks the message first, then takes the route that matches its form." }],
+          "start": [{ "id": "tour-fl-1", "ts": 0, "text": "The sender supplies a batch of records and a buffer to write into. The buffer should begin on a 64-byte boundary, so that each packed line occupies exactly one cache line." }],
+          "room": [{ "id": "tour-fl-2", "ts": 0, "text": "The batch must contain at least one record, and the buffer must have room for a plain copy. That room is required even if packing would need less, so the fallback always works." }],
+          "empty": [{ "id": "tour-fl-3", "ts": 0, "text": "If either condition fails, the sender gets an empty message and the buffer is untouched. The sender should check for this." }],
+          "worth": [{ "id": "tour-fl-4", "ts": 0, "text": "Packing goes ahead only if it uses fewer 64-byte lines and the sender's settings allow this batch size. Otherwise the batch goes straight to a plain copy." }],
+          "pack": [{ "id": "tour-fl-5", "ts": 0, "text": "The library takes as many records as fit in one line and writes them in their compact form." }],
+          "fits": [{ "id": "tour-fl-6", "ts": 0, "text": "The library tests values against the author's claims as it writes them. One value that does not fit ends packing for the whole batch, including lines already finished." }],
+          "more": [{ "id": "tour-fl-7", "ts": 0, "text": "If records remain, the library fills another line. If not, the packed message is complete." }],
+          "raw": [{ "id": "tour-fl-8", "ts": 0, "text": "The library copies all the records unchanged. The copy starts at the front of the same buffer and replaces any abandoned packing attempt." }],
+          "msg": [{ "id": "tour-fl-9", "ts": 0, "text": "The sender receives the location of the bytes, the record count and whether they are packed. The application then passes all of this to the receiver in its own way." }],
+          "valid": [{ "id": "tour-fl-10", "ts": 0, "text": "The receiver checks that the number of bytes is right for the record count and form. If it wants the records placed in an array, that array must also be large enough. These checks cover sizes only, so they cannot detect altered contents." }],
+          "refuse": [{ "id": "tour-fl-11", "ts": 0, "text": "A message that fails the check is refused, and the receiver gets no records from it." }],
+          "form": [{ "id": "tour-fl-12", "ts": 0, "text": "The packed flag that travelled with the message decides how the bytes are read. The receiving application does not have to choose." }],
+          "unpack": [{ "id": "tour-fl-13", "ts": 0, "text": "For a packed message, the library works through each line and rebuilds the original field values. The receiver can take records one at a time or have them all written to an array." }],
+          "rawread": [{ "id": "tour-fl-14", "ts": 0, "text": "For a plain copy, the records are already in their original form, so the library only copies them out." }]
+        }
+      }
+    },
+    {
+      "name": "just linepack.h 4",
+      "type": "class",
+      "origin": "llm",
+      "generation": {
+        "focus": "just linepack.h",
+        "customScenario": true
+      },
+      "doc": {
+        "type": "class",
+        "nodes": [
+          {
+            "id": "update",
+            "label": "Update",
+            "files": [
+              "bench_common.h",
+              "previous/multi_update.cpp",
+              "results/all-sizes/distribution/bench_common.h"
+            ],
+            "x": 2312,
+            "y": 2696,
+            "members": [
+              "+ count: uint16_t",
+              "+ kind: uint8_t",
+              "+ side: uint8_t",
+              "+ qty: uint32_t",
+              "+ ts: uint64_t",
+              "+ id: uint64_t",
+              "+ val: uint64_t",
+              "+ operator==(const Update&): bool"
+            ]
+          },
+          {
+            "id": "slot",
+            "label": "Slot",
+            "files": [
+              "bench_common.h",
+              "previous/multi_update.cpp",
+              "results/all-sizes/distribution/bench_common.h"
+            ],
+            "x": 3286,
+            "y": 0,
+            "members": [
+              "+ dt: uint16_t",
+              "+ di: int16_t",
+              "+ val: uint32_t",
+              "+ qty: uint16_t",
+              "+ kind: uint8_t",
+              "+ side: uint8_t"
+            ]
+          },
+          {
+            "id": "packed",
+            "label": "Packed",
+            "files": [
+              "bench_common.h",
+              "previous/multi_update.cpp",
+              "results/all-sizes/distribution/bench_common.h"
+            ],
+            "x": 3066,
+            "y": 0,
+            "members": [
+              "+ slots: Slot[4]",
+              "+ ts: uint64_t",
+              "+ id: uint64_t"
+            ]
+          },
+          {
+            "id": "line",
+            "label": "Line",
+            "files": [
+              "bench_common.h",
+              "previous/multi_update.cpp",
+              "results/all-sizes/distribution/bench_common.h"
+            ],
+            "x": 1793,
+            "y": 350,
+            "members": [
+              "+ bytes: unsigned char[64]"
+            ]
+          },
+          {
+            "id": "latencies",
+            "label": "Latencies",
+            "files": [
+              "bench_common.h",
+              "results/all-sizes/distribution/bench_common.h"
+            ],
+            "x": 0,
+            "y": 3046,
+            "members": [
+              "+ bins: array<uint64_t,65536>",
+              "+ count: uint64_t",
+              "+ maximum: uint64_t",
+              "+ record(uint64_t ns): void",
+              "+ percentile(uint64_t rank): uint64_t"
+            ]
+          },
+          {
+            "id": "fields",
+            "label": "Fields",
+            "files": [
+              "direct.h",
+              "results/all-sizes/distribution/direct.h",
+              "results/pod/initial/direct.h"
+            ],
+            "x": 1870,
+            "y": 166,
+            "members": [
+              "+ ts: uint64_t",
+              "+ id: uint64_t",
+              "+ val: uint64_t",
+              "+ qty: uint32_t",
+              "+ kind: uint8_t",
+              "+ side: uint8_t"
+            ]
+          },
+          {
+            "id": "rawline",
+            "label": "RawLine",
+            "files": [
+              "direct.h",
+              "results/all-sizes/distribution/direct.h",
+              "results/pod/initial/direct.h"
+            ],
+            "x": 2578,
+            "y": 1914,
+            "members": [
+              "+ pair: Update[2]"
+            ]
+          },
+          {
+            "id": "inputs",
+            "label": "Inputs «enum»",
+            "files": [
+              "direct.h"
+            ],
+            "x": 308,
+            "y": 3046,
+            "members": [
+              "+ stamped: Inputs",
+              "+ one_ts: Inputs",
+              "+ fail_first: Inputs",
+              "+ fail_last: Inputs",
+              "+ fail_some: Inputs"
+            ]
+          },
+          {
+            "id": "lpbits",
+            "label": "linepack::bits<N>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 2524,
+            "y": 350,
+            "members": []
+          },
+          {
+            "id": "lpsbits",
+            "label": "linepack::sbits<N>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 2780,
+            "y": 1564,
+            "members": []
+          },
+          {
+            "id": "lpdelta",
+            "label": "linepack::delta<Wire,Base>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 2145,
+            "y": 498,
+            "members": []
+          },
+          {
+            "id": "lpsame",
+            "label": "linepack::same<Base>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 2560,
+            "y": 1564,
+            "members": []
+          },
+          {
+            "id": "lprest",
+            "label": "linepack::rest<Wire>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 2340,
+            "y": 1564,
+            "members": []
+          },
+          {
+            "id": "lpinteger",
+            "label": "linepack::detail::integer<F>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 2636,
+            "y": 498,
+            "members": [
+              "+ type: using"
+            ]
+          },
+          {
+            "id": "lpatmost",
+            "label": "linepack::detail::at_most<N,Max>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 2249,
+            "y": 350,
+            "members": []
+          },
+          {
+            "id": "lppackcounts",
+            "label": "linepack::pack_counts",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 1763,
+            "y": 1564,
+            "members": [
+              "+ bits: std::uint64_t",
+              "+ operator[](std::size_t count): bool"
+            ]
+          },
+          {
+            "id": "lpmessage",
+            "label": "linepack::message",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 1187,
+            "y": 1564,
+            "members": [
+              "+ bytes: std::span<const unsigned char>",
+              "+ count: std::size_t",
+              "+ packed: bool",
+              "+ operator bool(): bool"
+            ]
+          },
+          {
+            "id": "lpmode",
+            "label": "linepack::detail::mode «enum»",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 1508,
+            "y": 1564,
+            "members": [
+              "+ plain: mode",
+              "+ relative: mode",
+              "+ shared: mode"
+            ]
+          },
+          {
+            "id": "lpspec",
+            "label": "linepack::detail::spec",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 0,
+            "y": 1712,
+            "members": [
+              "+ how: mode",
+              "+ nbits: unsigned",
+              "+ is_signed: bool",
+              "+ verbatim: bool",
+              "+ base: std::size_t",
+              "+ checked: bool",
+              "+ limit: std::uint64_t"
+            ]
+          },
+          {
+            "id": "lpwidth",
+            "label": "linepack::detail::width",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 1316,
+            "y": 1712,
+            "members": [
+              "+ nbits: unsigned",
+              "+ is_signed: bool"
+            ]
+          },
+          {
+            "id": "lpplacement",
+            "label": "linepack::detail::placement<N>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 2071,
+            "y": 1564,
+            "members": [
+              "+ at: std::array<std::size_t,N>",
+              "+ end: std::size_t"
+            ]
+          },
+          {
+            "id": "lpcolumncheck",
+            "label": "linepack::detail::column_check<C,F>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 1850,
+            "y": 498,
+            "members": [
+              "+ run(): bool"
+            ]
+          },
+          {
+            "id": "lpmembers",
+            "label": "linepack::detail::members<T>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 938,
+            "y": 1564,
+            "members": [
+              "+ type: using"
+            ]
+          },
+          {
+            "id": "lpcodec",
+            "label": "linepack::codec<T,Columns...>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 0,
+            "y": 498,
+            "members": [
+              "+ line_size: std::size_t",
+              "- refs: using",
+              "- indices: using",
+              "- field<I>: using",
+              "- column<I>: using",
+              "- specs: std::array<spec,N>",
+              "- placed: placement<N>",
+              "- stride: std::size_t",
+              "- base_bytes: std::size_t",
+              "- raw_lines(std::size_t count): std::size_t",
+              "+ per_line: std::size_t",
+              "+ packed_lines(std::size_t count): std::size_t",
+              "+ saves_line(std::size_t count): bool",
+              "- layout: std::array<offsets,N>",
+              "- bases_at: std::size_t",
+              "- joins: std::array<bool,N>",
+              "+ zero_slot: slot",
+              "+ encode(std::span<unsigned char> dst, std::span<const T> src, pack_counts pays): message",
+              "+ visit(message m, Sink&& sink): bool",
+              "+ decode(message m, std::span<T> dst): bool",
+              "- can_encode(std::span<unsigned char> dst, std::span<const T> src): bool",
+              "- packed_size(std::size_t count): std::size_t",
+              "- valid_size(message m): bool",
+              "- starts_a_cache_line(std::span<unsigned char> dst): bool",
+              "- copy_raw(message m, std::span<T> dst): void",
+              "- write_raw(std::span<unsigned char> dst, std::span<const T> src): message",
+              "- try_pack(std::span<unsigned char> dst, std::span<const T> src): message",
+              "- visit_raw(message m, Sink& sink): void",
+              "- for_each_line(message m, Use&& use): void",
+              "- visit_packed(message m, Sink& sink): void",
+              "- decode_packed(message m, std::span<T> dst): void",
+              "- put_base(unsigned char* line, const field<I>& value, same<B>*): bool",
+              "- put_base(unsigned char* line, const field<I>& value, delta<W,B>*): bool",
+              "- get_base(const unsigned char* line, same<B>*): field<I>",
+              "- get_base(const unsigned char* line, delta<W,B>*): field<I>",
+              "- put(unsigned char* line, std::size_t j, const field<I>& value, const field<I>& base, std::uint64_t& carry): bool",
+              "- get(const unsigned char* line, std::size_t j): field<I>",
+              "- pack_records(unsigned char* line, std::span<const T> records, Fail&& fail): bool",
+              "+ pack_line(std::span<unsigned char,line_size> line, std::span<const T> records): bool",
+              "- unpack_into(std::span<const unsigned char,line_size> line, std::size_t j, T& record): void",
+              "- unpack_one(std::span<const unsigned char,line_size> line, std::size_t j): T",
+              "+ visit_line(std::span<const unsigned char,line_size> line, std::size_t count, Sink&& sink): bool"
+            ]
+          },
+          {
+            "id": "lpcodecoffsets",
+            "label": "linepack::codec::offsets",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 1021,
+            "y": 498,
+            "members": [
+              "+ bit: std::size_t",
+              "+ base: std::size_t"
+            ]
+          },
+          {
+            "id": "lpcodecslot",
+            "label": "linepack::codec::slot",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 1630,
+            "y": 498,
+            "members": [
+              "+ bit: std::size_t",
+              "+ width: std::size_t"
+            ]
+          },
+          {
+            "id": "lpcodecreport",
+            "label": "linepack::codec::report",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 1243,
+            "y": 498,
+            "members": [
+              "+ stride: std::size_t",
+              "+ width_bits: std::array<unsigned,N>",
+              "+ bits_to_lose(std::size_t records): std::size_t",
+              "+ first_unfit_column(std::span<const T> records): std::size_t"
+            ]
+          },
+          {
+            "id": "lpcodeclossless",
+            "label": "linepack::codec<T>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 460,
+            "y": 498,
+            "members": []
+          },
+          {
+            "id": "lpcodecmiscounted",
+            "label": "linepack::codec<T,Columns...> (miscounted)",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 680,
+            "y": 498,
+            "members": []
+          },
+          {
+            "id": "lplosslesscolumn",
+            "label": "linepack::detail::lossless_column<F>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 288,
+            "y": 1564,
+            "members": [
+              "+ type: using"
+            ]
+          },
+          {
+            "id": "lplossless",
+            "label": "linepack::detail::lossless<T,Refs>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 0,
+            "y": 1564,
+            "members": [
+              "+ type: using"
+            ]
+          },
+          {
+            "id": "lplosslesstype",
+            "label": "linepack::detail::lossless<T,tuple<>>::type",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 590,
+            "y": 1564,
+            "members": []
+          },
+          {
+            "id": "lpfloorof",
+            "label": "linepack::detail::floor_of<C>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 2381,
+            "y": 498,
+            "members": [
+              "+ type: using"
+            ]
+          },
+          {
+            "id": "lpwidened",
+            "label": "linepack::detail::widened<C,N>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 1054,
+            "y": 1712,
+            "members": [
+              "+ type: using"
+            ]
+          },
+          {
+            "id": "lptune",
+            "label": "linepack::detail::tune<Usual,T,Indices,Columns...>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 220,
+            "y": 1712,
+            "members": [
+              "+ refs: using",
+              "+ field<J>: using",
+              "+ line_size: std::size_t",
+              "+ widths: std::array<unsigned,N>",
+              "+ type: using",
+              "+ narrowest: using"
+            ]
+          },
+          {
+            "id": "lptuneunless",
+            "label": "linepack::detail::tune_unless<Refused,Usual,T,Columns...>",
+            "files": [
+              "linepack.h"
+            ],
+            "x": 614,
+            "y": 1712,
+            "members": [
+              "+ type: using"
+            ]
+          },
+          {
+            "id": "pingkind",
+            "label": "Kind «enum»",
+            "files": [
+              "ping_pong.cpp"
+            ],
+            "x": 0,
+            "y": 1914,
+            "members": [
+              "+ empty: Kind",
+              "+ lines: Kind",
+              "+ fields: Kind",
+              "+ generic: Kind",
+              "+ tight: Kind"
+            ]
+          },
+          {
+            "id": "payload",
+            "label": "Payload «enum»",
+            "files": [
+              "ping_pong.cpp"
+            ],
+            "x": 1210,
+            "y": 3046,
+            "members": [
+              "+ empty: Payload",
+              "+ lines: Payload",
+              "+ fields: Payload"
+            ]
+          },
+          {
+            "id": "format",
+            "label": "Format",
+            "files": [
+              "ping_pong.cpp"
+            ],
+            "x": 0,
+            "y": 350,
+            "members": [
+              "+ kind: Kind",
+              "+ write: unsigned (*)(Block&, const Source&, unsigned, bool)",
+              "+ read: unsigned (*)(const Block&)",
+              "+ verify: void (*)(const Block&, const Message&, bool)"
+            ]
+          },
+          {
+            "id": "signals",
+            "label": "Signals",
+            "files": [
+              "ping_pong.cpp",
+              "results/all-sizes/before/ping_pong.cpp",
+              "results/all-sizes/distribution/ping_pong.cpp",
+              "results/mailbox/before/ping_pong.cpp"
+            ],
+            "x": 1043,
+            "y": 2350,
+            "members": [
+              "+ ready: atomic<uint64_t>",
+              "+ ack: atomic<uint64_t>"
+            ]
+          },
+          {
+            "id": "location",
+            "label": "Location",
+            "files": [
+              "ping_pong.cpp",
+              "results/all-sizes/before/ping_pong.cpp",
+              "results/all-sizes/distribution/ping_pong.cpp",
+              "results/mailbox/before/ping_pong.cpp"
+            ],
+            "x": 2029,
+            "y": 350,
+            "members": [
+              "+ data: Block",
+              "+ gap: Line"
+            ]
+          },
+          {
+            "id": "mailbox",
+            "label": "Mailbox",
+            "files": [
+              "ping_pong.cpp",
+              "results/all-sizes/before/ping_pong.cpp",
+              "results/all-sizes/distribution/ping_pong.cpp",
+              "results/mailbox/before/ping_pong.cpp"
+            ],
+            "x": 1536,
+            "y": 1712,
+            "members": [
+              "+ flags: array<Signals,placements>",
+              "+ payload: array<Location,locations>",
+              "+ gap: Line",
+              "+ finish: array<uint64_t,slots>"
+            ]
+          },
+          {
+            "id": "settings",
+            "label": "Settings",
+            "files": [
+              "ping_pong.cpp"
+            ],
+            "x": 528,
+            "y": 3046,
+            "members": [
+              "+ pack: bool",
+              "+ padded: bool",
+              "+ mask: unsigned",
+              "+ placement: unsigned",
+              "+ inputs: Inputs"
+            ]
+          },
+          {
+            "id": "resultkind",
+            "label": "Kind «enum» (archived results)",
+            "files": [
+              "results/ping/ping_pong.cpp",
+              "results/all-sizes/before/ping_pong.cpp",
+              "results/all-sizes/distribution/ping_pong.cpp",
+              "results/mailbox/before/ping_pong.cpp"
+            ],
+            "x": 1430,
+            "y": 3046,
+            "members": [
+              "+ empty: Kind",
+              "+ lines: Kind",
+              "+ fields: Kind"
+            ]
+          },
+          {
+            "id": "resultsettings",
+            "label": "Settings (archived results)",
+            "files": [
+              "results/all-sizes/before/ping_pong.cpp",
+              "results/all-sizes/distribution/ping_pong.cpp",
+              "results/mailbox/before/ping_pong.cpp"
+            ],
+            "x": 748,
+            "y": 3046,
+            "members": [
+              "+ pack: bool",
+              "+ padded: bool",
+              "+ mask: unsigned",
+              "+ placement: unsigned"
+            ]
+          },
+          {
+            "id": "fixedmailbox",
+            "label": "Mailbox (fixed, results/ping)",
+            "files": [
+              "results/ping/ping_pong.cpp"
+            ],
+            "x": 2090,
+            "y": 166,
+            "members": [
+              "+ ready: atomic<uint64_t>",
+              "+ ack: atomic<uint64_t>",
+              "+ data: Block",
+              "+ finish: array<uint64_t,slots>"
+            ]
+          },
+          {
+            "id": "runmode",
+            "label": "Mode «enum»",
+            "files": [
+              "multi_update.cpp"
+            ],
+            "x": 282,
+            "y": 2350,
+            "members": [
+              "+ idle: Mode",
+              "+ verify: Mode",
+              "+ latency: Mode",
+              "+ stream: Mode",
+              "+ diagnostics: Mode",
+              "+ stop: Mode"
+            ]
+          },
+          {
+            "id": "runpath",
+            "label": "Path «enum»",
+            "files": [
+              "multi_update.cpp"
+            ],
+            "x": 502,
+            "y": 2350,
+            "members": [
+              "+ copy: Path",
+              "+ direct: Path",
+              "+ transport: Path"
+            ]
+          },
+          {
+            "id": "ring",
+            "label": "Ring",
+            "files": [
+              "multi_update.cpp"
+            ],
+            "x": 0,
+            "y": 2350,
+            "members": [
+              "+ path: Path",
+              "+ buf: Buffer",
+              "+ job: atomic<Mode>",
+              "+ count: unsigned",
+              "+ total: unsigned",
+              "+ pack: bool",
+              "+ head: atomic<uint64_t>",
+              "+ tail: atomic<uint64_t>",
+              "+ ready: atomic<bool>",
+              "+ go: atomic<bool>",
+              "+ start: array<uint64_t,samples>",
+              "+ finish: array<uint64_t,samples>",
+              "+ head_reads: uint64_t",
+              "+ full: uint64_t",
+              "+ published: uint64_t"
+            ]
+          },
+          {
+            "id": "prevring",
+            "label": "Ring (previous)",
+            "files": [
+              "previous/multi_update.cpp"
+            ],
+            "x": 2081,
+            "y": 1914,
+            "members": [
+              "+ buf: Buffer",
+              "+ head: atomic<uint64_t>",
+              "+ tail: atomic<uint64_t>"
+            ]
+          },
+          {
+            "id": "prevresult",
+            "label": "Result (previous)",
+            "files": [
+              "previous/multi_update.cpp"
+            ],
+            "x": 990,
+            "y": 3046,
+            "members": [
+              "+ rate: double",
+              "+ p50: uint64_t",
+              "+ p99: uint64_t",
+              "+ hash: uint64_t"
+            ]
+          },
+          {
+            "id": "poddelta",
+            "label": "pod::delta<Wire>",
+            "files": [
+              "results/pod/initial/pod_codec.h"
+            ],
+            "x": 1100,
+            "y": 1914,
+            "members": [
+              "+ type: using"
+            ]
+          },
+          {
+            "id": "podmessage",
+            "label": "pod::message",
+            "files": [
+              "results/pod/initial/pod_codec.h"
+            ],
+            "x": 1320,
+            "y": 1914,
+            "members": [
+              "+ bytes: std::span<const unsigned char>",
+              "+ count: std::size_t",
+              "+ packed: bool",
+              "+ operator bool(): bool"
+            ]
+          },
+          {
+            "id": "podstorage",
+            "label": "pod::detail::storage<W>",
+            "files": [
+              "results/pod/initial/pod_codec.h"
+            ],
+            "x": 1641,
+            "y": 1914,
+            "members": [
+              "+ type: using"
+            ]
+          },
+          {
+            "id": "podcodec",
+            "label": "pod::codec<T,Members,Columns...>",
+            "files": [
+              "results/pod/initial/pod_codec.h"
+            ],
+            "x": 440,
+            "y": 1914,
+            "members": [
+              "+ refs: using",
+              "+ line_size: std::size_t",
+              "+ stride: std::size_t",
+              "- indices: using",
+              "- field<I>: using",
+              "- layout: std::array<offsets,N>",
+              "- put(unsigned char* line, std::size_t j, field<I> value, field<I> base): bool",
+              "- get(const unsigned char* line, std::size_t j): field<I>",
+              "+ per_line: std::size_t",
+              "+ pack_line(std::span<unsigned char,64> line, std::span<const T> records): bool",
+              "- unpack_one(std::span<const unsigned char,64> line, std::size_t j): T",
+              "+ visit_line(std::span<const unsigned char,64> line, std::size_t count, Sink&& sink): bool",
+              "+ encode(std::span<unsigned char> dst, std::span<const T> src): message",
+              "+ visit(message m, Sink&& sink): bool",
+              "+ decode(message m, std::span<T> dst): bool"
+            ]
+          },
+          {
+            "id": "podcodecoffsets",
+            "label": "pod::codec::offsets",
+            "files": [
+              "results/pod/initial/pod_codec.h"
+            ],
+            "x": 880,
+            "y": 1914,
+            "members": [
+              "+ slot: std::size_t",
+              "+ base: std::size_t"
+            ]
+          },
+          {
+            "id": "failitem",
+            "label": "Item (fail test)",
+            "files": [
+              "linepack_fail_test.cpp"
+            ],
+            "x": 990,
+            "y": 166,
+            "members": [
+              "+ a: uint32_t",
+              "+ b: uint16_t"
+            ]
+          },
+          {
+            "id": "failraw",
+            "label": "Raw (fail test)",
+            "files": [
+              "linepack_fail_test.cpp"
+            ],
+            "x": 1650,
+            "y": 166,
+            "members": [
+              "+ id: uint32_t",
+              "+ bytes: uint8_t[4]"
+            ]
+          },
+          {
+            "id": "failflag",
+            "label": "Flag (fail test)",
+            "files": [
+              "linepack_fail_test.cpp"
+            ],
+            "x": 770,
+            "y": 166,
+            "members": [
+              "+ f: float",
+              "+ id: uint32_t"
+            ]
+          },
+          {
+            "id": "failblob",
+            "label": "Blob (fail test)",
+            "files": [
+              "linepack_fail_test.cpp"
+            ],
+            "x": 288,
+            "y": 166,
+            "members": [
+              "+ bytes: std::array<uint8_t,4>",
+              "+ id: uint32_t"
+            ]
+          },
+          {
+            "id": "failloose",
+            "label": "Loose (fail test)",
+            "files": [
+              "linepack_fail_test.cpp"
+            ],
+            "x": 1210,
+            "y": 166,
+            "members": [
+              "+ a: uint32_t"
+            ]
+          },
+          {
+            "id": "failderived",
+            "label": "Derived (fail test)",
+            "files": [
+              "linepack_fail_test.cpp"
+            ],
+            "x": 550,
+            "y": 166,
+            "members": []
+          },
+          {
+            "id": "failpair",
+            "label": "Pair (fail test)",
+            "files": [
+              "linepack_fail_test.cpp"
+            ],
+            "x": 1430,
+            "y": 166,
+            "members": [
+              "+ a: uint32_t",
+              "+ b: uint32_t"
+            ]
+          },
+          {
+            "id": "testupdate",
+            "label": "Update (codec tests)",
+            "files": [
+              "linepack_columns_test.cpp",
+              "linepack_tuned_test.cpp"
+            ],
+            "x": 508,
+            "y": 2696,
+            "members": [
+              "+ ts: uint64_t",
+              "+ id: uint64_t",
+              "+ val: uint64_t",
+              "+ qty: uint32_t",
+              "+ kind: uint8_t",
+              "+ side: uint8_t",
+              "+ operator==(const Update&): bool"
+            ]
+          },
+          {
+            "id": "testunit",
+            "label": "Unit «enum»",
+            "files": [
+              "linepack_columns_test.cpp",
+              "linepack_tuned_test.cpp"
+            ],
+            "x": 288,
+            "y": 2696,
+            "members": [
+              "+ celsius: Unit",
+              "+ kelvin: Unit",
+              "+ volts: Unit",
+              "+ amps: Unit"
+            ]
+          },
+          {
+            "id": "testreading",
+            "label": "Reading (codec tests)",
+            "files": [
+              "linepack_columns_test.cpp",
+              "linepack_tuned_test.cpp"
+            ],
+            "x": 0,
+            "y": 2696,
+            "members": [
+              "+ time_us: uint64_t",
+              "+ sensor: uint32_t",
+              "+ value: float",
+              "+ trim: int16_t",
+              "+ ok: bool",
+              "+ unit: Unit",
+              "+ operator==(const Reading&): bool"
+            ]
+          },
+          {
+            "id": "columnspose",
+            "label": "Pose (columns test)",
+            "files": [
+              "linepack_columns_test.cpp"
+            ],
+            "x": 469,
+            "y": 0,
+            "members": [
+              "+ x: double",
+              "+ y: double",
+              "+ z: double",
+              "+ stamp: uint64_t",
+              "+ operator==(const Pose&): bool"
+            ]
+          },
+          {
+            "id": "gapped",
+            "label": "Gapped",
+            "files": [
+              "linepack_columns_test.cpp"
+            ],
+            "x": 781,
+            "y": 350,
+            "members": [
+              "+ a: uint32_t",
+              "+ ok: bool",
+              "+ t: uint64_t",
+              "+ operator==(const Gapped&): bool"
+            ]
+          },
+          {
+            "id": "flagged",
+            "label": "Flagged",
+            "files": [
+              "linepack_columns_test.cpp"
+            ],
+            "x": 2359,
+            "y": 166,
+            "members": [
+              "+ ok: bool",
+              "+ v: double",
+              "+ operator==(const Flagged&): bool"
+            ]
+          },
+          {
+            "id": "columnssample",
+            "label": "Sample (columns test)",
+            "files": [
+              "linepack_columns_test.cpp"
+            ],
+            "x": 738,
+            "y": 0,
+            "members": [
+              "+ live: bool",
+              "+ x: uint16_t",
+              "+ operator==(const Sample&): bool"
+            ]
+          },
+          {
+            "id": "limited",
+            "label": "Limited",
+            "files": [
+              "linepack_columns_test.cpp"
+            ],
+            "x": 1505,
+            "y": 350,
+            "members": [
+              "+ n: uint16_t",
+              "+ c: char",
+              "+ operator==(const Limited&): bool"
+            ]
+          },
+          {
+            "id": "tunedpose",
+            "label": "Pose (tuned test)",
+            "files": [
+              "linepack_tuned_test.cpp"
+            ],
+            "x": 2092,
+            "y": 2696,
+            "members": [
+              "+ x: double",
+              "+ y: double",
+              "+ z: double",
+              "+ stamp: uint64_t"
+            ]
+          },
+          {
+            "id": "ev",
+            "label": "Ev",
+            "files": [
+              "linepack_tuned_test.cpp"
+            ],
+            "x": 1020,
+            "y": 0,
+            "members": [
+              "+ t: uint64_t",
+              "+ a: uint32_t",
+              "+ b: uint16_t",
+              "+ c: uint16_t"
+            ]
+          },
+          {
+            "id": "point",
+            "label": "Point",
+            "files": [
+              "linepack_release_test.cpp",
+              "docs/examples/pack_line.cpp"
+            ],
+            "x": 1861,
+            "y": 1914,
+            "members": [
+              "+ x: uint32_t",
+              "+ y: uint32_t"
+            ]
+          },
+          {
+            "id": "tick",
+            "label": "Tick",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 1072,
+            "y": 2696,
+            "members": [
+              "+ time: uint64_t",
+              "+ id: uint64_t",
+              "+ price: uint64_t",
+              "+ size: uint32_t",
+              "+ kind: uint8_t",
+              "+ side: uint8_t",
+              "+ operator==(const Tick&): bool"
+            ]
+          },
+          {
+            "id": "quote",
+            "label": "Quote",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 2303,
+            "y": 1914,
+            "members": [
+              "+ price: int64_t",
+              "+ volume: uint32_t",
+              "+ symbol: uint32_t",
+              "+ operator==(const Quote&): bool"
+            ]
+          },
+          {
+            "id": "snapshot",
+            "label": "Snapshot",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 1554,
+            "y": 2350,
+            "members": [
+              "+ seq: uint64_t",
+              "+ bid: uint64_t",
+              "+ ask: uint64_t",
+              "+ low: uint64_t",
+              "+ high: uint64_t",
+              "+ last: uint64_t",
+              "+ volume: uint64_t",
+              "+ bid_qty: uint64_t",
+              "+ ask_qty: uint64_t",
+              "+ operator==(const Snapshot&): bool"
+            ]
+          },
+          {
+            "id": "sensorsample",
+            "label": "SensorSample",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 722,
+            "y": 2350,
+            "members": [
+              "+ time_us: uint64_t",
+              "+ channel: uint16_t",
+              "+ temperature: int16_t",
+              "+ volts: float",
+              "+ alarm: bool",
+              "+ operator==(const SensorSample&): bool"
+            ]
+          },
+          {
+            "id": "team",
+            "label": "Team «enum»",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 2344,
+            "y": 2350,
+            "members": [
+              "+ none: Team",
+              "+ red: Team",
+              "+ blue: Team"
+            ]
+          },
+          {
+            "id": "testentity",
+            "label": "Entity (codec test)",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 2564,
+            "y": 2350,
+            "members": [
+              "+ id: uint32_t",
+              "+ x: int32_t",
+              "+ y: int32_t",
+              "+ health: uint8_t",
+              "+ team: Team",
+              "+ tag: char",
+              "+ operator==(const Entity&): bool"
+            ]
+          },
+          {
+            "id": "tracespan",
+            "label": "TraceSpan",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 1561,
+            "y": 2696,
+            "members": [
+              "+ start_ns: uint64_t",
+              "+ duration_ns: uint32_t",
+              "+ thread: uint32_t",
+              "+ phase: char8_t",
+              "+ category: char16_t",
+              "+ code: char32_t",
+              "+ mark: wchar_t",
+              "+ operator==(const TraceSpan&): bool"
+            ]
+          },
+          {
+            "id": "testvertex",
+            "label": "Vertex (codec test)",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 790,
+            "y": 2696,
+            "members": [
+              "+ x: int32_t",
+              "+ y: int32_t",
+              "+ z: int32_t",
+              "+ colour: std::array<uint8_t,4>",
+              "+ face: uint16_t",
+              "+ operator==(const Vertex&): bool"
+            ]
+          },
+          {
+            "id": "stockentry",
+            "label": "shop::stock::Entry",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 1849,
+            "y": 2350,
+            "members": [
+              "+ item: uint32_t",
+              "+ left: uint16_t",
+              "+ operator==(const Entry&): bool"
+            ]
+          },
+          {
+            "id": "warehouse",
+            "label": "Warehouse",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 0,
+            "y": 2916,
+            "members": []
+          },
+          {
+            "id": "warehouseentry",
+            "label": "Warehouse::Entry",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 220,
+            "y": 2916,
+            "members": [
+              "+ item: uint32_t",
+              "+ shelf: uint32_t",
+              "+ operator==(const Entry&): bool"
+            ]
+          },
+          {
+            "id": "signedrec",
+            "label": "Signed",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 1272,
+            "y": 2350,
+            "members": [
+              "+ v: int32_t",
+              "+ w: int64_t",
+              "+ letter: char",
+              "+ level: signed char",
+              "+ operator==(const Signed&): bool"
+            ]
+          },
+          {
+            "id": "mark",
+            "label": "Mark «enum»",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 1838,
+            "y": 1712,
+            "members": [
+              "+ none: Mark",
+              "+ set: Mark"
+            ]
+          },
+          {
+            "id": "testflag",
+            "label": "Flag «enum»",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 2846,
+            "y": 2350,
+            "members": [
+              "+ off: Flag",
+              "+ on: Flag"
+            ]
+          },
+          {
+            "id": "marked",
+            "label": "Marked",
+            "files": [
+              "linepack_codec_test.cpp"
+            ],
+            "x": 2058,
+            "y": 1712,
+            "members": [
+              "+ mark: Mark",
+              "+ shared: Mark",
+              "+ flag: Flag",
+              "+ n: uint64_t",
+              "+ operator==(const Marked&): bool"
+            ]
+          },
+          {
+            "id": "exsample",
+            "label": "Sample (sensor examples)",
+            "files": [
+              "docs/examples/mailbox.cpp",
+              "docs/examples/byte_map.cpp",
+              "docs/examples/index.cpp"
+            ],
+            "x": 2461,
+            "y": 0,
+            "members": [
+              "+ time_us: std::uint64_t",
+              "+ sensor: std::uint32_t",
+              "+ millidegrees: std::int32_t",
+              "+ ok: bool"
+            ]
+          },
+          {
+            "id": "exmailbox",
+            "label": "Mailbox (example)",
+            "files": [
+              "docs/examples/mailbox.cpp"
+            ],
+            "x": 1682,
+            "y": 0,
+            "members": [
+              "+ body: unsigned char[8 * sizeof(Sample)]",
+              "+ message: linepack::message",
+              "+ ready: std::atomic<std::uint64_t>",
+              "+ ack: std::atomic<std::uint64_t>"
+            ]
+          },
+          {
+            "id": "exreportsample",
+            "label": "Sample (report example)",
+            "files": [
+              "docs/examples/report.cpp"
+            ],
+            "x": 2239,
+            "y": 0,
+            "members": [
+              "+ time_us: std::uint64_t",
+              "+ rpm: std::uint32_t",
+              "+ torque: std::int32_t"
+            ]
+          },
+          {
+            "id": "voxel",
+            "label": "Voxel",
+            "files": [
+              "docs/examples/codec.cpp"
+            ],
+            "x": 2814,
+            "y": 2696,
+            "members": [
+              "+ x: std::uint32_t",
+              "+ y: std::uint32_t",
+              "+ z: std::uint32_t",
+              "+ solid: bool",
+              "+ material: std::uint8_t"
+            ]
+          },
+          {
+            "id": "exspan",
+            "label": "Span",
+            "files": [
+              "docs/examples/rest.cpp"
+            ],
+            "x": 2710,
+            "y": 0,
+            "members": [
+              "+ start_ns: std::uint64_t",
+              "+ duration_ns: std::uint64_t",
+              "+ thread: std::uint16_t"
+            ]
+          },
+          {
+            "id": "tile",
+            "label": "Tile",
+            "files": [
+              "docs/examples/sizing.cpp"
+            ],
+            "x": 1341,
+            "y": 2696,
+            "members": [
+              "+ column: std::uint32_t",
+              "+ row: std::uint32_t",
+              "+ kind: std::uint32_t",
+              "+ flags: std::uint32_t"
+            ]
+          },
+          {
+            "id": "suit",
+            "label": "Suit «enum»",
+            "files": [
+              "docs/examples/upto.cpp"
+            ],
+            "x": 2124,
+            "y": 2350,
+            "members": [
+              "+ clubs: Suit",
+              "+ diamonds: Suit",
+              "+ hearts: Suit",
+              "+ spades: Suit"
+            ]
+          },
+          {
+            "id": "card",
+            "label": "Card",
+            "files": [
+              "docs/examples/upto.cpp"
+            ],
+            "x": 249,
+            "y": 0,
+            "members": [
+              "+ rank: std::uint32_t",
+              "+ suit: Suit"
+            ]
+          },
+          {
+            "id": "world",
+            "label": "game::World",
+            "files": [
+              "docs/examples/members.cpp"
+            ],
+            "x": 495,
+            "y": 2916,
+            "members": []
+          },
+          {
+            "id": "particle",
+            "label": "game::World::Particle",
+            "files": [
+              "docs/examples/members.cpp"
+            ],
+            "x": 2791,
+            "y": 1712,
+            "members": [
+              "+ x: std::uint16_t",
+              "+ y: std::uint16_t",
+              "+ colour: std::uint8_t"
+            ]
+          },
+          {
+            "id": "note",
+            "label": "Note",
+            "files": [
+              "docs/examples/visit_line.cpp"
+            ],
+            "x": 2340,
+            "y": 1712,
+            "members": [
+              "+ tick: std::uint32_t",
+              "+ pitch: std::uint8_t",
+              "+ velocity: std::uint8_t"
+            ]
+          },
+          {
+            "id": "key",
+            "label": "Key",
+            "files": [
+              "docs/examples/pack_counts.cpp"
+            ],
+            "x": 1283,
+            "y": 350,
+            "members": [
+              "+ id: std::uint64_t",
+              "+ pressed: std::uint64_t"
+            ]
+          },
+          {
+            "id": "pixel",
+            "label": "Pixel",
+            "files": [
+              "docs/examples/bits.cpp"
+            ],
+            "x": 220,
+            "y": 1914,
+            "members": [
+              "+ red: std::uint16_t",
+              "+ green: std::uint16_t",
+              "+ blue: std::uint16_t"
+            ]
+          },
+          {
+            "id": "event",
+            "label": "Event",
+            "files": [
+              "docs/examples/delta.cpp"
+            ],
+            "x": 1240,
+            "y": 0,
+            "members": [
+              "+ time_ns: std::uint64_t",
+              "+ id: std::uint32_t"
+            ]
+          },
+          {
+            "id": "exentity",
+            "label": "Entity (example)",
+            "files": [
+              "docs/examples/encode.cpp"
+            ],
+            "x": 1462,
+            "y": 0,
+            "members": [
+              "+ id: std::uint32_t",
+              "+ x: std::int32_t",
+              "+ y: std::int32_t",
+              "+ health: std::uint8_t"
+            ]
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "files": [
+              "docs/examples/same.cpp"
+            ],
+            "x": 1863,
+            "y": 2696,
+            "members": [
+              "+ material: std::uint32_t",
+              "+ a: std::uint16_t",
+              "+ b: std::uint16_t",
+              "+ c: std::uint16_t"
+            ]
+          },
+          {
+            "id": "exreading",
+            "label": "Reading (example)",
+            "files": [
+              "docs/examples/tuned.cpp"
+            ],
+            "x": 2017,
+            "y": 0,
+            "members": [
+              "+ time_us: std::uint64_t",
+              "+ channel: std::uint16_t",
+              "+ value: std::int32_t"
+            ]
+          },
+          {
+            "id": "exvertex",
+            "label": "Vertex (example)",
+            "files": [
+              "docs/examples/decode.cpp"
+            ],
+            "x": 0,
+            "y": 166,
+            "members": [
+              "+ x: std::int32_t",
+              "+ y: std::int32_t",
+              "+ z: std::int32_t",
+              "+ rgba: std::array<std::uint8_t,4>"
+            ]
+          },
+          {
+            "id": "call",
+            "label": "Call",
+            "files": [
+              "docs/examples/visit.cpp"
+            ],
+            "x": 0,
+            "y": 0,
+            "members": [
+              "+ start_ns: std::uint64_t",
+              "+ duration_ns: std::uint32_t",
+              "+ function: std::uint16_t"
+            ]
+          },
+          {
+            "id": "velocity",
+            "label": "Velocity",
+            "files": [
+              "docs/examples/sbits.cpp"
+            ],
+            "x": 2594,
+            "y": 2696,
+            "members": [
+              "+ dx: std::int32_t",
+              "+ dy: std::int32_t"
+            ]
+          },
+          {
+            "id": "hit",
+            "label": "Hit",
+            "files": [
+              "docs/examples/message.cpp"
+            ],
+            "x": 1063,
+            "y": 350,
+            "members": [
+              "+ object: std::uint32_t",
+              "+ damage: std::uint16_t"
+            ]
+          },
+          {
+            "id": "frame",
+            "label": "Frame",
+            "files": [
+              "docs/examples/message.cpp"
+            ],
+            "x": 460,
+            "y": 350,
+            "members": [
+              "+ count: std::size_t",
+              "+ packed: bool",
+              "+ body: unsigned char[32 * sizeof(Hit)]"
+            ]
+          },
+          {
+            "id": "packet",
+            "label": "Packet",
+            "files": [
+              "docs/examples/zero_slot.cpp"
+            ],
+            "x": 2562,
+            "y": 1712,
+            "members": [
+              "+ sequence: std::uint32_t",
+              "+ length: std::uint16_t"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "packed",
+            "to": "slot",
+            "label": "slots 4",
+            "kind": "composition"
+          },
+          {
+            "from": "rawline",
+            "to": "update",
+            "label": "pair 2",
+            "kind": "composition"
+          },
+          {
+            "from": "lpspec",
+            "to": "lpmode",
+            "label": "how 1",
+            "kind": "composition"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpspec",
+            "label": "specs 1 per column",
+            "kind": "composition"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpplacement",
+            "label": "placed 1",
+            "kind": "composition"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpcodecoffsets",
+            "label": "layout 1 per column",
+            "kind": "composition"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpcodecslot",
+            "label": "zero_slot 1",
+            "kind": "composition"
+          },
+          {
+            "from": "lpcodecreport",
+            "to": "lpcodec",
+            "label": "reports on enclosing codec",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpmessage",
+            "label": "encodes to, decodes from",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lppackcounts",
+            "label": "encode parameter",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpcolumncheck",
+            "label": "validates columns",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpmembers",
+            "label": "member references",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpinteger",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpdelta",
+            "label": "column",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpsame",
+            "label": "column",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpbits",
+            "label": "column",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpsbits",
+            "label": "column",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "lpatmost",
+            "label": "column",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcolumncheck",
+            "to": "lpwidth",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcolumncheck",
+            "to": "lpdelta",
+            "label": "specialization",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcolumncheck",
+            "to": "lpsame",
+            "label": "specialization",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpplacement",
+            "to": "lpspec",
+            "label": "placed from specs",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodeclossless",
+            "to": "lpcodec",
+            "label": "via lossless<T>::type",
+            "kind": "generalization"
+          },
+          {
+            "from": "lpcodeclossless",
+            "to": "lplossless",
+            "label": "selects base",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodeclossless",
+            "to": "lplosslesstype",
+            "label": "undeclared record",
+            "kind": "generalization"
+          },
+          {
+            "from": "lpcodecmiscounted",
+            "to": "lpcodeclossless",
+            "kind": "generalization"
+          },
+          {
+            "from": "lplossless",
+            "to": "lplosslesscolumn",
+            "kind": "dependency"
+          },
+          {
+            "from": "lplossless",
+            "to": "lpcodec",
+            "label": "names type",
+            "kind": "dependency"
+          },
+          {
+            "from": "lplosslesscolumn",
+            "to": "lpbits",
+            "label": "bool as bits<1>",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpfloorof",
+            "to": "lprest",
+            "label": "specialization",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpfloorof",
+            "to": "lpdelta",
+            "label": "specialization",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpwidened",
+            "to": "lprest",
+            "label": "specialization",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpwidened",
+            "to": "lpdelta",
+            "label": "specialization",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpwidened",
+            "to": "lpbits",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpwidened",
+            "to": "lpsbits",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpwidened",
+            "to": "lpwidth",
+            "kind": "dependency"
+          },
+          {
+            "from": "lptune",
+            "to": "lpfloorof",
+            "kind": "dependency"
+          },
+          {
+            "from": "lptune",
+            "to": "lpwidened",
+            "kind": "dependency"
+          },
+          {
+            "from": "lptune",
+            "to": "lpmembers",
+            "kind": "dependency"
+          },
+          {
+            "from": "lptune",
+            "to": "lpspec",
+            "kind": "dependency"
+          },
+          {
+            "from": "lptune",
+            "to": "lpplacement",
+            "kind": "dependency"
+          },
+          {
+            "from": "lptune",
+            "to": "lpcodec",
+            "label": "chooses type",
+            "kind": "dependency"
+          },
+          {
+            "from": "lptuneunless",
+            "to": "lptune",
+            "kind": "generalization"
+          },
+          {
+            "from": "lptuneunless",
+            "to": "lpcodeclossless",
+            "label": "fallback when refused",
+            "kind": "dependency"
+          },
+          {
+            "from": "format",
+            "to": "pingkind",
+            "label": "kind 1",
+            "kind": "composition"
+          },
+          {
+            "from": "format",
+            "to": "fields",
+            "label": "write parameter",
+            "kind": "dependency"
+          },
+          {
+            "from": "format",
+            "to": "line",
+            "label": "Block parameter",
+            "kind": "dependency"
+          },
+          {
+            "from": "format",
+            "to": "update",
+            "label": "verify parameter",
+            "kind": "dependency"
+          },
+          {
+            "from": "location",
+            "to": "line",
+            "label": "data 16, gap 1",
+            "kind": "composition"
+          },
+          {
+            "from": "mailbox",
+            "to": "signals",
+            "label": "flags 8",
+            "kind": "composition"
+          },
+          {
+            "from": "mailbox",
+            "to": "location",
+            "label": "payload 256",
+            "kind": "composition"
+          },
+          {
+            "from": "mailbox",
+            "to": "line",
+            "label": "gap 1",
+            "kind": "composition"
+          },
+          {
+            "from": "settings",
+            "to": "inputs",
+            "label": "inputs 1",
+            "kind": "composition"
+          },
+          {
+            "from": "fixedmailbox",
+            "to": "line",
+            "label": "data 16",
+            "kind": "composition"
+          },
+          {
+            "from": "ring",
+            "to": "line",
+            "label": "buf 4096",
+            "kind": "composition"
+          },
+          {
+            "from": "ring",
+            "to": "runmode",
+            "label": "job 1",
+            "kind": "composition"
+          },
+          {
+            "from": "ring",
+            "to": "runpath",
+            "label": "path 1",
+            "kind": "composition"
+          },
+          {
+            "from": "prevring",
+            "to": "line",
+            "label": "buf 4096",
+            "kind": "composition"
+          },
+          {
+            "from": "podcodec",
+            "to": "podcodecoffsets",
+            "label": "layout 1 per column",
+            "kind": "composition"
+          },
+          {
+            "from": "podcodec",
+            "to": "podmessage",
+            "label": "encodes to, decodes from",
+            "kind": "dependency"
+          },
+          {
+            "from": "podcodec",
+            "to": "podstorage",
+            "kind": "dependency"
+          },
+          {
+            "from": "podcodec",
+            "to": "poddelta",
+            "label": "column",
+            "kind": "dependency"
+          },
+          {
+            "from": "podstorage",
+            "to": "poddelta",
+            "label": "specialization",
+            "kind": "dependency"
+          },
+          {
+            "from": "podcodec",
+            "to": "fields",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "failderived",
+            "to": "failitem",
+            "kind": "generalization"
+          },
+          {
+            "from": "testreading",
+            "to": "testunit",
+            "label": "unit 1",
+            "kind": "composition"
+          },
+          {
+            "from": "testentity",
+            "to": "team",
+            "label": "team 1",
+            "kind": "composition"
+          },
+          {
+            "from": "marked",
+            "to": "mark",
+            "label": "mark, shared 2",
+            "kind": "composition"
+          },
+          {
+            "from": "marked",
+            "to": "testflag",
+            "label": "flag 1",
+            "kind": "composition"
+          },
+          {
+            "from": "warehouse",
+            "to": "warehouseentry",
+            "label": "nested type",
+            "kind": "dependency"
+          },
+          {
+            "from": "card",
+            "to": "suit",
+            "label": "suit 1",
+            "kind": "composition"
+          },
+          {
+            "from": "world",
+            "to": "particle",
+            "label": "nested type",
+            "kind": "dependency"
+          },
+          {
+            "from": "exmailbox",
+            "to": "lpmessage",
+            "label": "message 1",
+            "kind": "composition"
+          },
+          {
+            "from": "exmailbox",
+            "to": "exsample",
+            "label": "body sized for 8",
+            "kind": "dependency"
+          },
+          {
+            "from": "frame",
+            "to": "hit",
+            "label": "body sized for 32",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "fields",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "failitem",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "failraw",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "failflag",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "failblob",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "failloose",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "failderived",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "failpair",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "testupdate",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "testreading",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "columnspose",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "gapped",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "flagged",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "columnssample",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "limited",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "tunedpose",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "ev",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "point",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "tick",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "quote",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "snapshot",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "sensorsample",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "testentity",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "tracespan",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "testvertex",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "stockentry",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "warehouseentry",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "signedrec",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "marked",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "exsample",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "exreportsample",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "voxel",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "exspan",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "tile",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "card",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "particle",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "note",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "key",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "pixel",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "event",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "exentity",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "triangle",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "exreading",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "exvertex",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "call",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "velocity",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "hit",
+            "label": "record T",
+            "kind": "dependency"
+          },
+          {
+            "from": "lpcodec",
+            "to": "packet",
+            "label": "record T",
+            "kind": "dependency"
+          }
+        ],
+        "groups": [],
+        "comments": {
+          "__diagram__": [{ "id": "tour-cl-0", "ts": 0, "text": "Use this diagram as a reference after the other three. The tour visits only the library parts an author is most likely to meet. The other boxes are the library's internal helpers, or types from elsewhere in the project such as its benchmarks, tests and examples." }],
+          "lpcodec": [{ "id": "tour-cl-1", "ts": 0, "text": "This is the centre of the library. It combines one record type with one claim per field, and provides the packing and unpacking for that pair. Sender and receiver must use the same combination." }],
+          "lpcodeclossless": [{ "id": "tour-cl-2", "ts": 0, "text": "This is the simplest choice: name a record and make no claims. Every field keeps its full range, so no value is ever rejected. Space comes only from removing unused gaps and storing each true-or-false field in one bit." }],
+          "lpbits": [{ "id": "tour-cl-3", "ts": 0, "text": "This claim says a value is zero or more and fits in a chosen number of bits. Ten bits, for example, hold 0 to 1023." }],
+          "lpatmost": [{ "id": "tour-cl-4", "ts": 0, "text": "This supports the claim \"from 0 to a stated maximum\". A maximum of 1000 takes ten bits, and 1001 is rejected even though ten bits could hold it." }],
+          "lpsbits": [{ "id": "tour-cl-5", "ts": 0, "text": "This claim is for small values that may be negative. Twelve bits, for example, hold -2048 to 2047." }],
+          "lpdelta": [{ "id": "tour-cl-6", "ts": 0, "text": "This claim says values stay close to the first one in the same line. The first value is stored once, and the other records store only their difference from it. It suits large numbers that change slowly, such as timestamps." }],
+          "lpsame": [{ "id": "tour-cl-7", "ts": 0, "text": "This claim says every record in a line has the same value, so the line stores it once. Records on different lines may differ." }],
+          "lprest": [{ "id": "tour-cl-8", "ts": 0, "text": "This marks a field that may grow into spare space. The author gives a minimum width, and the tuner may widen it by whole bytes." }],
+          "lptune": [{ "id": "tour-cl-9", "ts": 0, "text": "The tuner chooses the final widths for flexible fields, based on the usual batch size. It first keeps that batch in as few lines as the minimum widths allow, then shares out the leftover space." }],
+          "lppackcounts": [{ "id": "tour-cl-10", "ts": 0, "text": "This records which batch sizes the sender should pack. It has one yes-or-no answer for each size up to 64, and larger batches follow the answer for 64. Only the sender uses it." }],
+          "lpmessage": [{ "id": "tour-cl-11", "ts": 0, "text": "This is what packing returns and unpacking accepts: the bytes, the record count and the packed flag. An empty message means there were no records or the buffer was too small." }],
+          "lpcodecreport": [{ "id": "tour-cl-12", "ts": 0, "text": "This is a design aid for authors choosing claims. It shows the space each field takes and finds the first field that rejects a set of sample records." }]
+        }
+      },
+      "id": "just-linepack-h-4"
+    }
+  ],
+  "activeId": "just-linepack-h-4",
+  "codeThreads": [],
+  "designs": [],
+  "sourceFolder": "/home/matt/Code/cache-line-packing"
+}

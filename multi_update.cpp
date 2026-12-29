@@ -59,6 +59,25 @@ raw:
     return (n+3)/4;
 }
 
+// The tight format on messages that fit and on messages that must go raw, wrapping the ring.
+static void check_tight(Buffer& buf) {
+    const uint64_t pos=capacity-1;
+    for (unsigned n=1; n<=max_updates; ++n) {
+        for (auto inputs : {Inputs::stamped,Inputs::one_ts,Inputs::fail_first,Inputs::fail_last,Inputs::fail_some}) {
+            // fail_some spoils seed 3 and leaves seed 1.
+            for (unsigned seed : {1u,3u}) {
+                const auto m=make_input(inputs,n,seed);
+                // sample() timestamps each update, so a packed message of several never fits.
+                const bool packed=packs(inputs,n,seed) && inputs!=Inputs::stamped;
+                const unsigned lines=packed ? (n+5)/6 : (n+1)/2;
+                assert(construct_tight(buf,pos,parsed(m),n)==lines);
+                verify_tight(buf,pos,m,packed);
+                assert(read_tight(buf,pos)==lines);
+            }
+        }
+    }
+}
+
 static void check() {
     Buffer buf{};
     Message out{};
@@ -76,6 +95,7 @@ static void check() {
         verify_direct(buf,pos,m,lines<(m[0].count+1u)/2);
         assert(read_in_place<true>(buf,pos)==lines);
     };
+    check_tight(buf);
     for (unsigned n=1; n<=max_updates; ++n) {
         auto m = sample(n,1);
         test(m,false,(n+1)/2);
@@ -300,6 +320,21 @@ static void stream(benchmark::State& state, Ring& r, unsigned n, bool pack) {
     transfer<Mode::diagnostics,path>(r,n,pack,100000,&state);
 }
 
+// One side alone against hot storage: the writer on the producer's core, the reader on the consumer's.
+static void time_alone(benchmark::State& state, bool writing, int pc, int cc, auto write, auto read) {
+    write();
+    if (writing) {
+        pin(pc);
+        for (auto _ : state) {
+            write();
+            benchmark::ClobberMemory();
+        }
+        pin(cc);
+    } else {
+        for (auto _ : state) read();
+    }
+}
+
 template<Path path>
 static void solo(benchmark::State& state, bool writing, unsigned n, bool pack, int pc, int cc) {
     Buffer buf{};
@@ -310,23 +345,34 @@ static void solo(benchmark::State& state, bool writing, unsigned n, bool pack, i
         if constexpr (path==Path::direct) construct(buf,0,fields,n,pack);
         else encode(buf,0,msg,pack);
     };
-    write();
-    if (writing) {
-        pin(pc);
-        for (auto _ : state) {
-            write();
-            benchmark::ClobberMemory();
+    auto read=[&] {
+        if constexpr (path==Path::direct) read_in_place(buf,0);
+        else {
+            decode(buf,0,out);
+            benchmark::DoNotOptimize(out);
         }
-        pin(cc);
-    } else {
-        for (auto _ : state) {
-            if constexpr (path==Path::direct) read_in_place(buf,0);
-            else {
-                decode(buf,0,out);
-                benchmark::DoNotOptimize(out);
-            }
-        }
-    }
+    };
+    time_alone(state,writing,pc,cc,write,read);
+}
+
+static void solo_tight(benchmark::State& state, bool writing, unsigned n, Inputs inputs, int pc, int cc) {
+    Buffer buf{};
+    auto fields=parsed(make_input(inputs,n,7));
+    time_alone(state,writing,pc,cc,[&] { construct_tight(buf,0,fields,n); },[&] { read_tight(buf,0); });
+}
+
+// Today's layout through the general codec, on the same inputs as the handwritten auto.
+static void solo_generic(benchmark::State& state, bool writing, unsigned n, int pc, int cc) {
+    Buffer buf{};
+    auto fields=parsed(sample(n,7));
+    time_alone(state,writing,pc,cc,[&] { construct<true>(buf,0,fields,n,true); },[&] { read_in_place<true>(buf,0); });
+}
+
+// Today's packing on a message it has to rewrite raw.
+static void solo_failing(benchmark::State& state, unsigned n, Inputs inputs, int pc, int cc) {
+    Buffer buf{};
+    auto fields=parsed(make_input(inputs,n,7));
+    time_alone(state,true,pc,cc,[&] { construct(buf,0,fields,n,true); },[] {});
 }
 
 template<Path path>
@@ -350,6 +396,27 @@ static void register_updates(Ring& ring, int pc, int cc) {
     }
 }
 
+// Standalone timings of the tight format, and of failed packing in both packed formats.
+static void register_tight(int pc, int cc) {
+    for (unsigned n=1; n<=max_updates; ++n) {
+        const string suffix="/"+to_string(n);
+        for (bool writing : {true,false}) {
+            benchmark::RegisterBenchmark(string("direct_")+(writing ? "encode" : "decode")+"/tight"+suffix,
+                [=](benchmark::State& s) { solo_tight(s,writing,n,Inputs::one_ts,pc,cc); })->UseRealTime();
+            benchmark::RegisterBenchmark(string("direct_")+(writing ? "encode" : "decode")+"/generic"+suffix,
+                [=](benchmark::State& s) { solo_generic(s,writing,n,pc,cc); })->UseRealTime();
+        }
+        for (auto [name,inputs] : {pair{"failfirst",Inputs::fail_first},pair{"faillast",Inputs::fail_last}}) {
+            if (n<tight_first_count) continue;   // nothing tries to pack
+            const string prefix=string("direct_encode/")+name;
+            benchmark::RegisterBenchmark(prefix+"_auto"+suffix,
+                [=](benchmark::State& s) { solo_failing(s,n,inputs,pc,cc); })->UseRealTime();
+            benchmark::RegisterBenchmark(prefix+"_tight"+suffix,
+                [=](benchmark::State& s) { solo_tight(s,true,n,inputs,pc,cc); })->UseRealTime();
+        }
+    }
+}
+
 static void suite(int pc, int cc) {
     pin(cc);
     Ring ring;
@@ -357,6 +424,7 @@ static void suite(int pc, int cc) {
     auto producer=start_worker(1,produce);
     register_updates<Path::copy>(ring,pc,cc);
     register_updates<Path::direct>(ring,pc,cc);
+    register_tight(pc,cc);
     for (unsigned lines : transport_sizes) {
         transfer<Mode::verify,Path::transport>(ring,lines,false,8192);
         benchmark::RegisterBenchmark("transport/"+to_string(lines),[&ring,lines](benchmark::State& s) {

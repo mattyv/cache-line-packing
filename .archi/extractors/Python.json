@@ -1,0 +1,86 @@
+{
+  "language": "Python",
+  "extensions": [
+    ".py"
+  ],
+  "patterns": [
+    {
+      "field": "imports",
+      "re": "^import\\s+[A-Za-z_][\\w.]*\\s*(?:$|[,;#]|as\\s)"
+    },
+    {
+      "field": "imports",
+      "re": "^from\\s+[.\\w]+\\s+import\\b"
+    },
+    {
+      "field": "imports",
+      "re": "^(?:\\w+\\s*=\\s*)?(?:importlib\\.import_module|__import__)\\s*\\("
+    },
+    {
+      "field": "symbols",
+      "re": "^class\\s+\\w+\\s*[(:\\[]"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:async\\s+)?def\\s+\\w+\\s*[(\\[]"
+    },
+    {
+      "field": "symbols",
+      "re": "^@[A-Za-z_][\\w.]*\\s*(?:$|[(#\\[])"
+    },
+    {
+      "field": "symbols",
+      "re": "^type\\s+[A-Za-z_]\\w*\\s*(?:\\[.*\\]\\s*)?=(?!=)"
+    },
+    {
+      "field": "symbols",
+      "re": "^_{0,2}[A-Z][A-Z0-9_]*\\s*(?::[^=]+)?=(?!=)"
+    },
+    {
+      "field": "symbols",
+      "re": "^__(?:all|version|slots|tablename|match_args)__\\s*(?::[^=]+)?\\+?=(?!=)"
+    },
+    {
+      "field": "symbols",
+      "re": "^\\w+\\s*(?::[^=]+)?=\\s*(?:[A-Za-z_]\\w*\\.)?(?:TypeVar|ParamSpec|TypeVarTuple|NewType|namedtuple|NamedTuple|TypedDict|Enum|IntEnum|StrEnum|Flag|IntFlag|make_dataclass)\\s*\\("
+    },
+    {
+      "field": "symbols",
+      "re": "^[A-Z]\\w*\\s*(?::\\s*(?:\\w+\\.)?TypeAlias\\s*)?=\\s*(?:\\w+\\.)?(?:Union|Optional|Callable|Literal|Annotated|dict|list|tuple|set|Dict|List|Tuple|Set)\\["
+    },
+    {
+      "field": "symbols",
+      "re": "^(?!(?:else|try|finally|except|lambda|if|elif|for|while|with|return|match|case)\\b)[A-Za-z_]\\w*\\s*:\\s*[A-Za-z_\"'][^=]*(?:=(?!=).*)?[^,:]$"
+    },
+    {
+      "field": "symbols",
+      "re": "^\\w+\\s*=\\s*(?:\\w+\\.)?(?:FastAPI|APIRouter|Flask|Blueprint|Celery|Typer|Starlette|FastMCP|Sanic|ArgumentParser|declarative_base|sessionmaker)\\s*\\("
+    },
+    {
+      "field": "symbols",
+      "re": "^\\w+\\s*=\\s*(?:\\w+\\.)?(?:Column|mapped_column|relationship|ForeignKey|ManyToManyField|OneToOneField|[A-Z]\\w*Field)\\s*\\("
+    },
+    {
+      "field": "symbols",
+      "re": "^[\\w.]+\\.(?:include_router|register_blueprint|add_url_rule|add_api_route|add_middleware|add_typer|add_command|mount)\\s*\\("
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:\\w+\\s*=\\s*)?[\\w.]+\\.(?:add_argument|add_parser|add_subparsers)\\s*\\("
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:path|re_path)\\s*\\(\\s*r?[\"']"
+    },
+    {
+      "field": "symbols",
+      "re": "^if\\s+__name__\\s*==\\s*[\"']__main__[\"']\\s*:"
+    }
+  ],
+  "caps": {
+    "imports": 60,
+    "symbols": 100,
+    "sigLen": 160
+  },
+  "version": 1
+}

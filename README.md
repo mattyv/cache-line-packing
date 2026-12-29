@@ -4,19 +4,19 @@ The Linux x86-64 benchmark compares raw 32-byte updates with a policy that packs
 
 ## Compile-time POD codec
 
-[Header](pod_codec.h) · [Examples and tests](pod_codec_test.cpp) · [Interactive codec results](results/all-sizes/latency.html#pod) · [Raw controls](results/all-sizes/latency.html#control) · [Dell comparison](results/pod/README.md)
+[Header](linepack.h) · [Reference](docs/index.md) · [Examples and tests](linepack_codec_test.cpp) · [Column tests](linepack_columns_test.cpp) · [Tuned layout tests](linepack_tuned_test.cpp) · [Interactive codec results](results/all-sizes/latency.html#pod) · [Raw controls](results/all-sizes/latency.html#control) · [Dell comparison](results/pod/README.md)
 
 The C++20 header needs only the standard library. Define the record and its stored field widths once. The compiler calculates the offsets, base storage and number of records per 64-byte line.
 
 ```cpp
-#include "pod_codec.h"
+#include "linepack.h"
 
 struct Quote {
     std::int64_t price;
     std::uint32_t volume, symbol;
 };
-using Quotes = pod::codec<Quote, POD_MEMBERS(price, volume, symbol),
-                          std::int32_t, std::uint16_t, std::uint16_t>;
+LINEPACK_MEMBERS(Quote, price, volume, symbol)
+using Quotes = linepack::codec<Quote, std::int32_t, std::uint16_t, std::uint16_t>;
 static_assert(Quotes::per_line == 8);
 
 void example() {
@@ -24,19 +24,154 @@ void example() {
     alignas(64) unsigned char storage[sizeof input];
     auto msg = Quotes::encode(storage, input);
     if (!msg) return;
-    Quotes::visit(msg, [](const Quote& q) { /* consume q here */ });
+    if (!Quotes::visit(msg, [](const Quote& q) { /* consume q here */ })) return;
     // Alternatively, reconstruct a caller-owned array.
     if (!Quotes::decode(msg, output)) return;
 }
 ```
 
-- `POD_MEMBERS` expands to a structured binding and a tuple of references. The names label fields **in declaration order**. A different field count fails to compile. After reordering fields, update the stored types in the same order.
-- Use the original scalar type for unchanged fields, a narrower integer for a checked conversion, or `pod::delta<W>` for an unsigned counter relative to the first record on each line. Signed offsets allow decreasing counters. Differences use the counter's modular arithmetic. The [update schema](direct.h) uses two 64-bit bases and four 12-byte records per line.
-- Reserve the full raw size in a separate destination. Empty input or insufficient storage returns an invalid message. The encoder only packs when it can save at least one line. Any out-of-range field causes a complete raw rewrite before publication. A record's compressed fields and bases must fit in one line. The standalone API clears unused bytes in packed lines.
-- `message` borrows the bytes and carries the count and packed flag separately. Keep the storage live and unchanged while reading. Pass the same schema on both sides. Use trusted local data with the same ABI and byte order. Raw bytes can contain struct padding. The codec preserves field values, with no promise about padding. The visitor receives one transient record at a time.
-- The benchmark uses `pack_line` and `visit_line` on the reserved mailbox. Its existing transport supplies the tag, raw fallback and framing. These low-level functions leave unused bytes untouched. A failed line write must never be published.
+- `LINEPACK_MEMBERS(Type, field, ...)` is the only supported way to name the members. Write it once, after the record, in the record's own namespace; every codec for that record uses it. The names label fields **in declaration order**, and any count but the record's own fails to compile, so none can be left out. After reordering fields, update the stored types in the same order. For a record nested in a class, write it outside, in the namespace around the class, as `LINEPACK_MEMBERS(Outer::Inner, ...)`. A private nested record, a record declared inside a function and the macro inside a class do not work. A type whose name contains a comma needs an alias first.
+- The record must be trivially copyable, default constructible and standard layout. Member initialisers are fine. Use `std::array` for array members.
+- Use the field's own type for an unchanged field, a narrower integer for a checked conversion, or `linepack::delta<W>` for an integer relative to the first record on each line. Signed offsets allow decreasing values. Differences use modular arithmetic on the field's unsigned type, for signed fields too. The [update schema](direct.h) uses two 64-bit bases and four 12-byte records per line.
+- Reserve the full raw size in a separate destination. Empty input or insufficient storage returns an invalid message. The encoder only packs when it can save at least one line. Any out-of-range field causes a complete raw rewrite before publication. A record's compressed fields and bases must fit in one line. `encode` clears unused bytes in packed lines.
+- Start the destination on a 64-byte boundary, so that each packed line is one cache line. A debug build asserts this in `encode`. A release build still produces a correct message from a misaligned buffer, but its lines then straddle cache lines. The header never allocates, so memory from any allocator, huge pages or shared memory works.
+- `message` borrows the bytes. Its `count` and `packed` flag travel outside those bytes, so your transport must carry them. Keep the storage live and unchanged while reading. Pass the same schema on both sides. Use trusted local data with the same ABI and byte order. Raw bytes can contain struct padding. The codec preserves field values, with no promise about padding. The visitor receives one transient record at a time, and `decode` writes each field straight into your array.
+- A transport with its own framing can use `pack_line` and `visit_line`, one 64-byte line at a time, as the benchmark does. These leave unused bytes untouched. A failed line write must never be published. Record 0 of every line leaves `zero_slot` zero, so the transport may keep a tag there.
+
+### Column vocabulary
+
+Give one column per field. A column is a claim about the values, checked on every encode. A message that breaks a claim goes out raw, so a wrong claim costs speed and never data.
+
+| Column | Claim | Stored per record |
+|---|---|---|
+| the field's own type | none | the value, unchanged |
+| a narrower integer type | the value fits that type | that width |
+| `linepack::bits<N>`, `linepack::sbits<N>` | the value fits N bits, unsigned or signed | N bits |
+| `linepack::upto<Max>` | the value is from 0 to Max | the fewest bits that hold Max |
+| `linepack::same<>` | every record in a line has the same value | nothing, one copy per line |
+| `linepack::delta<W>` | the value is within W of the line's first | W |
+| `linepack::same<Base>`, `linepack::delta<W,Base>` | also, the value stored once per line fits Base | as above |
+| `linepack::rest<W>`, `linepack::delta<linepack::rest<W>>` | at least W | W, widened by `linepack::tuned` in whole bytes |
+
+`linepack::delta` needs an integer field other than `bool`, with a width below the field's own, and `linepack::same` an integer, `bool` or enum field. A `Base` must be an integer type narrower than its integer field. Character types count as integers. A field copied as bytes (such as a `double`), and one too wide to load from where it would start, begins on a byte.
+
+With no columns at all, `linepack::codec<T,Members>` keeps every width and only removes padding (a `bool` takes one bit). These fail to compile: a record that cannot fit a line with its columns, a schema that stores nothing per record, a column that does not suit its field (including `upto<0>`, a negative `upto`, and a C array member), `upto<Max>` inside `delta<>` or `rest<>` unless `Max` is 2^N-1, the wrong number of columns, and a `linepack::tuned` usual count at which packing never saves a line although it would at other counts.
+
+A schema can also be legal and never save a line, so that every message goes raw. Assert that yours can save one:
+
+```cpp
+static_assert(Quotes::saves_line(Quotes::per_line));
+```
+
+### Sizing a layout
+
+| Name | Gives |
+|---|---|
+| `per_line` | records in one packed line |
+| `packed_lines(n)` | lines a message of n records takes once packed |
+| `saves_line(n)` | whether that is fewer lines than raw |
+
+For choosing columns, each codec has a nested `report`:
+
+| Name | Gives |
+|---|---|
+| `report::stride` | bytes each record takes in a line |
+| `report::width_bits` | bits each column stores, including the widths `tuned` chose |
+| `report::bits_to_lose(records)` | bits each record must lose to hold that many per line |
+| `report::first_unfit_column(records)` | at run time, the first column that rejects a sample of your data, or the column count |
+
+### The two dials
+
+| Dial | Set | Decides | Seen by |
+|---|---|---|---|
+| Usual count in `linepack::tuned<Usual,...>` | at compile time | the layout: records per line and the width of each `rest<>` column | sender and receiver, through one shared alias |
+| `linepack::pack_counts` | per machine and core pair, from calibration | which message sizes are worth packing | the sender only |
+
+`tuned` keeps the usual message in as few lines as the minimum widths allow, then shares the spare bytes among the `rest<>` columns. It never widens them so far that no count could save a line, if the minimum widths could save one. The choice can move sharply between neighbouring usual counts (one schema may hold 14 to a line at a usual count of 14 and only 8 at 15), so check the other counts you send with `packed_lines(n)`. `pack_counts` is a 64-bit word: bit n-1 allows packing a message of n records, and counts above 64 follow bit 63. The default packs whenever a line is saved. A table can only turn packing off.
+
+```cpp
+#include "linepack.h"
+
+struct Order {
+    std::uint64_t ts, id, val;
+    std::uint32_t qty;
+    std::uint8_t kind, side;
+};
+LINEPACK_MEMBERS(Order, ts, id, val, qty, kind, side)
+using Orders = linepack::tuned<6, Order,
+    linepack::same<>, linepack::delta<linepack::rest<std::int16_t>>,
+    linepack::delta<linepack::sbits<8>, std::uint32_t>, std::uint16_t, linepack::bits<7>, linepack::upto<1>>;
+static_assert(Orders::per_line == 6);
+
+void send(std::span<unsigned char> storage, std::span<const Order> orders) {
+    constexpr linepack::pack_counts here{};  // replace with the word calibrate.py prints
+    auto msg = Orders::encode(storage, orders, here);
+    // Publish msg.bytes, msg.count and msg.packed.
+}
+```
+
+### Calibrate the pack table
+
+Run the one-way cases for raw and one packed format on the machine and core pair that will carry the traffic. Do at least three launches, each in a fresh directory. On the Dell, export these before starting the wrapper.
+
+```sh
+export BENCHMARK_TARGET=ping_pong
+export BENCHMARK_FILTER='^ping/(5to4|4to5)/one_way/spaced_(raw|tight)/[0-9]+/'
+```
+
+Then pass one `results.json` per launch.
+
+```sh
+.venv/bin/python -B calibrate.py --percentile p99 --family spaced --packed tight run1/results.json run2/results.json run3/results.json
+.venv/bin/python -B calibrate.py --self-test
+```
+
+`--family` is `plain`, `rotating`, `spaced` or `rotating_spaced`, and `--packed` is `auto`, `generic` or `tight`. Add the packed format you choose to the filter. `--statistic` (or `--percentile`) is `p50` to `p99999`, or `mean`.
+
+The script prints the smallest and largest saving (raw minus packed) for each count over every launch and direction, then the `linepack::pack_counts` word. It clears a bit only if raw won by at least `--margin` ns (2 by default) in every launch and direction. Smaller wins, mixed results and counts with missing data keep the default, and missing counts are listed. It also prints the clock step seen in the data, the smallest gap between two percentile values, and warns when the margin is below it. It refuses two files with the same contents, and fewer than three launches unless you pass `--allow-few`. The word applies to this record, statistic, family and core pair.
+
+## Tight format and lock-step cases
+
+No timing of the tight format exists yet.
+
+[`direct.h`](direct.h) defines a `tight` format for the benchmark's six fields with `linepack::tuned<6,...>`, six updates to a line against four in `auto`. It uses the same in-band tag and the same raw fallback, and the receiver reads in place. Counts 1 and 2 stay raw.
+
+The schema needs one timestamp per message, but the existing inputs give each update its own. The new `ping_pong` cases below therefore all use messages with one timestamp, raw, auto and generic included. The existing `ping_pong` cases keep their inputs, as do the standalone `raw` and `auto` cases in `multi_update`. So `tight` differs from those neighbours in its input values as well as its format.
+
+| Payload name in `one_way` | What it times |
+|---|---|
+| `tight`, `rotating_tight` | the tight format, to set beside the existing families |
+| `spaced_{raw,auto,generic,tight}`, `rotating_spaced_{raw,auto,generic,tight}` | raw and the three packed formats, with a pause before each exchange |
+| `spaced_failfirst_{auto,tight}` | every message fails to pack at its second update and is rewritten raw |
+| `spaced_faillast_{auto,tight}` | every message fails to pack at its last update |
+| `spaced_failsome_{raw,auto,tight}` | 8 of the 64 source messages fail at their second update, the rest fit |
+| `spaced_tightraw`, `rotating_spaced_tightraw` | the control: the tight format with packing off at every count |
+
+`auto` is today's schema written out by hand, `generic` is the same schema through the codec, and `tight` goes through the codec. Compare `auto` with `generic` for the cost of the implementation, and `generic` with `tight` for the effect of the schema.
+
+All the field formats run one compiled sender loop and one compiled receiver loop, and reach their own writer, reader and check through function pointers. Every raw message, including one that failed to pack, goes through one shared raw writer and one shared raw reader. `ping_pong` is built with `-falign-functions=64`. `tightraw` therefore runs the same raw code as `raw` through the tight format's two small dispatch functions. It should measure the same as `spaced_raw`, and a gap between them shows how much of a difference is not about the format.
+
+Before each spaced exchange, ahead of the sender's first timestamp, the sender spins on the benchmark clock for 128 ns plus a pseudo-random 0–255 ns from a fixed table. The floor keeps every sample away from lock-step. Every format gets the same sequence. The spin ends on a clock read, so the real pause is a little longer than 128–383 ns. The pauses are meant to break lock-step between the two polling loops, which is suspected of splitting p50 and mean into two groups about 30 ns apart. That explanation is untested.
+
+The failing messages move one id by 2^24, too far for either packed format. An id cannot be too far when its update is the first on a line, because it is then the base. Where the last update starts a line in either format (for example 5, 7 or 13 updates), its quantity is set to 65,536 instead. There are no `failfirst_raw` or `faillast_raw` cases: the raw path never looks at a value, so they would repeat `spaced_raw`. `failsome` times an occasional failure, one the branch predictor is unlikely to foresee. The 8 failing sources sit at irregular fixed positions, the same for every format, and repeat every 64 exchanges. It keeps a raw case, to be measured with the same inputs.
+
+The fail cases cover counts 3 to 32, since nothing packs 1 or 2 updates. The rest cover 1 to 32. Over the two directions that is 1,188 new cases, 1,060 of them spaced. This filter selects all the new ones.
+
+```sh
+export BENCHMARK_FILTER='^ping/[0-9]+to[0-9]+/one_way/((rotating_)?(spaced_)?tight|(rotating_)?spaced_(raw|auto|generic|tightraw)|spaced_(failfirst|faillast)_(auto|tight)|spaced_failsome_(raw|auto|tight))/[0-9]+/'
+```
+
+For the spaced cases only, use this one.
+
+```sh
+export BENCHMARK_FILTER='^ping/[0-9]+to[0-9]+/one_way/(rotating_)?spaced_'
+```
+
+`multi_update` adds `direct_encode/tight`, `direct_decode/tight` and `direct_encode/{failfirst,faillast}_{auto,tight}` for the standalone costs, the failing ones at counts 3 to 32.
 
 ## All 32 sizes with packing off and on
+
+> The `ping_pong` loops, raw paths and function alignment have changed since these results were measured (see [Tight format and lock-step cases](#tight-format-and-lock-step-cases)). New runs are not directly comparable with them.
 
 [Interactive HTML report](results/all-sizes/latency.html) · [Side-by-side CSV](results/all-sizes/comparison.csv) · [Full summary](results/all-sizes/summary.csv)
 
@@ -55,6 +190,8 @@ To reproduce, use the matched ping-pong settings below with `BENCHMARK_FILTER='^
 ```
 
 ## Matched ping-pong controls
+
+> The `ping_pong` loops, raw paths and function alignment have changed since these results were measured (see [Tight format and lock-step cases](#tight-format-and-lock-step-cases)). New runs are not directly comparable with them.
 
 [Results](results/mailbox/README.md) · [Interactive comparison](results/mailbox/latency.html) · [CSV](results/mailbox/summary.csv) · [Measured source](results/all-sizes/before/ping_pong.cpp) · [Assembly](results/mailbox/assembly.txt)
 
@@ -83,6 +220,8 @@ export BENCHMARK_MIN_WARMUP_TIME=0.03 BENCHMARK_MIN_TIME=0.06s BENCHMARK_REPETIT
 Rebuild the table with `.venv/bin/python -B ping_summary.py results/mailbox/[123]/results.json > results/mailbox/summary.csv`. Summarize earlier files without threshold counts separately.
 
 ## Fixed mailbox ping-pong
+
+> The `ping_pong` loops, raw paths and function alignment have changed since these results were measured (see [Tight format and lock-step cases](#tight-format-and-lock-step-cases)). New runs are not directly comparable with them.
 
 [Original findings and checks](results/ping/README.md) · [Interactive comparison](results/ping/latency.html) · [Summary CSV](results/ping/summary.csv) · [Original C++ loop](results/ping/ping_pong.cpp) · [Optimized assembly](results/ping/assembly.txt)
 
@@ -219,7 +358,7 @@ cd "$run"
 setsid nohup taskset -c 0-3,7 script -qec "bash $src/measure.sh" /dev/null </dev/null >run.log 2>&1 &
 ```
 
-Default settings are 0.5 seconds of discarded warmup per benchmark case, a one-second measurement target, ten repetitions and random interleaving. Google Benchmark calibrates iterations on the first repetition and reuses the count. Later repetitions can run for different durations. The full 516-case sweep at these settings can take well over an hour. To focus on one size or change durations, export variables **before** starting the wrapper. For example, this selects both policies at 12 and 13 updates for copy-path one-way latency.
+Default settings are 0.5 seconds of discarded warmup per benchmark case, a one-second measurement target, ten repetitions and random interleaving. Google Benchmark calibrates iterations on the first repetition and reuses the count. Later repetitions can run for different durations. The full 700-case sweep at these settings can take well over an hour. To focus on one size or change durations, export variables **before** starting the wrapper. For example, this selects both policies at 12 and 13 updates for copy-path one-way latency.
 
 ```sh
 export BENCHMARK_FILTER='^latency/(raw|auto)/(12|13)/'

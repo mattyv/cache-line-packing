@@ -8,8 +8,8 @@ from statistics import median
 
 from summarize import TAILS, number
 
-NAME = re.compile(r"ping/([0-9]+to[0-9]+)/(rtt|one_way)/(empty|lines|(?:rotating_)?(?:raw|auto|generic|padded))/([0-9]+)/manual_time")
-LIMITS = {"empty": (0, 7), "lines": (1, 16), "raw": (1, 32), "auto": (1, 32), "generic": (1, 32), "padded": (3, 32)}
+NAME = re.compile(r"ping/([0-9]+to[0-9]+)/(rtt|one_way)/(empty|lines|(?:rotating_)?(?:raw|auto|generic|padded|tight|spaced_(?:raw|auto|generic|tight|tightraw)|spaced_(?:failfirst|faillast)_(?:auto|tight)|spaced_failsome_(?:raw|auto|tight)))/([0-9]+)/manual_time")
+LIMITS = {"empty": (0, 7), "lines": (1, 16), "raw": (1, 32), "auto": (1, 32), "generic": (1, 32), "padded": (3, 32), "tight": (1, 32), "tightraw": (1, 32)}
 COUNTS = ("ge300", "ge500", "ge300_first64", *(f"ge300_mod8_{i}" for i in range(8)))
 
 
@@ -36,7 +36,8 @@ def read(paths):
                 raise ValueError(f"{path}: unexpected benchmark name: {name!r}")
             direction, mode, payload, size = match.groups()
             size = int(size)
-            low, high = LIMITS[payload.removeprefix("rotating_")]
+            # The format is the last word; the rest names the address and input schedule.
+            low, high = LIMITS[payload.rsplit("_", 1)[-1]]
             if not low <= size <= high:
                 raise ValueError(f"{path}: invalid payload size: {name}")
             iterations = number(row, "iterations", positive=True)

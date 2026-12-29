@@ -1,0 +1,114 @@
+{
+  "language": "C++",
+  "extensions": [
+    ".cpp"
+  ],
+  "patterns": [
+    {
+      "field": "imports",
+      "re": "^#\\s*(?:include|import)\\s*[<\"A-Z_]"
+    },
+    {
+      "field": "imports",
+      "re": "^(?:export\\s+)?import\\s+[\\w:.<\"][^=(]*;"
+    },
+    {
+      "field": "imports",
+      "re": "^using\\s+namespace\\s+[\\w:]+"
+    },
+    {
+      "field": "imports",
+      "re": "^using\\s+(?:enum\\s+|typename\\s+)?(?:::)?\\w+(?:<[^=;]*>)?::[^=;]+;"
+    },
+    {
+      "field": "imports",
+      "re": "^namespace\\s+\\w+\\s*=\\s*[\\w:]+\\s*;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:export\\s+)?module\\s*(?:[\\w.:]+\\s*)?;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:export\\s+)?(?:inline\\s+)?namespace(?:\\s+[\\w:]+)?\\s*(?:\\{.*)?$"
+    },
+    {
+      "field": "symbols",
+      "re": "^extern\\s+\"C(?:\\+\\+)?\""
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:export\\s+|extern\\s+)?template\\b\\s*(?:<|class\\b|struct\\b)"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:export\\s+|typedef\\s+|friend\\s+)?(?:class|struct|union)\\s+(?:alignas\\s*\\([^)]*\\)\\s*|\\[\\[.*?\\]\\]\\s*|__attribute__\\s*\\(\\(.*?\\)\\)\\s*)?(?:[A-Z][A-Z0-9_]*\\s+)?[\\w:]+(?:<[^;{]*>)?\\s*(?:final\\b\\s*)?(?::[^:].*|\\{.*|;)?$"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:export\\s+|typedef\\s+)?enum\\b(?:\\s+(?:class|struct)\\b)?\\s*(?:\\[\\[.*?\\]\\]\\s*)?[\\w:]*\\s*(?::\\s*[\\w:\\s]+)?(?:\\{.*|;)?$"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:export\\s+)?concept\\s+\\w+\\s*="
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:export\\s+)?using\\s+\\w+\\s*(?:\\[\\[.*?\\]\\]\\s*)?="
+    },
+    {
+      "field": "symbols",
+      "re": "^typedef\\s+\\S"
+    },
+    {
+      "field": "symbols",
+      "re": "^#\\s*define\\s+\\w+"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?!(?:if|else|for|while|switch|catch|return|do|case|throw|new|delete|using|co_\\w+)\\b)(?![^(]*\\s&&\\s)(?:\\[\\[.*?\\]\\]\\s*)?(?:(?:export|static|inline|virtual|extern|friend|const(?:expr|eval)?|unsigned|signed|long|short|struct)\\s+)*[\\w:]+(?:<[^()=;]*>)?(?:::\\w+)?(?:\\s+const)?[\\s*&]+(?:\\w+(?:<[^()]*>)?::)*~?\\w+\\s*\\([^;{]*(?:\\{.*|[,()]|const|noexcept|override)$"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:\\[\\[.*?\\]\\]\\s*)?(?:static|inline|virtual|explicit|extern|friend|constexpr|consteval)\\s+[^=;(){}]*\\([^;{}]*\\)[^;{}]*;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?!(?:return|throw|new|delete|else|goto|case|using|typedef|co_\\w+)\\b)(?:const\\s+)?[\\w:]+(?:<[^()=;]*>)?[\\s*&]+\\w+\\s*\\([^;{}]*\\)\\s*(?:const|noexcept|override|final|&|=\\s*(?:0|default|delete))[^;{}]*;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:\\w+(?:<[^<>()]*>)?::)*(\\w+)(?:<[^<>()]*>)?::~?\\1\\s*\\("
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:explicit\\s+|virtual\\s+|constexpr\\s+|inline\\s+)?~?[A-Z]\\w*\\s*\\([^;{}]*\\)\\s*(?:noexcept\\s*)?(?::\\s*\\w+\\s*[({].*|\\{.*|=\\s*(?:default|delete)\\s*;)$"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?!(?:return|throw|if|while|else|case)\\b)[^=;(){}\"]*\\boperator\\s*(?:\\(\\s*\\)|\\[\\s*\\]|[^\\s\\w(]+|\"\"\\s*\\w+|[\\w:]+[\\s*&]*)\\s*\\("
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:(?:static|inline|extern|thread_local)\\s+)*const(?:expr|init)\\s+[^(){}=;]*\\w(?:\\[[^\\]]*\\])?\\s*[={]"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:extern|thread_local|static\\s+thread_local|inline)\\s+(?:const\\s+)?[\\w:]+(?:<[^()=;]*>)?[\\s*&]+\\w+(?:\\[[^\\]]*\\])?\\s*(?:=.*|\\{.*)?;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:TEST|TEST_F|TEST_P|TYPED_TEST|TEST_CASE|SCENARIO|BOOST_\\w*TEST\\w*|INSTANTIATE_\\w+|BENCHMARK\\w*|PYBIND11_MODULE|NB_MODULE|Q_OBJECT|Q_GADGET|Q_PROPERTY|Q_INVOKABLE|MOCK_METHOD\\w*|DEFINE_\\w+|DECLARE_\\w+|REGISTER_\\w+)\\b"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:public|private|protected)?\\s*(?:signals|slots|Q_SIGNALS|Q_SLOTS)\\s*:"
+    }
+  ],
+  "caps": {
+    "imports": 80,
+    "symbols": 250,
+    "sigLen": 200
+  },
+  "version": 1
+}

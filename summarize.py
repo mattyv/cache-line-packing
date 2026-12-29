@@ -7,7 +7,7 @@ import sys
 from collections import defaultdict
 from statistics import median
 
-NAME = re.compile(r"((?:direct_)?(?:latency|stream|encode|decode))/(raw|auto)/([0-9]+)(?:/(?:manual_time|real_time))?")
+NAME = re.compile(r"((?:direct_)?(?:latency|stream|encode|decode))/(raw|auto|tight|(?:failfirst|faillast)_(?:auto|tight))/([0-9]+)(?:/(?:manual_time|real_time))?")
 TRANSPORT = re.compile(r"transport/(3|4|6|7)(?:/manual_time)?")
 DIAGNOSTICS = ("queued_lines", "full_waits", "empty_waits", "head_reads", "tail_reads")
 TAILS = ("p50_ns", "p90_ns", "p95_ns", "p99_ns", "p999_ns", "p9999_ns", "p99999_ns", "max_ns")
@@ -79,9 +79,15 @@ def read(paths):
     return samples
 
 
+def policies(samples):
+    """The usual columns, then one group for each other policy the files hold."""
+    usual = ("raw", "auto", "transport")
+    return (*usual, *sorted({policy for _, _, policy in samples} - set(usual)))
+
+
 def write(samples):
     fields = ["mode", "updates", "lines"]
-    for policy in ("raw", "auto", "transport"):
+    for policy in policies(samples):
         for metric in (*TAILS, "Mupdates_s", "real_time_ns"):
             fields.extend(f"{policy}_{metric}_{stat}" for stat in ("median", "min", "max"))
         fields.extend((f"{policy}_samples_total", f"{policy}_overflow_total"))
@@ -90,7 +96,7 @@ def write(samples):
     writer.writeheader()
     for mode, n in sorted({(mode, n) for mode, n, _ in samples}, key=lambda x: (list(METRICS).index(x[0]), x[1])):
         row = {"mode": mode, "lines" if mode == "transport" else "updates": n}
-        for policy in ("raw", "auto", "transport"):
+        for policy in policies(samples):
             values = samples.get((mode, n, policy), [])
             if not values:
                 continue

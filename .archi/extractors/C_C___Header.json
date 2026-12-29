@@ -1,0 +1,110 @@
+{
+  "language": "C/C++ Header",
+  "extensions": [
+    ".h"
+  ],
+  "patterns": [
+    {
+      "field": "imports",
+      "re": "^#\\s*(?:include_next|include|import)\\s*(?:<[^>]+>|\"[^\"]+\"|[A-Za-z_]\\w*)"
+    },
+    {
+      "field": "imports",
+      "re": "^(?:export\\s+)?import\\s+[\\w.:<>\"/]+\\s*;"
+    },
+    {
+      "field": "imports",
+      "re": "^using\\s+namespace\\s+[\\w:]+\\s*;"
+    },
+    {
+      "field": "imports",
+      "re": "^using\\s+(?:typename\\s+)?[\\w:]*::\\w+\\s*;"
+    },
+    {
+      "field": "symbols",
+      "re": "^#\\s*define\\s+(?!\\w*_H(?:PP)?_*\\s*$)[A-Za-z_]\\w*"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:inline\\s+)?namespace\\b[^;=(){}]*(?:\\{|=|$)"
+    },
+    {
+      "field": "symbols",
+      "re": "^extern\\s+\"C(?:\\+\\+)?\""
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:template\\s*<.*>\\s*)?(?:requires\\b.*\\s)?(?:typedef\\s+)?(?:struct|class|union)\\b[^;={}]*(?:\\{|$)"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:template\\s*<.*>\\s*)?(?:struct|class|union)\\s+[A-Za-z_][\\w:]*(?:<.*>)?\\s*;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:typedef\\s+)?enum\\b[^;=(){}]*(?:\\{|;|$)"
+    },
+    {
+      "field": "symbols",
+      "re": "^\\}\\s*[A-Za-z_]\\w*\\s*;"
+    },
+    {
+      "field": "symbols",
+      "re": "^typedef\\s+[^{}]+;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:template\\s*<.*>\\s*)?concept\\s+[A-Za-z_]\\w*\\s*="
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:template\\s*<.*>\\s*)?(?:requires\\b.*\\s)?using\\s+[A-Za-z_]\\w*\\s*(?:\\[\\[[^\\]]*\\]\\]\\s*)?="
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:template\\s*<.*>\\s*)?(?:(?:static|inline|extern|thread_local)\\s+)*(?:constexpr|constinit)\\s+[^=(){};]*[\\w>\\]]\\s*(?:=|\\{)"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:static|inline)\\s+(?:inline\\s+)?const\\s+[^=(){};]*[\\w>\\]]\\s*(?:=|\\{)"
+    },
+    {
+      "field": "symbols",
+      "re": "^extern\\s+[^\"(){}=;]+;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:template\\s*<.*>\\s*)?(?:\\[\\[[^\\]]*\\]\\]\\s*)?(?!(?:return|if|else|for|while|switch|case|do|throw|delete|new|goto|using|typedef|requires|struct|class|union|concept|co_return|co_await|co_yield)\\b)[A-Za-z_][\\w:\\s*&]*(?:<[^()=;]*>)?[\\w:\\s*&]*[\\s*&>](?:~?[A-Za-z_]\\w*|operator\\s*[^\\s\\w(]+|operator\\s*\\(\\))\\s*\\((?:.*\\{.*|[^;]*,|[^;]*\\)[\\w\\s&]*)$"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?!(?:return|else|throw|delete|new|goto|using|typedef|case|co_return|co_await|co_yield)\\b)[A-Za-z_][\\w:\\s*&]*(?:<[^()=;]*>)?[\\w:\\s*&]*[\\s*&>][A-Za-z_]\\w*\\s*\\((?:\\s*|void|(?:const|unsigned|int|char|bool|float|double|long|size_t)\\b[^;]*|[\\w:<>]+[\\s*&]+\\w[^;]*)\\)[\\w\\s&]*(?:=\\s*(?:0|default|delete)\\s*)?;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:\\[\\[[^\\]]*\\]\\]\\s*)?(?:(?:static|inline|extern|virtual|constexpr|explicit|friend)\\s+)+[^=;{}(]*\\([^{};]*\\)[^{}();]*;"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:constexpr\\s+)?(?:explicit\\s+)?operator\\s+[\\w:<>*& ]+\\(\\s*\\)"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:constexpr\\s+)?explicit\\s+[A-Za-z_]\\w*\\s*\\("
+    },
+    {
+      "field": "symbols",
+      "re": "^~?[A-Z]\\w*\\s*\\([^;]*\\)\\s*(?:noexcept\\s*)?(?::\\s*\\w+\\s*[({].*|=\\s*(?:default|delete)\\s*;|\\{.*)$"
+    },
+    {
+      "field": "symbols",
+      "re": "^(?:BENCHMARK\\w*|TEST(?:_[FP])?|TYPED_TEST\\w*|LINEPACK_MEMBERS|Q_OBJECT|Q_PROPERTY)\\b"
+    }
+  ],
+  "caps": {
+    "imports": 60,
+    "symbols": 240,
+    "sigLen": 160
+  },
+  "version": 1
+}

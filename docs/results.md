@@ -1282,6 +1282,18 @@ The writer sends on a fixed schedule. The load is that rate as a share of what r
 
 **Falls behind** means that in at least one repetition the reader or the writer could not keep up; the cell says in how many. The times then depend on how long the run was, so none are shown, and the second table has a dash there. A format can fall behind at one load and hold a higher one.
 
+In these charts, right is busier and up is slower. The scale is logarithmic, so each equal step up multiplies the time by the same factor. A ring means the format could not keep up in at least one run.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../results/queue-load-4-dark.svg">
+  <img alt="99th percentile time against load for messages of 4 records through a queue, on a log scale, for raw, 4 per line and 6 per line. A ring marks a load where a format falls behind." src="../results/queue-load-4-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../results/queue-load-8-dark.svg">
+  <img alt="99th percentile time against load for messages of 8 records through a queue, on a log scale, for raw, 4 per line and 6 per line. A ring marks a load where a format falls behind." src="../results/queue-load-8-light.svg">
+</picture>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../results/queue-load-16-dark.svg">
   <img alt="99th percentile time against load for messages of 16 records through a queue, on a log scale, for raw, 4 per line and 6 per line. A ring marks a load where a format falls behind." src="../results/queue-load-16-light.svg">

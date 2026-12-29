@@ -72,27 +72,32 @@ Two things happen. Reusing one address slows packed messages at some sizes, and 
 
 ### Through a real queue
 
-We sent the same messages through [rigtorp/SPSCQueue](https://github.com/rigtorp/SPSCQueue), a widely used single-producer, single-consumer queue, with 1,024 slots. 99th percentile time in ns, from before packing until the reader has unpacked the message and read every field. At half load the clock starts when the message was due to be sent, so a sender that is running late counts too:
+We sent the same messages through [rigtorp/SPSCQueue](https://github.com/rigtorp/SPSCQueue), a widely used single-producer, single-consumer queue, with 1,024 slots. **Packing helped most when the queue was busy but not full.**
 
-| Records | One at a time: raw | 4 per line | 6 per line | Half load: raw | 4 per line | 6 per line |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/queue-simple-dark.svg">
+  <img alt="99th percentile time for messages of 16 records, plain copy against packed 6 per line: 0.56 and 0.36 µs when quiet, 2.3 and 0.34 µs when half busy, 5.2 and 1.1 µs when nearly full." src="results/queue-simple-light.svg">
+</picture>
+
+Load is how fast messages are sent, as a share of the fastest rate that plain copies kept up with in a trial run. Every format is sent at the same rate.
+
+The time within which 99 in 100 messages arrive, in ns:
+
+| Records | One at a time: raw (plain copy) | 4 per line | 6 per line | Half load: raw | 4 per line | 6 per line |
 |---:|---:|---:|---:|---:|---:|---:|
 | 4 | 229 | 212 | 208 | 280 | 246 | 216 |
 | 8 | 254 | 272 | 268 | unsteady | 390 | 487 |
 | 16 | 321 | 303 | 295 | 2,328 | 974 | 341 |
 | 32 | 429 | 403 | 405 | 2,362 | 1,077 | 508 |
 
-Half load is half the rate that raw messages of that size sustained in a calibration run, and the same rate for every format.
+One at a time, the clock starts before the sender packs and stops when the reader has unpacked the message and read every field. At half load it starts when the message was due, so a late sender counts against the time.
 
-**One at a time, six per line saves 21 to 26 ns at 4, 16 and 32 records**, about half the saving above at the two larger sizes. At 8 records the median falls by 14 ns, but the 99th percentile rises by as much.
+- **One at a time, packing saves a little.** Six per line saves 21 to 26 ns at 4, 16 and 32 records. At 16 and 32 that is about half what it saved without a queue. At 8 records the median falls by 14 ns, but the 99th percentile rises by as much.
+- **At half load it saves far more, because plain copies queue up.** At 32 records about 18 are on their way at any moment, against 2 or 3 packed. We do not know why so many build up when the queue is only half busy.
+- **At 8 records, plain copies were unsteady at half load.** Their 99th percentile was anywhere from 670 ns to 42 µs, depending on the run of the program. Packed messages were faster in every run.
+- **At 32 records, pack only if the queue stays about half busy or less.** At 70% load six per line was slower than a plain copy (3.6 µs against 2.3), and at 80% it could not keep up. [See the chart](docs/results.md#through-a-queue).
 
-**At half load it saves far more.** Raw messages wait: at 32 records about 18 are in flight on average, against 2 or 3 at six per line. We have not found why a half-loaded queue holds that many. Raw at 8 records was unsteady, with a 99th percentile anywhere from 670 ns to 42 µs depending on the launch; packed messages were faster in every launch.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/queue-load-16-dark.svg">
-  <img alt="99th percentile time through a queue against load, 16 records in a message, log scale. Raw is above 2 µs from half load, 6 per line stays near 1 µs or below, and 4 per line falls behind at 70% and 80%." src="results/queue-load-16-light.svg">
-</picture>
-
-Flat out, either side can be the limit. Millions of messages a second, median of 48 runs:
+Next, the sender sends as fast as it can. The slower side then sets the speed. Millions of messages a second, median of 48 repetitions:
 
 | Records | Raw | 4 per line | 6 per line |
 |---:|---:|---:|---:|
@@ -106,11 +111,10 @@ Flat out, either side can be the limit. Millions of messages a second, median of
   <img alt="Messages a second through a queue, flat out. 6 per line leads at 8 records, 4 per line at 16 and raw at 32. Raw at 4 records ran at about 16 or 63 million." src="results/queue-flat-light.svg">
 </picture>
 
-Packing wins at 8 and 16 records. There raw's reader was the limit: the full queue refused 48% and 38% of raw's attempts to send, and none of the packed formats'. Plain copies win at 32 records, where the sender is the limit and six per line gives it the most work. At that size six per line was already slower than raw at 70% load (3.6 µs against 2.3 at the 99th percentile), and could not keep up at 80%. [The chart for 32 records](docs/results.md#through-a-queue) shows the crossover.
-
-Raw at 4 records ran at one of two speeds, about 16 or 63 million, and the chart's bar falls between them. The packed formats beat the lower speed and lose to the higher.
-
-If the reader has work of its own, packing gains nothing and costs a little. With 10 ns of work for each record, the packed formats carried 2 to 5% less than raw at every size from 4 records up.
+- **Packing wins at 8 and 16 records.** With plain copies the reader could not keep up: the sender found the queue full on 48% of its tries at 8 records and 38% at 16. With packed messages it almost never did.
+- **A plain copy wins at 32 records.** There the sender is the slower side, and packing six per line gives it the most work.
+- **At 4 records, ignore the height of the plain bar.** Nearly every repetition ran at about 16 or about 63 million, and the bar falls between. Packing beats the first and loses to the second.
+- **If the reader has other work, packing does not help.** With 10 ns of work for each record, the packed formats carried 2 to 5% less than a plain copy from 4 records up.
 
 ### The simple functions
 

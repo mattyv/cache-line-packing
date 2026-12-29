@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" font-family="system-ui, sans-serif" font-size="12">
+<title>Through a queue: 4 records in a message, 99th percentile time by load</title>
+<rect width="820" height="440" fill="#ffffff"/>
+<text x="64.0" y="24.0" fill="#191919" font-size="16" font-weight="600">Through a queue: 4 records in a message</text>
+<text x="64.0" y="44.0" fill="#666666" >99th percentile time (upper quartile of the repetitions), log scale (lower is better)</text>
+<path d="M64 62h18" stroke="#257de0" stroke-width="2"/>
+<text x="88.0" y="66.0" fill="#666666" >raw</text>
+<path d="M174 62h18" stroke="#f47230" stroke-width="2"/>
+<text x="198.0" y="66.0" fill="#666666" >4 per line</text>
+<path d="M284 62h18" stroke="#00b894" stroke-width="2"/>
+<text x="308.0" y="66.0" fill="#666666" >6 per line</text>
+<path d="M64 392.0H696" stroke="#c2c2c2"/>
+<text x="56.0" y="396.0" fill="#666666" text-anchor="end">200 ns</text>
+<path d="M64 283.0H696" stroke="#e7e7e7"/>
+<text x="56.0" y="287.0" fill="#666666" text-anchor="end">500 ns</text>
+<path d="M64 200.5H696" stroke="#e7e7e7"/>
+<text x="56.0" y="204.5" fill="#666666" text-anchor="end">1 µs</text>
+<path d="M64 118.0H696" stroke="#e7e7e7"/>
+<text x="56.0" y="122.0" fill="#666666" text-anchor="end">2 µs</text>
+<text x="80.0" y="410.0" fill="#666666" text-anchor="middle">25%</text>
+<text x="316.9" y="410.0" fill="#666666" text-anchor="middle">50%</text>
+<text x="506.5" y="410.0" fill="#666666" text-anchor="middle">70%</text>
+<text x="601.2" y="410.0" fill="#666666" text-anchor="middle">80%</text>
+<text x="696.0" y="410.0" fill="#666666" text-anchor="middle">90%</text>
+<text x="380.0" y="432.0" fill="#666666" text-anchor="middle">how busy the queue is: load, as a share of what raw can carry</text>
+<path d="M80.0 372.8L316.9 352.0L506.5 355.4L601.2 339.2L696.0 134.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="80.0" cy="372.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="316.9" cy="352.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="506.5" cy="355.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="601.2" cy="339.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="696.0" cy="134.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<path d="M80.0 376.9L316.9 367.2L506.5 369.8L601.2 366.4L696.0 358.9" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="80.0" cy="376.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="316.9" cy="367.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="506.5" cy="369.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="601.2" cy="366.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="696.0" cy="358.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<path d="M80.0 385.5L316.9 382.7L506.5 365.3L601.2 363.4L696.0 358.4" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="80.0" cy="385.5" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="316.9" cy="382.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="506.5" cy="365.3" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="601.2" cy="363.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="696.0" cy="358.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="706.0" y="138.0" fill="#191919" >raw 1.7 µs</text>
+<text x="706.0" y="362.4" fill="#191919" >6 per line 265 ns</text>
+<text x="706.0" y="377.4" fill="#191919" >4 per line 264 ns</text>
+</svg>

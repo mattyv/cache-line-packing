@@ -27,6 +27,10 @@ TESTS = ("one", "rate", "flat", "capacity")
 CHARTED = {"raw": "raw", "pack4": "4 per line", "pack6": "6 per line"}
 FLAT_SIZES = (4, 8, 16, 32)
 WIDTH, HEIGHT, LEFT = 820, 440, 64
+# The chart for a first reader: one size, two formats, and loads named in plain words.
+SIMPLE_SIZE = 16
+SIMPLE_FORMATS = {"raw": "plain copy", "pack6": "packed, 6 per line"}
+SIMPLE_LOADS = {25: "quiet (25% load)", 50: "half busy (50%)", 90: "nearly full (90%)"}
 COLUMNS = ("test", "size", "format", "load", "reader_work", "rows", "mean", *PERCENTILES, "worst",
            *(f"{name}_{end}" for name in SPREAD for end in ("low", "high")),
            "asked_rate", "rate", "rate_min", "rate_max", "full_share", *(f"limit_{limit}" for limit in LIMITS))
@@ -221,9 +225,10 @@ def load_chart(cells, size, colours):
         out += gridline(colours, LEFT, WIDTH - right, y(ns), time_words(ns), ns == ticks[0])
     for load in loads:
         out.append(text(x(load), HEIGHT - bottom + 18, f"{load}%", extra='text-anchor="middle"'))
-    out.append(text((LEFT + WIDTH - right) / 2, HEIGHT - 8, "load: share of what raw can carry",
+    out.append(text((LEFT + WIDTH - right) / 2, HEIGHT - 8, "how busy the queue is: load, as a share of what raw can carry",
                     extra='text-anchor="middle"'))
-    out.append(text(WIDTH - right + 22, lane + 4, "falls behind"))
+    if any(load not in values[policy] for policy in CHARTED for load in loads):
+        out.append(text(WIDTH - right + 22, lane + 4, "falls behind"))
     ends = []
     for place, (policy, label) in enumerate(CHARTED.items()):
         for run in unbroken_runs(loads, values[policy]):
@@ -294,6 +299,38 @@ def flat_chart(cells, sizes, colours):
     return "\n".join([*out, "</svg>", ""])
 
 
+def simple_chart(cells, colours):
+    """The 99th percentile of plain and packed messages at three loads, as bars from zero. Every bar
+    needs a time, so a cell that fell behind stops the chart."""
+    right, top, bottom, thickness, gap = 24, 92, 34, 64, 2
+    rows = {(load, policy): cells["rate", SIMPLE_SIZE, policy, load, 0]
+            for load in SIMPLE_LOADS for policy in SIMPLE_FORMATS}
+    for (load, policy), row in rows.items():
+        if fell_behind(row):
+            raise ValueError(f"{SIMPLE_SIZE} records, {policy} fell behind at {load}% load, so it has no bar")
+    micros = {case: float(row["p99"]) / 1000 for case, row in rows.items()}
+    high = floor(max(micros.values())) + 1
+    y = lambda value: HEIGHT - bottom - value * (HEIGHT - top - bottom) / high
+    group = (WIDTH - LEFT - right) / len(SIMPLE_LOADS)
+    text = writer(colours)
+    title = "Packed messages wait far less as the queue gets busier"
+    out = opening(colours, WIDTH, HEIGHT, LEFT, title, title,
+                  f"{SIMPLE_SIZE} records in a message. 99 in 100 messages arrive within this time (lower is better)")
+    for index, (policy, label) in enumerate(SIMPLE_FORMATS.items()):
+        out += legend_entry(colours, LEFT + index * 120, policy, label)
+    for value in range(high + 1):
+        out += gridline(colours, LEFT, WIDTH - right, y(value), f"{value} \u00b5s", value == 0)
+    for number, (load, words) in enumerate(SIMPLE_LOADS.items()):
+        middle = LEFT + (number + 0.5) * group
+        out.append(text(middle, HEIGHT - bottom + 20, words, "ink", 'text-anchor="middle"'))
+        for place, policy in enumerate(SIMPLE_FORMATS):
+            left = middle - thickness - gap / 2 + place * (thickness + gap)
+            value = micros[load, policy]
+            out.append(bar(colours, policy, left, thickness, y(value), y(0)))
+            out.append(text(left + thickness / 2, y(value) - 6, f"{value:.2g} \u00b5s", "ink", 'text-anchor="middle"'))
+    return "\n".join([*out, "</svg>", ""])
+
+
 def charts(table):
     """Every chart the sizes in queue.csv allow, by file name."""
     cells = {(row["test"], int(row["size"]), row["format"], int(row["load"]) if row["load"] else "",
@@ -305,6 +342,8 @@ def charts(table):
         for size in QUEUE_CHART_SIZES:
             if size in sizes:
                 files[f"queue-load-{size}-{theme}.svg"] = load_chart(cells, size, colours)
+        if SIMPLE_SIZE in sizes:
+            files[f"queue-simple-{theme}.svg"] = simple_chart(cells, colours)
         if flat_sizes := [size for size in FLAT_SIZES if size in sizes]:
             files[f"queue-flat-{theme}.svg"] = flat_chart(cells, flat_sizes, colours)
     return files
@@ -323,14 +362,14 @@ def self_test():
     columns = ("test", "direction", "size", "format", "reader_work", "asked_rate", "achieved_rate", "mean",
                *PERCENTILES, "max", "full_share", "capacity", "limit")
 
-    def launch(path, direction, p99, skip=None, limit="none", size=1):
+    def launch(path, direction, p99, skip=None, limit="none", size=1, behind="pack4"):
         rows = []
         for policy, repetition in product(FORMATS, (0, 1)):
             row = {"direction": direction, "size": size, "format": policy, "reader_work": 0}
             times = {"mean": 100, **dict.fromkeys(PERCENTILES, 100), "p99": p99 + repetition, "max": 900}
             rows.append({**row, "test": "one", **times})
             rows += [{**row, "test": "rate", **times, "asked_rate": 10 * load, "achieved_rate": 10 * load,
-                      "capacity": 1000, "limit": limit if repetition and policy == "pack4" else "none"} for load in LOADS]
+                      "capacity": 1000, "limit": limit if repetition and policy == behind else "none"} for load in LOADS]
             rows.append({**row, "test": "flat", "achieved_rate": 800 + repetition, "full_share": 0.5})
         with open(path, "w", newline="") as file:
             writer = csv.DictWriter(file, fieldnames=columns)
@@ -368,6 +407,15 @@ def self_test():
         drawn = (folder / "large" / "queue-load-16-light.svg").read_text()
         assert drawn.count('r="4" fill="none"') == 5     # 4 per line fell behind at every load, the others never
         assert drawn.count('stroke-linejoin="round"') == 2
+        assert (folder / "large" / "queue-simple-light.svg").read_text().count("z\" fill=") == 6     # six bars
+        try:
+            write_results([launch(folder / "e.csv", "1to2", 200, limit="reader", size=16, behind="pack6"),
+                           launch(folder / "f.csv", "2to1", 300, size=16)], folder / "behind")
+        except ValueError as error:
+            assert "pack6 fell behind" in str(error), error
+        else:
+            raise AssertionError("drew a bar for a format that fell behind")
+        assert not (folder / "behind").exists()
         refused("in each direction", [there, there, back])
         refused("repetitions", [there, launch(folder / "short.csv", "2to1", 300, skip=("flat", "pack6"))])
         refused("repetitions", [launch(folder / "a.csv", "1to2", 200, skip=("one", "raw")),

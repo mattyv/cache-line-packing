@@ -26,7 +26,7 @@
 <text x="506.5" y="410.0" fill="#666666" text-anchor="middle">70%</text>
 <text x="601.2" y="410.0" fill="#666666" text-anchor="middle">80%</text>
 <text x="696.0" y="410.0" fill="#666666" text-anchor="middle">90%</text>
-<text x="380.0" y="432.0" fill="#666666" text-anchor="middle">load: share of what raw can carry</text>
+<text x="380.0" y="432.0" fill="#666666" text-anchor="middle">how busy the queue is: load, as a share of what raw can carry</text>
 <text x="718.0" y="94.0" fill="#666666" >falls behind</text>
 <path d="M80.0 320.4L316.9 220.1L506.5 226.9L601.2 220.3L696.0 164.1" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="80.0" cy="320.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>

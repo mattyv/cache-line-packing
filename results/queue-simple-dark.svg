@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" font-family="system-ui, sans-serif" font-size="12">
+<title>Packed messages wait far less as the queue gets busier</title>
+<rect width="820" height="440" fill="#191919"/>
+<text x="64.0" y="24.0" fill="#efefef" font-size="16" font-weight="600">Packed messages wait far less as the queue gets busier</text>
+<text x="64.0" y="44.0" fill="#9c9c9c" >16 records in a message. 99 in 100 messages arrive within this time (lower is better)</text>
+<path d="M64 62h18" stroke="#338ced" stroke-width="2"/>
+<text x="88.0" y="66.0" fill="#9c9c9c" >plain copy</text>
+<path d="M184 62h18" stroke="#00a888" stroke-width="2"/>
+<text x="208.0" y="66.0" fill="#9c9c9c" >packed, 6 per line</text>
+<path d="M64 406.0H796" stroke="#474747"/>
+<text x="56.0" y="410.0" fill="#9c9c9c" text-anchor="end">0 µs</text>
+<path d="M64 353.7H796" stroke="#303030"/>
+<text x="56.0" y="357.7" fill="#9c9c9c" text-anchor="end">1 µs</text>
+<path d="M64 301.3H796" stroke="#303030"/>
+<text x="56.0" y="305.3" fill="#9c9c9c" text-anchor="end">2 µs</text>
+<path d="M64 249.0H796" stroke="#303030"/>
+<text x="56.0" y="253.0" fill="#9c9c9c" text-anchor="end">3 µs</text>
+<path d="M64 196.7H796" stroke="#303030"/>
+<text x="56.0" y="200.7" fill="#9c9c9c" text-anchor="end">4 µs</text>
+<path d="M64 144.3H796" stroke="#303030"/>
+<text x="56.0" y="148.3" fill="#9c9c9c" text-anchor="end">5 µs</text>
+<path d="M64 92.0H796" stroke="#303030"/>
+<text x="56.0" y="96.0" fill="#9c9c9c" text-anchor="end">6 µs</text>
+<text x="186.0" y="426.0" fill="#efefef" text-anchor="middle">quiet (25% load)</text>
+<path d="M121.0 406.0V380.9q0 -4 4 -4h56.0q4 0 4 4V406.0z" fill="#338ced"/>
+<text x="153.0" y="370.9" fill="#efefef" text-anchor="middle">0.56 µs</text>
+<path d="M187.0 406.0V391.0q0 -4 4 -4h56.0q4 0 4 4V406.0z" fill="#00a888"/>
+<text x="219.0" y="381.0" fill="#efefef" text-anchor="middle">0.36 µs</text>
+<text x="430.0" y="426.0" fill="#efefef" text-anchor="middle">half busy (50%)</text>
+<path d="M365.0 406.0V288.2q0 -4 4 -4h56.0q4 0 4 4V406.0z" fill="#338ced"/>
+<text x="397.0" y="278.2" fill="#efefef" text-anchor="middle">2.3 µs</text>
+<path d="M431.0 406.0V392.1q0 -4 4 -4h56.0q4 0 4 4V406.0z" fill="#00a888"/>
+<text x="463.0" y="382.1" fill="#efefef" text-anchor="middle">0.34 µs</text>
+<text x="674.0" y="426.0" fill="#efefef" text-anchor="middle">nearly full (90%)</text>
+<path d="M609.0 406.0V138.9q0 -4 4 -4h56.0q4 0 4 4V406.0z" fill="#338ced"/>
+<text x="641.0" y="128.9" fill="#efefef" text-anchor="middle">5.2 µs</text>
+<path d="M675.0 406.0V353.6q0 -4 4 -4h56.0q4 0 4 4V406.0z" fill="#00a888"/>
+<text x="707.0" y="343.6" fill="#efefef" text-anchor="middle">1.1 µs</text>
+</svg>

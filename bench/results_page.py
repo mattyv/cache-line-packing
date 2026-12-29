@@ -21,7 +21,7 @@ SPEEDS_SHOW = ("p50", "p99")
 FELL_BEHIND = ("limit_reader", "limit_writer", "limit_both")
 QUEUE_FORMATS = ("raw", "pack4", "pack6", "control")
 # The sizes queue_report.py draws against load.
-QUEUE_CHART_SIZES = (16, 32)
+QUEUE_CHART_SIZES = (4, 8, 16, 32)
 # The times of queue.csv, which has fewer percentiles than one-way.csv.
 QUEUE_TIMES = ("mean", "p50", "p90", "p99", "p999", "p9999", "worst")
 
@@ -301,13 +301,16 @@ def queue_rate_part(cells, sizes, folder):
                 "a queue, on a log scale, for raw, 4 per line and 6 per line. A ring marks a load where a format "
                 "falls behind.") + "\n"
         for n in QUEUE_CHART_SIZES if n in sizes)
+    reading = ("In these charts, right is busier and up is slower. The scale is logarithmic, so each equal step up "
+               "multiplies the time by the same factor. A ring means the format could not keep up in at least one "
+               "run.\n\n") if pictures else ""
     return f"""### A steady rate
 
 The writer sends on a fixed schedule. The load is that rate as a share of what raw can carry at the same size, and every format gets the same rate. Each launch measures raw and sets its own rates, so the second column is their median. Time runs from when a message was due. Each cell is p50 / p99 in ns.
 
 **Falls behind** means that in at least one repetition the reader or the writer could not keep up; the cell says in how many. The times then depend on how long the run was, so none are shown, and the second table has a dash there. A format can fall behind at one load and hold a higher one.
 
-{pictures}{chr(10).join(parts)}"""
+{reading}{pictures}{chr(10).join(parts)}"""
 
 
 def queue_flat_part(cells, sizes, folder):
